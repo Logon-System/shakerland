@@ -1365,6 +1365,16 @@ select:focus-visible {
 	padding-top: var(--spacing-sm);
 }
 
+/* Logo large (ratio ~7:1) : la carte occupe deux colonnes, image à sa hauteur naturelle */
+.emulator-card--wide {
+	grid-column: span 2;
+	grid-template-rows: auto auto auto;
+}
+
+.emulator-card--wide img {
+	height: auto;
+}
+
 @media (max-width: 1024px) {
 	.emulator-grid {
 		grid-template-columns: repeat(3, 1fr);
@@ -1383,5 +1393,9 @@ select:focus-visible {
 	.emulator-grid {
 		grid-template-columns: 1fr;
 		gap: var(--spacing-lg);
+	}
+
+	.emulator-card--wide {
+		grid-column: auto;
 	}
 }
