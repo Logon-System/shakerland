@@ -37,6 +37,10 @@ app.get('/api/tests', (req, res) => {
   res.sendFile(path.join(__dirname, 'data', 'tests.json'));
 });
 
+app.get('/api/compendium-sections', (req, res) => {
+  res.sendFile(path.join(__dirname, 'data', 'compendium-sections.json'));
+});
+
 // --- Pixel-diff compare (internal debug tool) --------------------------------
 
 app.get('/api/runs', (req, res) => {
@@ -89,6 +93,7 @@ const page = (f) => (req, res) => res.sendFile(path.join(__dirname, 'public', f)
 app.get(['/', '/welcome'],        page('welcome.html'));
 app.get(['/tests', '/results'],   page('results.html'));
 app.get('/ssmcsl',                page('ssmcsl.html'));
+app.get('/summary',               page('summary.html'));
 app.get('/compare',               page('compare.html')); // internal debug tool, not in the nav
 app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'welcome.html')));
 

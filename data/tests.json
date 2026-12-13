@@ -3,7 +3,10 @@
     "module": "A",
     "id": "A1",
     "name": "UPDATE VRAM VS CRTC/GA",
-    "desc": "§ 8",
+    "summary": "Checks when a byte written to video memory by the Z80 appears on screen, depending on the instruction that writes it and on where the CRTC is in the line.",
+    "accc": [
+      "8"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -66,6 +69,10 @@
     "module": "A",
     "id": "A2",
     "name": "SKEWDISP ON R0 RUPTURE",
+    "summary": "Checks the R8 skew functions, which delay the border by one or two characters or switch it on, used on line-to-line ruptures (R0 changes) to hide the border byte between lines.",
+    "accc": [
+      "19.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -143,6 +150,10 @@
     "module": "A",
     "id": "A3",
     "name": "CRTC RVMB",
+    "summary": "Checks how the screen address (R12/R13) is reloaded when R1 is 0 on the last line of a frame, a case where CRTC 2 only partly applies the new address (its \"Meow bug\").",
+    "accc": [
+      "17.4.3"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -625,6 +636,10 @@
     "module": "A",
     "id": "A4",
     "name": "UPDATE CRTC R0 TIMING",
+    "summary": "Checks until which moment a change of R0 (the line length) is still taken into account for the current line, depending on the CRTC type and on the OUT instruction used.",
+    "accc": [
+      "13.6"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -643,6 +658,10 @@
     "module": "A",
     "id": "A5",
     "name": "R13 UPDATE IN 4 USEC SCREENS",
+    "summary": "Checks when a change of the screen address (R13) is taken into account on a screen made of 4 µs lines (R0=3), at five successive instruction timings.",
+    "accc": [
+      "13.8.1"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -700,6 +719,10 @@
     "module": "A",
     "id": "A6",
     "name": "R13 UPDATE IN 2 USEC SCREENS",
+    "summary": "Checks when a change of the screen address (R13) is taken into account on a screen made of 2 µs lines (R0=1): some CRTCs accept it every line, CRTC 0 only every other line.",
+    "accc": [
+      "13.8.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -757,6 +780,10 @@
     "module": "A",
     "id": "A7",
     "name": "R13 UPDATE IN 1 USEC SCREENS",
+    "summary": "Checks when a change of the screen address (R13) is taken into account on a screen made of 1 µs lines (R0=0), where some CRTCs keep accepting it and CRTC 0 blocks it.",
+    "accc": [
+      "13.8.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -814,6 +841,10 @@
     "module": "A",
     "id": "A8",
     "name": "GATE ARRAY PIXELISATION",
+    "summary": "Checks how the Gate Array turns video bytes into pixels in each graphics mode, including mode 2 pixels being displayed one pixel earlier than the other modes.",
+    "accc": [
+      "9.1"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -832,6 +863,10 @@
     "module": "A",
     "id": "A9",
     "name": "GATE ARRAY INKERISATION",
+    "summary": "Checks when an ink colour change sent to the Gate Array appears on screen, for each OUT instruction that can send it.",
+    "accc": [
+      "9.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -872,6 +907,10 @@
     "module": "A",
     "id": "ACOPY",
     "name": "CRTC 2 OFFSET",
+    "summary": "Checks when CRTC 2 takes a new screen address (R12/R13) into account: the character counter must reach R1 on the last line of the frame for the change to apply.",
+    "accc": [
+      "20.3.3"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -893,6 +932,10 @@
     "module": "A",
     "id": "AE",
     "name": "GATE ARRAY MODERISATION",
+    "summary": "Checks how the Gate Array changes graphics mode during the frame and when the new mode is applied.",
+    "accc": [
+      "9.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -911,6 +954,10 @@
     "module": "A",
     "id": "AI",
     "name": "VSYNC CONDITIONS",
+    "summary": "Checks the conditions under which the CRTC starts a vertical sync (VSYNC) when R7 is reached or changed, including the cases where some CRTCs block it.",
+    "accc": [
+      "16.4"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -973,6 +1020,10 @@
     "module": "A",
     "id": "AO",
     "name": "R1 STORIES",
+    "summary": "Checks how the displayed width (R1) shapes each line: R1 changed during the line, and R1 larger than the line length, where lines repeat and some CRTCs show a border byte.",
+    "accc": [
+      "17"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -1079,6 +1130,10 @@
     "module": "A",
     "id": "AP",
     "name": "R6 STORIES",
+    "summary": "Checks how R6 (the number of displayed character rows) switches the display to border, and how it competes with the other border conditions.",
+    "accc": [
+      "18"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -1218,6 +1273,10 @@
     "module": "A",
     "id": "AR",
     "name": "MODE UPD > HSYNC DELAY",
+    "summary": "Checks the delay before a graphics mode change takes effect: the Gate Array applies it during the horizontal sync (HSYNC), which the ASIC of CRTC 3 and 4 receives one µs later.",
+    "accc": [
+      "9.3.1"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -1289,6 +1348,10 @@
     "module": "A",
     "id": "AT",
     "name": "R2 UPD DURING & AFTER HSYNC",
+    "summary": "Checks what happens when R2 (the horizontal sync position) is changed during or right after a horizontal sync, which can stretch the sync far beyond its normal length on some CRTCs.",
+    "accc": [
+      "15.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -1362,6 +1425,10 @@
     "module": "A",
     "id": "AU",
     "name": "R4 & R9 CHECKINGS",
+    "summary": "Checks how the raster line counter (C9, against R9) and the character row counter (C4, against R4) advance or return to 0 when R4 or R9 change during the frame.",
+    "accc": [
+      "10.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -1380,6 +1447,10 @@
     "module": "A",
     "id": "AY",
     "name": "R3 UPD DURING HSYNC",
+    "summary": "Checks what happens when R3 (the sync widths) is changed while a horizontal sync is in progress: depending on the CRTC, the sync ends earlier, later or at once.",
+    "accc": [
+      "14.5"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -2832,7 +2903,7 @@
     "module": "B",
     "id": "B2",
     "name": "CRTC 2 STRANGER THING INTERLACE",
-    "desc": "Odd Parity",
+    "summary": "Checks how CRTC 2 counts the raster lines of a character in interlace video mode on an odd-parity frame, where it departs from the other CRTCs.",
     "subtests": [
       {
         "subTest": "A1",

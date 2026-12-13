@@ -11,6 +11,7 @@ npm install
 npm run dev          # Watch mode with auto-reload
 # or
 npm start            # Single run
+npm test             # Data checks (Node's built-in test runner)
 ```
 
 Server runs on `http://localhost:3000`
@@ -37,6 +38,7 @@ docker run -p 3000:3000 \
 
 - `GET /api/archs` — List architectures/emulators
 - `GET /api/tests` — List tests
+- `GET /api/compendium-sections` — Compendium section table
 - `GET /api/evals` — Evaluation results
 
 ## Data Format
@@ -62,10 +64,20 @@ docker run -p 3000:3000 \
   "module": "A",
   "id": "A1",
   "name": "UPDATE VRAM VS CRTC/GA",
-  "desc": "§ 8",
+  "summary": "Checks when a byte written to video memory by the Z80 appears on screen, ...",
+  "accc": ["8"],
   "crtcs": [0, 1, 2, 3, 4]
 }
 ```
+
+`summary` is the Test summary (at most 250 characters). `accc` lists Compendium references: section numbers of the Compendium 1.11, each present in `compendium-sections.json`; it is absent when no section fits.
+
+### compendium-sections.json
+```json
+{ "section": "14.5.4.1", "title": "R3.JIT ON CRTC 0", "page": 140 }
+```
+
+One entry per section of the English Compendium 1.11, `page` being the page index in the PDF file (used as `#page=` in links). Built by `scripts/extract-compendium-sections.js`.
 
 ### evals.json
 ```json
@@ -98,6 +110,13 @@ Compares expected image filenames (in each Arch version's Image format) against 
 
 ```bash
 node scripts/find-image-mismatches.js --picturedir /path/to/PictureBank
+```
+
+### extract-compendium-sections.js
+Rebuilds `data/compendium-sections.json` from the English Compendium PDF (needs `pdftotext`): levels 1–3 from the table of contents, fourth-level sections from the document body. Run `npm test` afterwards to find references that no longer exist.
+
+```bash
+node scripts/extract-compendium-sections.js [--pdf public/ACCC1.11-EN.pdf]
 ```
 
 ### import-from-screenshots.py

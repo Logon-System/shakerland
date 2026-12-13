@@ -1399,3 +1399,27 @@ select:focus-visible {
 		grid-column: auto;
 	}
 }
+/* Test summary and Compendium reference (results detail view, Test index) */
+
+.test-summary,
+.test-reference {
+	margin: var(--spacing-sm) 0;
+	max-width: 60em;
+}
+
+.test-index h2 {
+	margin: var(--spacing-xl) 0 var(--spacing-sm);
+}
+
+.test-index table {
+	width: 100%;
+}
+
+.test-index td {
+	vertical-align: top;
+}
+
+.test-index td:first-child,
+.test-index td:nth-child(2) {
+	white-space: nowrap;
+}

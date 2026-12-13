@@ -2,6 +2,7 @@
 const state = {
   tests:       [],
   archs:       [],
+  sections:    new Map(),
   curTestId:   'A1',
   filter_crtc: 0,
   selArchs:    [],
@@ -85,12 +86,14 @@ function resultTooltip(test, sub, col) {
 // --- Data ---------------------------------------------------------------------
 
 async function loadData() {
-  const [archs, tests] = await Promise.all([
+  const [archs, tests, sections] = await Promise.all([
     fetch('/api/archs').then(r => r.json()),
     fetch('/api/tests').then(r => r.json()),
+    loadCompendiumSections(),
   ]);
   state.archs = archs;
   state.tests = tests;
+  state.sections = sections;
 }
 
 function initFromURL() {
@@ -195,6 +198,7 @@ function renderTestView() {
   const cols = state.selArchs.map(arch => ({ arch, crtc: state.filter_crtc }));
 
   let html = `<h1>${escapeHtml(test.id)}: ${escapeHtml(test.name)}</h1>`;
+  html += testInfoHtml(test);
 
   if (subList.length === 0) {
     html += `<p style="margin-top:1em">No results for CRTC ${state.filter_crtc}</p>`;
@@ -309,6 +313,18 @@ function bindEvents() {
   });
 
   window.addEventListener('resize', setScrollableHeight);
+}
+
+// Test summary and Compendium references under the title; nothing when missing.
+function testInfoHtml(test) {
+  let html = '';
+  if (test.summary) html += `<p class="test-summary">${escapeHtml(test.summary)}</p>`;
+  const refs = compendiumRefs(test, state.sections);
+  if (refs.length) {
+    html += '<p class="test-reference">Compendium: ' + refs.map(r =>
+      `<a target="_blank" href="${escapeHtml(r.href)}">${escapeHtml(r.label)}</a>`).join(', ') + '</p>';
+  }
+  return html;
 }
 
 // --- Init ---------------------------------------------------------------------

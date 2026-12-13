@@ -1,0 +1,1782 @@
+[
+  {
+    "section": "1",
+    "title": "PREFACE",
+    "page": 11
+  },
+  {
+    "section": "2",
+    "title": "VERSION HISTORY & LICENCE",
+    "page": 12
+  },
+  {
+    "section": "2.1",
+    "title": "VERSION HISTORY",
+    "page": 12
+  },
+  {
+    "section": "2.2",
+    "title": "LICENSE, REUSE AND CITATION",
+    "page": 13
+  },
+  {
+    "section": "3",
+    "title": "GENERAL",
+    "page": 14
+  },
+  {
+    "section": "3.1",
+    "title": "TERMINOLOGY",
+    "page": 14
+  },
+  {
+    "section": "3.2",
+    "title": "ACRONYMS",
+    "page": 15
+  },
+  {
+    "section": "4",
+    "title": "CRTC & CPC...",
+    "page": 16
+  },
+  {
+    "section": "4.1",
+    "title": "GENERAL",
+    "page": 16
+  },
+  {
+    "section": "4.2",
+    "title": "CRTC TYPES",
+    "page": 18
+  },
+  {
+    "section": "4.3",
+    "title": "GENERAL VIEW OF THE REGISTERS",
+    "page": 22
+  },
+  {
+    "section": "4.4",
+    "title": "CRTC ACCESS",
+    "page": 22
+  },
+  {
+    "section": "4.4.1",
+    "title": "GENERAL",
+    "page": 22
+  },
+  {
+    "section": "4.4.2",
+    "title": "Z80A INSTRUCTIONS",
+    "page": 24
+  },
+  {
+    "section": "4.4.3",
+    "title": "ACCESS DELAYS",
+    "page": 26
+  },
+  {
+    "section": "4.4.4",
+    "title": "OUTs DISSECTION",
+    "page": 27
+  },
+  {
+    "section": "5",
+    "title": "OTHER CIRCUITS",
+    "page": 32
+  },
+  {
+    "section": "5.1",
+    "title": "ACCESS",
+    "page": 32
+  },
+  {
+    "section": "5.2",
+    "title": "CPC + / GX 4000",
+    "page": 33
+  },
+  {
+    "section": "6",
+    "title": "BUILDING A FRAME",
+    "page": 34
+  },
+  {
+    "section": "6.1",
+    "title": "GENERAL LOGIC",
+    "page": 34
+  },
+  {
+    "section": "6.1.1",
+    "title": "CHARACTER COUNTING",
+    "page": 34
+  },
+  {
+    "section": "6.1.2",
+    "title": "SYNCHRONIZATIONS",
+    "page": 34
+  },
+  {
+    "section": "6.1.3",
+    "title": "CHARACTER DISPLAY",
+    "page": 34
+  },
+  {
+    "section": "6.1.4",
+    "title": "VIDEO POINTER",
+    "page": 35
+  },
+  {
+    "section": "6.1.5",
+    "title": "DIAGRAMS",
+    "page": 35
+  },
+  {
+    "section": "7",
+    "title": "SYNCHRONIZATION",
+    "page": 38
+  },
+  {
+    "section": "7.1",
+    "title": "PRINCIPLES",
+    "page": 38
+  },
+  {
+    "section": "7.2",
+    "title": "VSYNC SYNCHRONIZATION",
+    "page": 39
+  },
+  {
+    "section": "7.3",
+    "title": "FAKE VSYNC",
+    "page": 42
+  },
+  {
+    "section": "8",
+    "title": "DISPLAY, Z80A & GATE ARRAY",
+    "page": 44
+  },
+  {
+    "section": "8.1",
+    "title": "INSTRUCTION LD(HL),reg8 (2 µsec)",
+    "page": 44
+  },
+  {
+    "section": "8.2",
+    "title": "INSTRUCTION LD (aaaa),HL (5 µsec)",
+    "page": 44
+  },
+  {
+    "section": "8.3",
+    "title": "INSTRUCTION PUSH reg16 (4 µsec)",
+    "page": 45
+  },
+  {
+    "section": "9",
+    "title": "GATE ARRAY",
+    "page": 46
+  },
+  {
+    "section": "9.1",
+    "title": "PIXELS",
+    "page": 47
+  },
+  {
+    "section": "9.2",
+    "title": "COLOURS",
+    "page": 49
+  },
+  {
+    "section": "9.2.1",
+    "title": "BORDER AND GRAPHIC MODE 2",
+    "page": 49
+  },
+  {
+    "section": "9.2.2",
+    "title": "SPEED OF PROCESSING",
+    "page": 49
+  },
+  {
+    "section": "9.3",
+    "title": "GRAPHIC MODE",
+    "page": 52
+  },
+  {
+    "section": "9.3.1",
+    "title": "GENERAL",
+    "page": 52
+  },
+  {
+    "section": "9.3.2",
+    "title": "CRTC 0, 1, 2",
+    "page": 53
+  },
+  {
+    "section": "9.3.3",
+    "title": "CRTC 3, 4",
+    "page": 53
+  },
+  {
+    "section": "9.3.4",
+    "title": "MODE SPLITTING",
+    "page": 54
+  },
+  {
+    "section": "9.3.4.1",
+    "title": "GENERAL",
+    "page": 54
+  },
+  {
+    "section": "9.3.4.2",
+    "title": "HSYNC UNDER THE MICROSCOPE",
+    "page": 55
+  },
+  {
+    "section": "9.3.4.3",
+    "title": "CRTC 0, 1, 2 : COOKING OF PIXELS WITH R3.NJIT",
+    "page": 58
+  },
+  {
+    "section": "9.3.4.4",
+    "title": "CRTC 0, 1, 2 : PIXEL COOKING WITH R3.JIT",
+    "page": 65
+  },
+  {
+    "section": "9.3.4.5",
+    "title": "CRTC 4 : PIXEL COOKING",
+    "page": 69
+  },
+  {
+    "section": "10",
+    "title": "COUNTER : REGISTER R9",
+    "page": 74
+  },
+  {
+    "section": "10.1",
+    "title": "GENERAL",
+    "page": 74
+  },
+  {
+    "section": "10.2",
+    "title": "TIME LIMITS",
+    "page": 75
+  },
+  {
+    "section": "10.3",
+    "title": "COUNTING RULES",
+    "page": 75
+  },
+  {
+    "section": "10.3.1",
+    "title": "CRTC 0",
+    "page": 76
+  },
+  {
+    "section": "10.3.1.1",
+    "title": "GENERAL CASE",
+    "page": 76
+  },
+  {
+    "section": "10.3.1.2",
+    "title": "EXCEPTION TO THE GENERAL CASE : LAST LINE OF FRAME & VERTICAL ADJUSTMENT",
+    "page": 76
+  },
+  {
+    "section": "10.3.2",
+    "title": "CRTC 1",
+    "page": 77
+  },
+  {
+    "section": "10.3.2.1",
+    "title": "GENERAL CASE",
+    "page": 77
+  },
+  {
+    "section": "10.3.2.2",
+    "title": "NO EXCEPTION",
+    "page": 77
+  },
+  {
+    "section": "10.3.3",
+    "title": "CRTC 2",
+    "page": 77
+  },
+  {
+    "section": "10.3.4",
+    "title": "CRTC 3, 4",
+    "page": 78
+  },
+  {
+    "section": "10.3.4.1",
+    "title": "GENERAL CASE",
+    "page": 78
+  },
+  {
+    "section": "11",
+    "title": "COUNTER : REGISTER R5",
+    "page": 81
+  },
+  {
+    "section": "11.1",
+    "title": "GENERAL",
+    "page": 81
+  },
+  {
+    "section": "11.2",
+    "title": "COUNTING IN VERTICAL ADJUSTEMENT",
+    "page": 82
+  },
+  {
+    "section": "11.2.1",
+    "title": "GENERAL",
+    "page": 82
+  },
+  {
+    "section": "11.2.2",
+    "title": "CRTC 0",
+    "page": 82
+  },
+  {
+    "section": "11.2.3",
+    "title": "CRTC 1, 2",
+    "page": 84
+  },
+  {
+    "section": "11.2.4",
+    "title": "CRTC 1",
+    "page": 85
+  },
+  {
+    "section": "11.2.5",
+    "title": "CRTC 2",
+    "page": 85
+  },
+  {
+    "section": "11.2.6",
+    "title": "CRTC 3, 4",
+    "page": 85
+  },
+  {
+    "section": "11.3",
+    "title": "UPDATING R5 DURING AN ADJUSTMENT",
+    "page": 86
+  },
+  {
+    "section": "11.3.1",
+    "title": "CRTC’s 0, 2",
+    "page": 86
+  },
+  {
+    "section": "11.3.2",
+    "title": "CRTC 1",
+    "page": 86
+  },
+  {
+    "section": "11.3.3",
+    "title": "CRTC’s 3, 4",
+    "page": 87
+  },
+  {
+    "section": "11.4",
+    "title": "R5 UPDATE BEFORE AN ADJUSTMENT",
+    "page": 87
+  },
+  {
+    "section": "11.4.1",
+    "title": "CRTC’s 1, 2, 3, 4",
+    "page": 87
+  },
+  {
+    "section": "11.4.2",
+    "title": "CRTC 0",
+    "page": 87
+  },
+  {
+    "section": "11.5",
+    "title": "VSYNC DURING VERTICAL ADJUSTMENT",
+    "page": 87
+  },
+  {
+    "section": "11.5.1",
+    "title": "CRTC’s 0, 1, 2",
+    "page": 87
+  },
+  {
+    "section": "11.5.2",
+    "title": "CRTC 0",
+    "page": 87
+  },
+  {
+    "section": "11.5.3",
+    "title": "CRTC 2",
+    "page": 87
+  },
+  {
+    "section": "11.5.4",
+    "title": "CRTC’s 3, 4",
+    "page": 87
+  },
+  {
+    "section": "11.6",
+    "title": "RUPTURE FOR DUMMIES (R.F.D.) ON CRTC 1",
+    "page": 88
+  },
+  {
+    "section": "11.6.1",
+    "title": "RFD AND FRAME PARITY",
+    "page": 89
+  },
+  {
+    "section": "11.6.2",
+    "title": "IVM ON/OFF",
+    "page": 89
+  },
+  {
+    "section": "11.6.3",
+    "title": "R.F.D. IN SUMMARY.",
+    "page": 91
+  },
+  {
+    "section": "11.6.4",
+    "title": "R.F.D. AND OTHERS CRTC",
+    "page": 91
+  },
+  {
+    "section": "11.7",
+    "title": "R6 AND VERTICAL ADJUSTMENT",
+    "page": 91
+  },
+  {
+    "section": "11.8",
+    "title": "ADJUSTMENT DURING INTERLACE",
+    "page": 92
+  },
+  {
+    "section": "11.9",
+    "title": "INTERLACE ADJUSTMENT LINE",
+    "page": 92
+  },
+  {
+    "section": "12",
+    "title": "COUNTING : REGISTER R4",
+    "page": 93
+  },
+  {
+    "section": "12.1",
+    "title": "GENERAL",
+    "page": 93
+  },
+  {
+    "section": "12.2",
+    "title": "CRTC 0",
+    "page": 93
+  },
+  {
+    "section": "12.2.1",
+    "title": "CASE STUDY : LINE-TO-LINE RUPTURE (R.L.A.L.)",
+    "page": 94
+  },
+  {
+    "section": "12.3",
+    "title": "CRTC 1",
+    "page": 95
+  },
+  {
+    "section": "12.4",
+    "title": "CRTC 2",
+    "page": 96
+  },
+  {
+    "section": "12.4.1",
+    "title": "LAST LINE CONCEPT",
+    "page": 96
+  },
+  {
+    "section": "12.4.2",
+    "title": "CASE STUDY: LINE-TO-LINE RUPTURE (R.L.A.L.)",
+    "page": 98
+  },
+  {
+    "section": "12.5",
+    "title": "CRTC 3, 4",
+    "page": 102
+  },
+  {
+    "section": "13",
+    "title": "COUNTING : REGISTER R0",
+    "page": 103
+  },
+  {
+    "section": "13.1",
+    "title": "GENERAL",
+    "page": 103
+  },
+  {
+    "section": "13.2",
+    "title": "CRTC 0",
+    "page": 104
+  },
+  {
+    "section": "13.2.1",
+    "title": "THE FIRST 3 MICROSECONDS",
+    "page": 104
+  },
+  {
+    "section": "13.2.2",
+    "title": "FREEZE OF VSYNC",
+    "page": 106
+  },
+  {
+    "section": "13.2.3",
+    "title": "FREEZE OF ADDITIONAL ADJUSTMENT LINE",
+    "page": 106
+  },
+  {
+    "section": "13.2.4",
+    "title": "FREEZE OF C9",
+    "page": 106
+  },
+  {
+    "section": "13.2.5",
+    "title": "CASE STUDY: R0=1",
+    "page": 108
+  },
+  {
+    "section": "13.2.6",
+    "title": "CASE STUDY: R0=0",
+    "page": 109
+  },
+  {
+    "section": "13.2.7",
+    "title": "CASE STUDY: VERTICAL RUPTURE LAST LINE (R.V.L.L.)",
+    "page": 110
+  },
+  {
+    "section": "13.3",
+    "title": "CRTC 1",
+    "page": 114
+  },
+  {
+    "section": "13.3.1",
+    "title": "CASE STUDY : VERTICAL INVISIBLE RUPTURE (R.V.I.)",
+    "page": 114
+  },
+  {
+    "section": "13.4",
+    "title": "CRTC 2",
+    "page": 118
+  },
+  {
+    "section": "13.4.1",
+    "title": "CASE STUDY: VERTICAL RUPTURE LAST LINE (R.V.L.L.)",
+    "page": 119
+  },
+  {
+    "section": "13.5",
+    "title": "CRTC 3, 4",
+    "page": 122
+  },
+  {
+    "section": "13.6",
+    "title": "R0 UPDATE",
+    "page": 123
+  },
+  {
+    "section": "13.6.1",
+    "title": "CRTC 0, 2 : CHRONOGRAM",
+    "page": 123
+  },
+  {
+    "section": "13.6.2",
+    "title": "CRTC 1 : CHRONOGRAM",
+    "page": 123
+  },
+  {
+    "section": "13.6.3",
+    "title": "CRTC 3, 4 : CHRONOGRAM",
+    "page": 124
+  },
+  {
+    "section": "13.7",
+    "title": "SPECIAL CASES",
+    "page": 125
+  },
+  {
+    "section": "13.7.1",
+    "title": "CRTC 1",
+    "page": 125
+  },
+  {
+    "section": "13.7.1.1",
+    "title": "R0 UPDATE: OUTI",
+    "page": 125
+  },
+  {
+    "section": "13.7.1.2",
+    "title": "R0 UPDATE: OUT(C),R8",
+    "page": 125
+  },
+  {
+    "section": "13.7.2",
+    "title": "CRTC 0",
+    "page": 125
+  },
+  {
+    "section": "13.7.2.1",
+    "title": "We are not on a \"last line of frame\" (C4<>R4, C9=R9)",
+    "page": 126
+  },
+  {
+    "section": "13.7.2.2",
+    "title": "We are on a \"last line of frame\" (C4=R4, C9=R9)",
+    "page": 127
+  },
+  {
+    "section": "13.8",
+    "title": "OFFSET ACCORDING TO C0",
+    "page": 127
+  },
+  {
+    "section": "13.8.1",
+    "title": "4 µsec FRAMES (R0=3)",
+    "page": 128
+  },
+  {
+    "section": "13.8.2",
+    "title": "2 µsec FRAMES (R0=1)",
+    "page": 129
+  },
+  {
+    "section": "13.8.3",
+    "title": "1 µsec FRAMES (R0=0)",
+    "page": 130
+  },
+  {
+    "section": "14",
+    "title": "SYNCHRONISATION : REGISTER R3",
+    "page": 131
+  },
+  {
+    "section": "14.1",
+    "title": "GENERAL",
+    "page": 131
+  },
+  {
+    "section": "14.2",
+    "title": "VSYNC LENGTH",
+    "page": 132
+  },
+  {
+    "section": "14.3",
+    "title": "HSYNC GATE ARRAY VERSUS CRTC",
+    "page": 133
+  },
+  {
+    "section": "14.4",
+    "title": "HSYNC AND FRAME POSITION",
+    "page": 133
+  },
+  {
+    "section": "14.5",
+    "title": "UPDATING R3 DURING HSYNC",
+    "page": 135
+  },
+  {
+    "section": "14.5.1",
+    "title": "CRTC 0, 2",
+    "page": 136
+  },
+  {
+    "section": "14.5.2",
+    "title": "CRTC 1",
+    "page": 137
+  },
+  {
+    "section": "14.5.3",
+    "title": "CRTC 3, 4",
+    "page": 138
+  },
+  {
+    "section": "14.5.4",
+    "title": "ZOOM ON R3.JIT",
+    "page": 139
+  },
+  {
+    "section": "14.5.4.1",
+    "title": "R3.JIT ON CRTC 0",
+    "page": 140
+  },
+  {
+    "section": "14.5.4.2",
+    "title": "R3.JIT ON CRTC 2",
+    "page": 140
+  },
+  {
+    "section": "14.5.4.3",
+    "title": "R3.JIT ON CRTC 1",
+    "page": 141
+  },
+  {
+    "section": "14.5.4.4",
+    "title": "NO R3.JIT ON CRTC 4",
+    "page": 141
+  },
+  {
+    "section": "14.6",
+    "title": "ABSENCE OF HSYNC",
+    "page": 142
+  },
+  {
+    "section": "14.7",
+    "title": "HSYNC START-UP",
+    "page": 142
+  },
+  {
+    "section": "14.7.1",
+    "title": "CRTC 0, 1, 2",
+    "page": 142
+  },
+  {
+    "section": "14.7.2",
+    "title": "CRTC 3, 4",
+    "page": 143
+  },
+  {
+    "section": "14.8",
+    "title": "HSYNC AND INTERRUPTIONS",
+    "page": 143
+  },
+  {
+    "section": "14.9",
+    "title": "HSYNC SCHEMATICS",
+    "page": 144
+  },
+  {
+    "section": "15",
+    "title": "SYNCHRONIZATION : REGISTER R2",
+    "page": 146
+  },
+  {
+    "section": "15.1",
+    "title": "GENERAL",
+    "page": 146
+  },
+  {
+    "section": "15.2",
+    "title": "HSYNC WHEN R2 IS PREDEFINED",
+    "page": 148
+  },
+  {
+    "section": "15.2.1",
+    "title": "CRTC’s 0, 1, 2",
+    "page": 148
+  },
+  {
+    "section": "15.2.2",
+    "title": "CRTC’s 3, 4",
+    "page": 148
+  },
+  {
+    "section": "15.3",
+    "title": "UPDATING R2 DURING HSYNC",
+    "page": 149
+  },
+  {
+    "section": "15.3.1",
+    "title": "GENERAL",
+    "page": 149
+  },
+  {
+    "section": "15.3.2",
+    "title": "INFINITE HSYNC",
+    "page": 149
+  },
+  {
+    "section": "15.3.3",
+    "title": "CRTC 0",
+    "page": 150
+  },
+  {
+    "section": "15.3.4",
+    "title": "CRTC’s 1,2",
+    "page": 151
+  },
+  {
+    "section": "15.3.5",
+    "title": "CRTC’s 3,4",
+    "page": 152
+  },
+  {
+    "section": "15.4",
+    "title": "VSYNC CONSIDERATION DURING HSYNC",
+    "page": 153
+  },
+  {
+    "section": "15.4.1",
+    "title": "GENERAL",
+    "page": 153
+  },
+  {
+    "section": "15.4.2",
+    "title": "CRTC 0, 1",
+    "page": 153
+  },
+  {
+    "section": "15.4.3",
+    "title": "CRTC 3, 4",
+    "page": 154
+  },
+  {
+    "section": "15.4.4",
+    "title": "CRTC 2",
+    "page": 154
+  },
+  {
+    "section": "15.5",
+    "title": "BORDER AND HSYNC",
+    "page": 156
+  },
+  {
+    "section": "15.5.1",
+    "title": "CRTC 0, 1, 3, 4",
+    "page": 156
+  },
+  {
+    "section": "15.5.2",
+    "title": "CRTC 2",
+    "page": 156
+  },
+  {
+    "section": "15.6",
+    "title": "CRTC 2 AND HSYNC",
+    "page": 156
+  },
+  {
+    "section": "15.7",
+    "title": "THE RIGHT MOMENT...",
+    "page": 157
+  },
+  {
+    "section": "15.7.1",
+    "title": "GO FROM R2=46 TO R2=50 ON 64 μSEC LINES",
+    "page": 158
+  },
+  {
+    "section": "15.7.2",
+    "title": "GO FROM R2=50 TO R2=46 ON LINES OF 64 µsSEC",
+    "page": 158
+  },
+  {
+    "section": "16",
+    "title": "SYNCHRONIZATION : REGISTER R7",
+    "page": 159
+  },
+  {
+    "section": "16.1",
+    "title": "GENERAL",
+    "page": 159
+  },
+  {
+    "section": "16.2",
+    "title": "VSYNC-CRTC VERSUS VSYNC-GATE ARRAY",
+    "page": 160
+  },
+  {
+    "section": "16.2.1",
+    "title": "VSYNC AREA DISPLAY",
+    "page": 160
+  },
+  {
+    "section": "16.2.2",
+    "title": "MONITOR C-SYNC SIGNAL",
+    "page": 163
+  },
+  {
+    "section": "16.2.3",
+    "title": "C-SYNC ALGORITHM",
+    "page": 166
+  },
+  {
+    "section": "16.2.4",
+    "title": "TOLERANCES",
+    "page": 166
+  },
+  {
+    "section": "16.2.5",
+    "title": "CRTC AND GATE ARRAY INTERACTIONS",
+    "page": 167
+  },
+  {
+    "section": "16.3",
+    "title": "VSYNC PROTECTION",
+    "page": 168
+  },
+  {
+    "section": "16.4",
+    "title": "CONDITIONS TO CONSIDER",
+    "page": 169
+  },
+  {
+    "section": "16.4.1",
+    "title": "CRTC 0",
+    "page": 169
+  },
+  {
+    "section": "16.4.1.1",
+    "title": "R7 UPDATE",
+    "page": 169
+  },
+  {
+    "section": "16.4.1.2",
+    "title": "R0 UPDATE",
+    "page": 169
+  },
+  {
+    "section": "16.4.2",
+    "title": "CRTC 1",
+    "page": 170
+  },
+  {
+    "section": "16.4.3",
+    "title": "CRTC 2",
+    "page": 170
+  },
+  {
+    "section": "16.4.4",
+    "title": "CRTC 3, 4",
+    "page": 171
+  },
+  {
+    "section": "16.5",
+    "title": "DELAYED VSYNC",
+    "page": 172
+  },
+  {
+    "section": "16.5.1",
+    "title": "CRTC 0",
+    "page": 172
+  },
+  {
+    "section": "16.5.2",
+    "title": "CRTC 1",
+    "page": 172
+  },
+  {
+    "section": "16.5.3",
+    "title": "CRTC 2",
+    "page": 172
+  },
+  {
+    "section": "16.5.4",
+    "title": "CRTC’ s 3 & 4",
+    "page": 172
+  },
+  {
+    "section": "16.6",
+    "title": "LIMITLESS VSYNC !",
+    "page": 173
+  },
+  {
+    "section": "16.7",
+    "title": "THE RIGHT MOMENT...",
+    "page": 175
+  },
+  {
+    "section": "17",
+    "title": "DISPLAY : REGISTER R1",
+    "page": 176
+  },
+  {
+    "section": "17.1",
+    "title": "GENERAL",
+    "page": 176
+  },
+  {
+    "section": "17.2",
+    "title": "DISPLAYS ACCORDING TO R1",
+    "page": 178
+  },
+  {
+    "section": "17.2.1",
+    "title": "DISPLAY WITH R1 <= R0",
+    "page": 178
+  },
+  {
+    "section": "17.2.2",
+    "title": "DISPLAY WITH R1 > R0",
+    "page": 179
+  },
+  {
+    "section": "17.3",
+    "title": "DYNAMIC R1 UPDATE",
+    "page": 180
+  },
+  {
+    "section": "17.4",
+    "title": "VMA’/VMA WHEN C4=0",
+    "page": 183
+  },
+  {
+    "section": "17.4.1",
+    "title": "CRTC 0, 3, 4",
+    "page": 183
+  },
+  {
+    "section": "17.4.2",
+    "title": "CRTC 1",
+    "page": 183
+  },
+  {
+    "section": "17.4.3",
+    "title": "CRTC 2",
+    "page": 184
+  },
+  {
+    "section": "17.5",
+    "title": "ACKNOWLEDGMENT R1=0",
+    "page": 186
+  },
+  {
+    "section": "17.5.1",
+    "title": "CRTC 0, 1, 2",
+    "page": 186
+  },
+  {
+    "section": "17.5.2",
+    "title": "CRTC 3, 4",
+    "page": 186
+  },
+  {
+    "section": "17.6",
+    "title": "INTERLINE BORDER",
+    "page": 186
+  },
+  {
+    "section": "17.6.1",
+    "title": "R1=R0 AND C0=R0",
+    "page": 186
+  },
+  {
+    "section": "17.6.2",
+    "title": "R1>R0 AND C0=R0",
+    "page": 187
+  },
+  {
+    "section": "18",
+    "title": "DISPLAY : REGISTER R6",
+    "page": 189
+  },
+  {
+    "section": "18.1",
+    "title": "GENERAL",
+    "page": 189
+  },
+  {
+    "section": "18.2",
+    "title": "BORDER R6 DEADLINES AND PRIORITIES",
+    "page": 189
+  },
+  {
+    "section": "18.2.1",
+    "title": "GENERAL",
+    "page": 189
+  },
+  {
+    "section": "18.2.2",
+    "title": "CRTC 0, 2",
+    "page": 189
+  },
+  {
+    "section": "18.2.3",
+    "title": "CRTC 1",
+    "page": 190
+  },
+  {
+    "section": "18.2.4",
+    "title": "CRTC 3, 4",
+    "page": 190
+  },
+  {
+    "section": "18.3",
+    "title": "R6 CONFLICTS",
+    "page": 190
+  },
+  {
+    "section": "18.3.1",
+    "title": "GENERAL",
+    "page": 190
+  },
+  {
+    "section": "18.3.2",
+    "title": "CRTC 0, 2",
+    "page": 191
+  },
+  {
+    "section": "18.3.3",
+    "title": "CRTC 1",
+    "page": 192
+  },
+  {
+    "section": "18.3.4",
+    "title": "CRTC 3, 4",
+    "page": 192
+  },
+  {
+    "section": "19",
+    "title": "DISPLAY : REGISTER R8",
+    "page": 193
+  },
+  {
+    "section": "19.1",
+    "title": "GENERAL",
+    "page": 193
+  },
+  {
+    "section": "19.2",
+    "title": "FUNCTIONS « SKEW-DISPTMG »",
+    "page": 194
+  },
+  {
+    "section": "19.2.1",
+    "title": "BORDER ON",
+    "page": 194
+  },
+  {
+    "section": "19.2.2",
+    "title": "BORDER OFF",
+    "page": 194
+  },
+  {
+    "section": "19.2.3",
+    "title": "BORDER DELAY +1 / +2",
+    "page": 194
+  },
+  {
+    "section": "19.2.4",
+    "title": "NO CONDITION C0=R1",
+    "page": 196
+  },
+  {
+    "section": "19.2.5",
+    "title": "DISINTEGRATION OF THE BORDER ON CRTC 0",
+    "page": 197
+  },
+  {
+    "section": "19.2.5.1",
+    "title": "SKEW DISP+1 is cancelled on C0<=63.",
+    "page": 197
+  },
+  {
+    "section": "19.2.5.2",
+    "title": "SKEW DISP+1 is cancelled on C0=0 : Y GN’EST GNOU ?",
+    "page": 198
+  },
+  {
+    "section": "19.2.5.3",
+    "title": "SKEW DISP+1 is programmed on C0<63.",
+    "page": 198
+  },
+  {
+    "section": "19.2.5.4",
+    "title": "SKEW DISP+1 is programmed on C0=63 : COMBO BORDER !",
+    "page": 198
+  },
+  {
+    "section": "19.3",
+    "title": "INTERLACE FUNCTIONS",
+    "page": 199
+  },
+  {
+    "section": "19.3.1",
+    "title": "GENERAL",
+    "page": 199
+  },
+  {
+    "section": "19.3.2",
+    "title": "THE TWO INTERLACE MODES",
+    "page": 200
+  },
+  {
+    "section": "19.3.2.1",
+    "title": "INTERLACE SYNC MODE : FUNCTION 00xx0001",
+    "page": 200
+  },
+  {
+    "section": "19.3.2.2",
+    "title": "INTERLACE SYNC & VIDEO MODE : FUNCTION 00xx0011",
+    "page": 201
+  },
+  {
+    "section": "19.3.3",
+    "title": "LIMITATIONS",
+    "page": 202
+  },
+  {
+    "section": "19.3.4",
+    "title": "UNLOVED FEATURE",
+    "page": 202
+  },
+  {
+    "section": "19.4",
+    "title": "VERTICAL INTERLACE PROGRAMMING",
+    "page": 204
+  },
+  {
+    "section": "19.4.1",
+    "title": "CRTC 0",
+    "page": 204
+  },
+  {
+    "section": "19.4.2",
+    "title": "CRTC 1",
+    "page": 204
+  },
+  {
+    "section": "19.4.3",
+    "title": "CRTC 2",
+    "page": 204
+  },
+  {
+    "section": "19.4.4",
+    "title": "CRTC 3 & 4",
+    "page": 205
+  },
+  {
+    "section": "19.5",
+    "title": "PARITY",
+    "page": 206
+  },
+  {
+    "section": "19.5.1",
+    "title": "GENERAL",
+    "page": 206
+  },
+  {
+    "section": "19.5.2",
+    "title": "CRTC 0",
+    "page": 206
+  },
+  {
+    "section": "19.5.3",
+    "title": "CRTC 1",
+    "page": 209
+  },
+  {
+    "section": "19.5.4",
+    "title": "CRTC 2",
+    "page": 213
+  },
+  {
+    "section": "19.5.5",
+    "title": "CRTC 3 & 4",
+    "page": 214
+  },
+  {
+    "section": "19.6",
+    "title": "ADDITIONAL INTERLACE LINE",
+    "page": 217
+  },
+  {
+    "section": "19.6.1",
+    "title": "CRTC 0",
+    "page": 217
+  },
+  {
+    "section": "19.6.2",
+    "title": "CRTC 1",
+    "page": 217
+  },
+  {
+    "section": "19.6.3",
+    "title": "CRTC 2",
+    "page": 217
+  },
+  {
+    "section": "19.6.4",
+    "title": "CRTC’S 3 & 4",
+    "page": 218
+  },
+  {
+    "section": "19.7",
+    "title": "MID-VSYNC",
+    "page": 219
+  },
+  {
+    "section": "19.7.1",
+    "title": "GENERALITIES",
+    "page": 219
+  },
+  {
+    "section": "19.7.2",
+    "title": "CRTC 0, 1, 2",
+    "page": 219
+  },
+  {
+    "section": "19.7.3",
+    "title": "CRTC’s 3, 4",
+    "page": 219
+  },
+  {
+    "section": "19.8",
+    "title": "COUNTING IN INTERLACE VIDEOMODE",
+    "page": 220
+  },
+  {
+    "section": "19.8.1",
+    "title": "CRTC 0",
+    "page": 220
+  },
+  {
+    "section": "19.8.2",
+    "title": "CRTC 1",
+    "page": 226
+  },
+  {
+    "section": "19.8.3",
+    "title": "CRTC 2",
+    "page": 227
+  },
+  {
+    "section": "19.8.4",
+    "title": "CRTC 3, 4",
+    "page": 236
+  },
+  {
+    "section": "20",
+    "title": "VIDEO POINTER:REGISTERS R12/R13",
+    "page": 242
+  },
+  {
+    "section": "20.1",
+    "title": "GENERAL",
+    "page": 242
+  },
+  {
+    "section": "20.2",
+    "title": "VIDEO POINTER CALCULATION",
+    "page": 242
+  },
+  {
+    "section": "20.3",
+    "title": "UPDATE CONDITIONS",
+    "page": 243
+  },
+  {
+    "section": "20.3.1",
+    "title": "CRTC 0",
+    "page": 243
+  },
+  {
+    "section": "20.3.2",
+    "title": "CRTC 1",
+    "page": 243
+  },
+  {
+    "section": "20.3.3",
+    "title": "CRTC 2",
+    "page": 244
+  },
+  {
+    "section": "20.3.4",
+    "title": "CRTC 3 & 4",
+    "page": 244
+  },
+  {
+    "section": "20.4",
+    "title": "DEADLINES",
+    "page": 245
+  },
+  {
+    "section": "20.5",
+    "title": "OVERSCAN-BITS",
+    "page": 245
+  },
+  {
+    "section": "21",
+    "title": "READ REGISTERS.",
+    "page": 246
+  },
+  {
+    "section": "21.1",
+    "title": "GENERAL",
+    "page": 246
+  },
+  {
+    "section": "21.2",
+    "title": "READING THE CONTENTS OF THE REGISTERS",
+    "page": 246
+  },
+  {
+    "section": "21.2.1",
+    "title": "CRTC 0",
+    "page": 246
+  },
+  {
+    "section": "21.2.2",
+    "title": "CRTC 1, 2",
+    "page": 246
+  },
+  {
+    "section": "21.2.3",
+    "title": "CRTC 3, 4",
+    "page": 247
+  },
+  {
+    "section": "21.3",
+    "title": "READING STATUS",
+    "page": 247
+  },
+  {
+    "section": "21.3.1",
+    "title": "GENERAL",
+    "page": 247
+  },
+  {
+    "section": "21.3.2",
+    "title": "CRTC 0, 2",
+    "page": 248
+  },
+  {
+    "section": "21.3.3",
+    "title": "CRTC 1",
+    "page": 248
+  },
+  {
+    "section": "21.3.4",
+    "title": "CRTC 3, 4",
+    "page": 249
+  },
+  {
+    "section": "21.3.4.1",
+    "title": "Definition of STATUS 1",
+    "page": 249
+  },
+  {
+    "section": "21.3.4.2",
+    "title": "Definition of STATUS 2",
+    "page": 250
+  },
+  {
+    "section": "21.4",
+    "title": "DUMMY REGISTER",
+    "page": 250
+  },
+  {
+    "section": "22",
+    "title": "OTHER REGISTERS",
+    "page": 251
+  },
+  {
+    "section": "23",
+    "title": "FULLSCREEN & CENTERING",
+    "page": 252
+  },
+  {
+    "section": "23.1",
+    "title": "FOREWORD",
+    "page": 252
+  },
+  {
+    "section": "23.2",
+    "title": "HORIZONTAL FULLSCREEN",
+    "page": 253
+  },
+  {
+    "section": "23.3",
+    "title": "VERTICAL FULLSCREEN",
+    "page": 253
+  },
+  {
+    "section": "24",
+    "title": "TIPS AND TRICKS",
+    "page": 254
+  },
+  {
+    "section": "24.1",
+    "title": "R12/R13 UPDATES",
+    "page": 254
+  },
+  {
+    "section": "24.2",
+    "title": "COMMON USE OF REGISTER(S)",
+    "page": 255
+  },
+  {
+    "section": "24.3",
+    "title": "WAITING VSYNC",
+    "page": 256
+  },
+  {
+    "section": "24.4",
+    "title": "ZERO VALUE",
+    "page": 256
+  },
+  {
+    "section": "24.5",
+    "title": "OUTI/OUTD AND STATUS REGISTER",
+    "page": 256
+  },
+  {
+    "section": "24.6",
+    "title": "SELF-MODIFIED CODE",
+    "page": 256
+  },
+  {
+    "section": "24.7",
+    "title": "ITERATIONS AND UNROLLED CODE",
+    "page": 259
+  },
+  {
+    "section": "24.8",
+    "title": "UNCONDITIONAL BRANCHING",
+    "page": 261
+  },
+  {
+    "section": "24.9",
+    "title": "PAGES TREATMENTS",
+    "page": 262
+  },
+  {
+    "section": "24.10",
+    "title": "BULK TIPS",
+    "page": 265
+  },
+  {
+    "section": "24.10.1",
+    "title": "LOOPS",
+    "page": 265
+  },
+  {
+    "section": "24.10.2",
+    "title": "CALCULATION OF THE VIDEO POINTER",
+    "page": 266
+  },
+  {
+    "section": "24.10.3",
+    "title": "FLAG SETTINGS",
+    "page": 269
+  },
+  {
+    "section": "24.10.4",
+    "title": "RATHER THAN...",
+    "page": 269
+  },
+  {
+    "section": "25",
+    "title": "A BRIEF HISTORY OF FIXED TIME",
+    "page": 270
+  },
+  {
+    "section": "25.1",
+    "title": "INTRODUCTION",
+    "page": 270
+  },
+  {
+    "section": "25.2",
+    "title": "METHODS",
+    "page": 271
+  },
+  {
+    "section": "25.3",
+    "title": "FIXED TIME AND INTERRUPTIONS",
+    "page": 274
+  },
+  {
+    "section": "25.4",
+    "title": "COMPENSATORY TOOLS",
+    "page": 276
+  },
+  {
+    "section": "25.5",
+    "title": "FREE FIXED TIME!",
+    "page": 279
+  },
+  {
+    "section": "25.6",
+    "title": "FROM FREE TIME TO FIXED TIME...",
+    "page": 280
+  },
+  {
+    "section": "25.7",
+    "title": "WASTING TIME...",
+    "page": 280
+  },
+  {
+    "section": "26",
+    "title": "DURATION OF INSTR. ON THE CPC",
+    "page": 282
+  },
+  {
+    "section": "27",
+    "title": "INTERRUPTS",
+    "page": 284
+  },
+  {
+    "section": "27.1",
+    "title": "GENERAL",
+    "page": 284
+  },
+  {
+    "section": "27.2",
+    "title": "MANAGEMENT OF R52 COUNTER",
+    "page": 284
+  },
+  {
+    "section": "27.3",
+    "title": "TRIGGER CONDITIONS",
+    "page": 285
+  },
+  {
+    "section": "27.3.1",
+    "title": "TRIGGER WHEN R52 LOOPS TO 0",
+    "page": 285
+  },
+  {
+    "section": "27.3.2",
+    "title": "TRIGGERING ON VSYNC",
+    "page": 285
+  },
+  {
+    "section": "27.3.3",
+    "title": "Z80A AND INTERRUPTIONS",
+    "page": 285
+  },
+  {
+    "section": "27.4",
+    "title": "INTERRUPT MODE 1",
+    "page": 286
+  },
+  {
+    "section": "27.5",
+    "title": "INTERRUPT MODE 2",
+    "page": 286
+  },
+  {
+    "section": "27.6",
+    "title": "CRTC & INTERRUPTS...",
+    "page": 287
+  },
+  {
+    "section": "27.6.1",
+    "title": "GENERAL",
+    "page": 287
+  },
+  {
+    "section": "27.6.2",
+    "title": "CRTC 0, 1, 2",
+    "page": 288
+  },
+  {
+    "section": "27.6.3",
+    "title": "CRTC 0, 1",
+    "page": 288
+  },
+  {
+    "section": "27.6.4",
+    "title": "CRTC 2",
+    "page": 288
+  },
+  {
+    "section": "27.6.5",
+    "title": "CRTC 3, 4",
+    "page": 288
+  },
+  {
+    "section": "27.6.6",
+    "title": "PERSPECTIVE",
+    "page": 289
+  },
+  {
+    "section": "27.7",
+    "title": "THREESOME",
+    "page": 289
+  },
+  {
+    "section": "27.7.1",
+    "title": "R52 IN TIME ...",
+    "page": 289
+  },
+  {
+    "section": "27.7.2",
+    "title": "RELIABILITY OF INTERRUPTIONS",
+    "page": 290
+  },
+  {
+    "section": "28",
+    "title": "CRTC IDENTIFICATION",
+    "page": 293
+  },
+  {
+    "section": "28.1.1",
+    "title": "VIA C4 AND/OR C9 OVERFLOW",
+    "page": 293
+  },
+  {
+    "section": "28.1.2",
+    "title": "VIA VSYNC MANAGEMENT DURING HSYNC",
+    "page": 293
+  },
+  {
+    "section": "28.1.3",
+    "title": "VIA CONSIDERATION OF VSYNC ACTIVATION",
+    "page": 293
+  },
+  {
+    "section": "28.1.4",
+    "title": "VIA VSYNC LENGTH",
+    "page": 293
+  },
+  {
+    "section": "28.1.5",
+    "title": "VIA HSYNC LENGTH",
+    "page": 293
+  },
+  {
+    "section": "28.1.6",
+    "title": "VIA THE BORDER, VISUALY",
+    "page": 294
+  },
+  {
+    "section": "28.1.7",
+    "title": "VIA THE INTERLACE MODE",
+    "page": 294
+  },
+  {
+    "section": "28.1.8",
+    "title": "VIA STATUS REGISTER &BE00",
+    "page": 294
+  },
+  {
+    "section": "28.1.9",
+    "title": "VIA READ REGISTER &BF00",
+    "page": 294
+  },
+  {
+    "section": "28.1.10",
+    "title": "VIA R10/R11 STATUS REGISTERS",
+    "page": 294
+  },
+  {
+    "section": "29",
+    "title": "CPC IDENTIFICATION",
+    "page": 295
+  },
+  {
+    "section": "29.1",
+    "title": "IDENTIFICATION METHODS",
+    "page": 295
+  },
+  {
+    "section": "29.1.1",
+    "title": "ENABLING EXTENDED FEATURES",
+    "page": 295
+  },
+  {
+    "section": "29.1.2",
+    "title": "BUG PPI PORT C",
+    "page": 295
+  },
+  {
+    "section": "29.1.3",
+    "title": "BUG PPI PORT B",
+    "page": 295
+  }
+]
