@@ -1400,10 +1400,9 @@ select:focus-visible {
 	}
 }
 
-/* Test summary and Compendium reference (results detail view, Test index) */
+/* Test summary and Compendium references (results detail view, Test index) */
 
-.test-summary,
-.test-reference {
+.test-summary {
 	margin: var(--spacing-sm) 0;
 	max-width: 60em;
 }

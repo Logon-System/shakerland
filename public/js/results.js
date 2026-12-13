@@ -307,15 +307,14 @@ function bindEvents() {
   window.addEventListener('resize', setScrollableHeight);
 }
 
-// Test summary and Compendium references under the title; nothing when missing.
+// Test summary under the title, followed in the same paragraph by its
+// Compendium references in parentheses; nothing when both are missing.
 function testInfoHtml(test) {
-  let html = '';
-  if (test.summary) html += `<p class="test-summary">${escapeHtml(test.summary)}</p>`;
   const refs = compendiumRefs(test, state.sectionsByNumber);
-  if (refs.length) {
-    html += '<p class="test-reference">Compendium: ' + refs.map(compendiumLinkHtml).join(', ') + '</p>';
-  }
-  return html;
+  const parts = [];
+  if (test.summary) parts.push(escapeHtml(test.summary));
+  if (refs.length) parts.push(`(${refs.map(compendiumLinkHtml).join(', ')})`);
+  return parts.length ? `<p class="test-summary">${parts.join(' ')}</p>` : '';
 }
 
 // --- Init ---------------------------------------------------------------------

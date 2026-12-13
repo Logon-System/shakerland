@@ -31,7 +31,11 @@ function compendiumRefs(test, sectionsByNumber) {
   return (test.accc || []).map(n => compendiumRef(n, sectionsByNumber)).filter(Boolean);
 }
 
+// Every Compendium link opens in this one named tab, so successive clicks
+// reuse it instead of opening a new tab or window each time.
+const COMPENDIUM_TARGET = 'compendium';
+
 // A reference as a link opening the Compendium PDF at the section's page.
 function compendiumLinkHtml(ref) {
-  return `<a target="_blank" href="${escapeHtml(ref.href)}">${escapeHtml(ref.label)}</a>`;
+  return `<a target="${COMPENDIUM_TARGET}" href="${escapeHtml(ref.href)}">${escapeHtml(ref.label)}</a>`;
 }
