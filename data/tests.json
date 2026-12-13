@@ -5300,6 +5300,10 @@
     "module": "D",
     "id": "DI",
     "name": "SHAKER KILLER 2",
+    "summary": "Checks whether an interrupt is still taken when the CRTC ends its HSYNC at the very last moment of a Z80 instruction, a timing that varies between CRTCs and is not reliable on CRTC 1.",
+    "accc": [
+      "27.7.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -5384,6 +5388,10 @@
     "module": "D",
     "id": "DR",
     "name": "VSYNC TORTURE (LOCK MECHANISM)",
+    "summary": "Checks the two protections that stop a VSYNC from restarting forever when R7 or C4 change around it. CRTC 3 and 4 lack the second one and can produce an endless VSYNC.",
+    "accc": [
+      "16.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -5402,6 +5410,10 @@
     "module": "D",
     "id": "DT",
     "name": "VSYNC GATE ARRAY",
+    "summary": "Checks how the Gate Array handles the CRTC VSYNC: 26 black lines, counted on the ends of HSYNC, of which only 4 send the vertical sync signal to the monitor.",
+    "accc": [
+      "16.2"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -5680,6 +5692,10 @@
     "module": "D",
     "id": "DH",
     "name": "HSYNC GATE ARRAY",
+    "summary": "Checks how the Gate Array turns the CRTC HSYNC into the monitor's sync pulse: black for about 2 µs, then a pulse of at most 4 µs, cut short when the CRTC HSYNC ends earlier.",
+    "accc": [
+      "14.3"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -5797,6 +5813,7 @@
     "module": "D",
     "id": "D1",
     "name": "CSYNC4 VS 2 X CSYNC2",
+    "summary": "Compares the picture when the monitor gets one standard 4 µs horizontal sync pulse on a line with two shorter 2 µs pulses on the same line.",
     "subtests": [
       {
         "subTest": "A",
@@ -5826,6 +5843,10 @@
     "module": "D",
     "id": "D2",
     "name": "CSYNC NOT RELATED TO R2.JIT",
+    "summary": "Checks that an R2 update made just in time (R2.JIT), which delays the black area of the HSYNC by a fraction of a microsecond, does not move the sync pulse sent to the monitor.",
+    "accc": [
+      "14.7.1"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -5851,6 +5872,7 @@
     "module": "D",
     "id": "D3",
     "name": "2XCSYNC RELATIVE",
+    "summary": "Checks how the monitor reacts to two horizontal sync pulses on the same line, depending on the distance between them.",
     "subtests": [
       {
         "subTest": "A1",
@@ -6342,6 +6364,7 @@
     "module": "D",
     "id": "D4",
     "name": "CSYNC MULTIPLES",
+    "summary": "Checks how the monitor reacts when several horizontal sync pulses are produced on the same line.",
     "subtests": [
       {
         "subTest": "A",
@@ -6371,6 +6394,10 @@
     "module": "D",
     "id": "D6",
     "name": "HARDWARE SCROLL 1 PIXEL MODE 1/0 (NO BUFFERING)",
+    "summary": "Shows a smooth horizontal hardware scroll by one mode 1 pixel, without double buffering, obtained by moving the monitor's sync pulse with R2 and the HSYNC length (R3).",
+    "accc": [
+      "14.4"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -6400,6 +6427,10 @@
     "module": "D",
     "id": "D7",
     "name": "R2 OSCILLATION STORY",
+    "summary": "Checks the wobble obtained by moving the HSYNC (R2) by a character or more from one line to the next, which the monitor tries to follow.",
+    "accc": [
+      "14.4"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -6517,6 +6548,10 @@
     "module": "D",
     "id": "D8",
     "name": "NO HSYNC FOR XX LINES",
+    "summary": "Checks the picture when the CRTC produces no HSYNC for several lines. With R3=0, CRTC 0 and 1 produce none (and no interrupt), while CRTC 2, 3 and 4 produce a 16 µs HSYNC.",
+    "accc": [
+      "14.6"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -6590,6 +6625,10 @@
     "module": "D",
     "id": "D9",
     "name": "CRTC 1 : RFD ROUND 2",
+    "summary": "Checks the second way to put CRTC 1 in its RFD state: widen the last line of the frame with R0 and cancel the last-line condition with R4 or R9 meanwhile, which then allows offset changes.",
+    "accc": [
+      "13.7.1.2"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -6681,6 +6720,10 @@
     "module": "D",
     "id": "DE",
     "name": "CRTC 1 : UPD OFF ADD LINE",
+    "summary": "Checks on CRTC 1 when the screen address (R12/R13) can be changed during vertical adjustment lines, which works on every line when C4 was 0 before the adjustment.",
+    "accc": [
+      "11.2.4"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -6730,6 +6773,10 @@
     "module": "D",
     "id": "DU",
     "name": "CRTC 3/4 STATUS",
+    "summary": "Checks reading the CRTC 3 and 4 status registers (R10 and R11), whose bits flag counter events such as C0=R0 or the last line of the frame, some for only 1 µs.",
+    "accc": [
+      "21.3.4"
+    ],
     "subtests": [
       {
         "subTest": "A",
