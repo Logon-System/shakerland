@@ -25,7 +25,7 @@ Every Test gets a Test summary (one or two plain-language sentences giving the g
 7. As a visitor, I want a Test index page listing every Test with its explanation, so that I can see at a glance what SHAKER covers.
 8. As a visitor, I want the Test index grouped by module (A to E), so that it follows the SHAKER menus.
 9. As a visitor, I want each Test id on the Test index to link to its detail view in the results page, so that I can go from the explanation to the screenshots.
-10. As a visitor, I want the Test index reachable from the main menu, so that I find it without knowing its address.
+10. As a visitor, I want the Test index reachable from the welcome page, next to the Compendium, so that I find it without knowing its address.
 11. As a visitor, I want the Test summary and Compendium reference on a Test's detail view, so that I read the explanation next to the screenshots.
 12. As a visitor, I want nothing shown where a Test has no summary or no reference, so that the page is not cluttered with placeholders.
 13. As a visitor, I want the Test index to name the Compendium v1.11 as the source of the references, with a link to it, so that I know where the section numbers come from.
@@ -50,7 +50,7 @@ Every Test gets a Test summary (one or two plain-language sentences giving the g
 - **Mapping work.** The external SHAKER 2.6 ↔ Compendium 1.10 cross-reference is a starting point only. Each mapping is checked against the content of the section. Tests absent from it (SHAKER 2.7 entries) or wrongly mapped in it are mapped from the Compendium directly. When no section fits, the Test gets no reference. Doubtful or missing references are recorded in a new improvements theme on Compendium references, listed in the improvements index, as questions to settle.
 - **Writing the summaries.** Summaries are rewritten in plain English from the Compendium's content. Similar wording is acceptable (the Compendium's author is the site's maintainer), but the goal is the general idea. Register and counter names may appear if explained in passing.
 - **Reference rendering.** A reference displays as "§<number> <title>" and links to the English 1.11 PDF with a `#page=<n>` fragment (the PDF has no bookmarks or named destinations). Links open in a new tab, like the existing Compendium links. The French PDF is not linked from references.
-- **Test index page.** A new page served at `/summary`, with a text entry "Test index" in the main menu of every page that has the menu. One table per module, in module order, with columns: id (link to the Test's detail view in the results page, e.g. `/tests?test=A5`), name, summary, reference. A line names *The Amstrad CPC CRTC Compendium* v1.11 by Longshot as the source of the references, linking to the English PDF; no licence notice. No search or filter.
+- **Test index page.** A new page served at `/summary`, linked from the CRTC Compendium section of the welcome page (not from the main menu, whose entries are images in a font that is not available for a new one). One table per module, in module order, with columns: id (link to the Test's detail view in the results page, e.g. `/tests?test=A5`), name, summary, reference. A line names *The Amstrad CPC CRTC Compendium* v1.11 by Longshot as the source of the references, linking to the English PDF; no licence notice. No search or filter.
 - **Results page.** The Test detail view shows the summary and the reference under its title. Missing summary or reference: nothing rendered in its place. The Test list is unchanged.
 - **Server.** A route serves the Test index page and one serves the Compendium section table, following the existing pattern for the Test data and the Arch data.
 
@@ -71,7 +71,7 @@ Every Test gets a Test summary (one or two plain-language sentences giving the g
 - Secondary Compendium sections.
 - Summaries or references per Subtest.
 - Search, filters or tooltips on the Test index or the Test list.
-- An icon for the Test index menu entry (a text label is used until one exists).
+- A main menu entry for the Test index.
 - Automated tests of the page rendering.
 - Updating the external cross-reference document.
 
