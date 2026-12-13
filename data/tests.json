@@ -4267,6 +4267,10 @@
     "module": "C",
     "id": "C2",
     "name": "CRTC 1 : IVM ON ODD C9",
+    "summary": "Checks what CRTC 1 does to the line counter C9 when interlace video mode (IVM, R8=3) is switched on during an odd C9 line: the line parity is recomputed, which can change the line shown and the end of the character.",
+    "accc": [
+      "19.5.3"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -4400,6 +4404,10 @@
     "module": "C",
     "id": "C3",
     "name": "CRTC 1 : PARITY SWITCH STATUS",
+    "summary": "Checks that CRTC 1 flips the frame parity (even/odd) at the start of every frame, the state that decides in interlace which lines are shown and whether an extra line is added.",
+    "accc": [
+      "19.5.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4414,6 +4422,10 @@
     "module": "C",
     "id": "C4",
     "name": "CRTC 1 : IVM ON/OFF",
+    "summary": "Checks how switching interlace video mode on then off (R8=3 then R8=0) sets the frame and line parity on CRTC 1, for each starting parity and parity of C9, C4 and R9; done on an even C9 line, it forces an even parity.",
+    "accc": [
+      "19.5.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4659,6 +4671,10 @@
     "module": "C",
     "id": "C5",
     "name": "CRTC 0/2 : PARITY CHECK SELECT",
+    "summary": "Checks how CRTC 0 and 2 choose the parity of the next frame when the character row counter C4 reaches R6, and how a program can find out the current parity and select the one it wants.",
+    "accc": [
+      "19.5"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4674,6 +4690,10 @@
     "module": "C",
     "id": "C6",
     "name": "CRTC 2 : C9. IVM SWITCH",
+    "summary": "Checks how CRTC 2 uses a separate line counter (C9.IVM) to build the screen address in interlace video mode, and what is displayed when that mode is switched on or off in the middle of a character.",
+    "accc": [
+      "19.8.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4793,6 +4813,10 @@
     "module": "C",
     "id": "C7",
     "name": "CRTC 2 : LAST LINE CONDITION",
+    "summary": "Checks when CRTC 2 decides that the current line is the last of the frame (C4=R4 and C9=R9), which resets both counters on the next line, and how late a change of R4 or R9 can still make that decision.",
+    "accc": [
+      "12.4.1"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4807,6 +4831,10 @@
     "module": "C",
     "id": "C8",
     "name": "CRTC 2 : ADD LINE ON PARITY BUG",
+    "summary": "Checks a CRTC 2 bug: switching interlace video mode on during the first line of an odd frame turns that line into an extra interlace line, so the frame grows by one line.",
+    "accc": [
+      "19.6.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4863,6 +4891,10 @@
     "module": "C",
     "id": "C9",
     "name": "CRTC 2 : ADD LINE REQUEST & TRIGGER (!!**!!)",
+    "summary": "Checks when CRTC 2 requests the extra interlace line (R8 on the last line of an even frame) and what happens when interlace is switched off during that extra line: the end of frame is cancelled and counting goes on.",
+    "accc": [
+      "11.9"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4884,6 +4916,10 @@
     "module": "C",
     "id": "CE",
     "name": "ADD LINE R5 ON LAST LINE",
+    "summary": "Checks whether vertical adjustment lines are still added when R5 is set during the last line of the frame: CRTC 0 only accepts it in the first microseconds of the line, the other CRTCs later.",
+    "accc": [
+      "11.4"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4910,6 +4946,10 @@
     "module": "C",
     "id": "CP",
     "name": "ADD LINE R8",
+    "summary": "Checks the extra line added at the end of even frames when an interlace mode is on (R8=1 or 3), and how its presence depends on the frame parity on each CRTC.",
+    "accc": [
+      "19.6"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4926,6 +4966,10 @@
     "module": "C",
     "id": "CR",
     "name": "CRTC 0 : LAST LINE LIMITS",
+    "summary": "Checks until which moment of the line CRTC 0 still takes a change of R4 or R9 into account to decide that the line is the last of the frame (its first two microseconds), and the effect on vertical adjustment.",
+    "accc": [
+      "10.3.1.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4945,6 +4989,10 @@
     "module": "C",
     "id": "CRETURN",
     "name": "GHOST VSYNC VERSUS LAST LINE (OPEN TO OTHER CRTC\\'S)",
+    "summary": "Checks two CRTC 2 quirks around HSYNC: a VSYNC due during HSYNC becomes a ghost VSYNC that never reaches the monitor, and an HSYNC at the start of the line cancels the end of frame. Other CRTCs run it for comparison.",
+    "accc": [
+      "15.6"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4974,6 +5022,10 @@
     "module": "C",
     "id": "CT",
     "name": "CRTC 2 : VMA\\' ON R1=0 (OPEN TO OTHER CRTC\\'S)",
+    "summary": "Checks how the screen address (R12/R13) is reloaded at the start of a frame when R1 is 0: CRTC 2 only partly applies it (a bitwise AND with the previous pointer). Other CRTCs run it for comparison.",
+    "accc": [
+      "17.4.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -5025,6 +5077,10 @@
     "module": "C",
     "id": "CS",
     "name": "R5 & INTERLACE MANAGEMENT",
+    "summary": "Checks frames that combine vertical adjustment lines (R5) with interlace: R5 lines are added to every frame, and the extra interlace line comes after them.",
+    "accc": [
+      "11.8"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -5043,6 +5099,10 @@
     "module": "C",
     "id": "CO",
     "name": "INTERLACE VSYNC NIGHTMARE",
+    "summary": "Checks when VSYNC starts in interlace mode: half a line late on even frames, and on some CRTCs a full line late on odd character rows, which can make the two frames of the picture drift apart.",
+    "accc": [
+      "16.5"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -5197,6 +5257,10 @@
     "module": "C",
     "id": "CY",
     "name": "CRTC 3/4 PARITY",
+    "summary": "Checks how CRTC 3 and 4 manage frame and line parity in interlace video mode, including how they balance lines between two frames and delay VSYNC when a character has an odd number of lines.",
+    "accc": [
+      "19.5.5"
+    ],
     "subtests": [
       {
         "subTest": "A",
