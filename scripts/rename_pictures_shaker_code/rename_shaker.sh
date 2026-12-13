@@ -126,7 +126,7 @@ for src_path in "${files[@]}"; do
         cp -- "$src_path" "$dest"
     elif [[ "$OUT_FORMAT" == png ]]; then
         dest="$OUT_DIR/${new_base}.png"
-        "${CONVERT_CMD[@]}" -- "$src_path" -strip "PNG:$dest"
+        "${CONVERT_CMD[@]}" -strip -- "$src_path" "PNG:$dest"
     else
         dest="$OUT_DIR/${new_base}.webp"
         "${CONVERT_CMD[@]}" -- "$src_path" "$dest"

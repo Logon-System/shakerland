@@ -94,7 +94,7 @@ Outputs:
 - `import-screenshots.sh` — Ready-to-run cwebp commands
 
 ### find-image-mismatches.js
-Compares expected image filenames (in each Arch version's Image format) against actual `.png`/`.webp` files, suggests renames using Levenshtein distance. A file in the wrong format is reported as unrecognized.
+Compares expected image filenames (in each Arch version's Image format) against actual `.png`/`.webp` files, suggests renames using Levenshtein distance. A file in the wrong format is reported as an Extra file (listed as "unrecognized"), and its expected counterpart as a Missing file.
 
 ```bash
 node scripts/find-image-mismatches.js --picturedir /path/to/PictureBank

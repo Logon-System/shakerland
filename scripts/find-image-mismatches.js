@@ -77,6 +77,10 @@ function getPrefix(filename) {
 const DEFAULT_IMAGE_FORMAT = 'png';
 const IMAGE_EXTS = ['.png', '.webp'];
 
+function imageFormatOf(arch) {
+  return (arch && arch.imageFormat) || DEFAULT_IMAGE_FORMAT;
+}
+
 function getExpectedSet(tests, imageFormat) {
   const expected = new Set();
   for (const test of tests) {
@@ -132,14 +136,14 @@ if (dirFlag) {
   targets = [{
     id: matched ? matched.id : path.basename(path.dirname(targetDir)),
     version: matched ? matched.version : path.basename(targetDir),
-    imageFormat: (matched && matched.imageFormat) || DEFAULT_IMAGE_FORMAT,
+    imageFormat: imageFormatOf(matched),
     dir: targetDir,
   }];
 } else {
   targets = archs.map(a => ({
     id: a.id,
     version: a.version,
-    imageFormat: a.imageFormat || DEFAULT_IMAGE_FORMAT,
+    imageFormat: imageFormatOf(a),
     dir: path.join(PICTURE_DIR, a.id, a.version),
   }));
 }

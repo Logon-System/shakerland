@@ -24,7 +24,7 @@ function debounce(fn, ms) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
-// /images/cpc/CPC/A1_CRTC0_A  (sans extension, voir imageFormat)
+// /images/cpc/CPC/A1_CRTC0_A  (sans extension, voir archImageFormat)
 function getPath(testId, sub, col) {
   const archPath = col.arch.replace('_', '/');
   const parts = [testId, 'CRTC' + col.crtc];
@@ -47,9 +47,14 @@ function subtestName(sub) {
   return prefix + s;
 }
 
+// Arch version depuis sa clé "id_version"
+function findArch(archKey) {
+  return state.archs.find(a => a.id + '_' + a.version === archKey);
+}
+
 // Image format d'un arch depuis sa clé "id_version" ("png" par défaut)
-function imageFormat(archKey) {
-  const arch = state.archs.find(a => a.id + '_' + a.version === archKey);
+function archImageFormat(archKey) {
+  const arch = findArch(archKey);
   return (arch && arch.imageFormat) || 'png';
 }
 
@@ -60,7 +65,7 @@ function archname(archKey) {
 
 // Libellé complet d'un arch depuis sa clé "id_version"
 function archLabel(archKey) {
-  const arch = state.archs.find(a => a.id + '_' + a.version === archKey);
+  const arch = findArch(archKey);
   return arch ? `${arch.label} (${arch.version})` : archname(archKey);
 }
 
@@ -215,7 +220,7 @@ function renderTestView() {
     }
     html += '<tr>';
     for (const col of cols) {
-      const path = getPath(test.id, sub, col) + '.' + imageFormat(col.arch);
+      const path = getPath(test.id, sub, col) + '.' + archImageFormat(col.arch);
       const caption = `<figcaption class="centered uppercase">${escapeHtml(archLabel(col.arch))} CRTC ${col.crtc}</figcaption>`;
       const containerStyle = isAuto
         ? ''

@@ -46,7 +46,7 @@ Each Arch version declares its Image format. Emulators use PNG, and the real CPC
   - Image outputs overwrite existing targets, and SNA files keep their no-overwrite copy.
   - ImageMagick is still required (non-PNG sources need it, and so does `--webp`).
 - **Docs**: the renaming script's header comment and its README describe the new default and option. The main README's description of the completeness check is updated if it mentions WebP only.
-- **Domain**: the `CONTEXT.md` glossary already defines Image format and the Dataset/Extra file/Missing file consequences.
+- **Domain**: the `CONTEXT.md` glossary gains the Image format term, and its Dataset entry states the Extra file / Missing file consequences of a wrong-format file.
 
 ## Testing Decisions
 
