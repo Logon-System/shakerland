@@ -14,6 +14,19 @@ One version of an Arch whose results are published (e.g. `amspirit` 0.953 and `a
 **Image format**:
 The file format of an Arch version's screenshots: PNG for captures produced by an emulator, WebP for photos of a real CPC screen. Each Arch version has exactly one.
 
+**Test**:
+One SHAKER menu entry, identified by its module letter and menu key (e.g. `A1`, `BCOPY`). A Test groups one or more Subtests about the same hardware behaviour.
+
+**Subtest**:
+One variant of a Test, run on one or more CRTC types; each Subtest × CRTC combination produces one screenshot.
+
+**Test summary**:
+A short plain-language explanation of what a Test checks: the general idea, not the exact rules.
+_Avoid_: description
+
+**Compendium reference**:
+The section of the Amstrad CPC CRTC Compendium (version 1.11, the one Shakerland serves) that documents the behaviour a Test checks. Section numbers follow version 1.11, which differ from 1.10 in places.
+
 **Dataset** (per arch/version):
 The set of image files expected in `PictureBank/{archId}/{version}/`, one per subtest × CRTC combination declared in `data/tests.json`, all in the Arch version's Image format. A file in another format counts as an Extra file, and its expected counterpart as a Missing file.
 
