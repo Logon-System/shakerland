@@ -44,9 +44,8 @@ test('every Compendium reference exists in the section table', () => {
   }
 });
 
-test('every present Test summary is non-empty and short', () => {
+test('every Test has a non-empty summary of at most 250 characters', () => {
   for (const t of tests) {
-    if (t.summary === undefined) continue;
     assert.equal(typeof t.summary, 'string', t.id);
     assert.ok(t.summary.trim().length > 0, `${t.id}: empty summary`);
     assert.ok(t.summary.length <= MAX_SUMMARY, `${t.id}: summary is ${t.summary.length} chars`);
