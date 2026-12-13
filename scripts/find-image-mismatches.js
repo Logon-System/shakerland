@@ -8,8 +8,14 @@
  * files using Levenshtein distance against the extra files, and write out
  * mismatches-report.txt / rename-suggestions.sh.
  *
+ * Expected files carry the Arch version's Image format (archs.json
+ * "imageFormat", "png" when absent). Actual files are every .png/.webp file in
+ * the directory, so a file in the wrong format is reported as extra and its
+ * expected counterpart as missing.
+ *
  * Matching is constrained to the same {testId}_CRTC{n} prefix so we never
- * propose cross-test or cross-CRTC renames.
+ * propose cross-test or cross-CRTC renames, and to files already in the
+ * expected format (a wrong-format file needs a conversion, not a rename).
  *
  * Usage:
  *   node scripts/find-image-mismatches.js [--picturedir /path/to/PictureBank] [--fuzzy]
@@ -55,7 +61,7 @@ function levenshtein(a, b) {
 }
 
 // ── Filename parser ───────────────────────────────────────────────────────────
-// Filename pattern: {id}_CRTC{n}[_{subfolder}]_{subTest}.webp
+// Filename pattern: {id}_CRTC{n}[_{subfolder}]_{subTest}.{png|webp}
 // The prefix we use for grouping is "{id}_CRTC{n}" — i.e. everything up to and
 // including the CRTC number.  We extract it with a simple regex.
 
@@ -68,7 +74,10 @@ function getPrefix(filename) {
 
 // ── File helpers ──────────────────────────────────────────────────────────────
 
-function getExpectedSet(tests) {
+const DEFAULT_IMAGE_FORMAT = 'png';
+const IMAGE_EXTS = ['.png', '.webp'];
+
+function getExpectedSet(tests, imageFormat) {
   const expected = new Set();
   for (const test of tests) {
     for (const sub of test.subtests) {
@@ -76,7 +85,7 @@ function getExpectedSet(tests) {
         const parts = [test.id, 'CRTC' + crtc];
         if (sub.subfolder) parts.push(sub.subfolder);
         parts.push(sub.subTest);
-        expected.add(parts.join('_') + '.webp');
+        expected.add(parts.join('_') + '.' + imageFormat);
       }
     }
   }
@@ -85,7 +94,7 @@ function getExpectedSet(tests) {
 
 function getActualFiles(dir) {
   if (!fs.existsSync(dir)) return new Set();
-  return new Set(fs.readdirSync(dir).filter(f => f.endsWith('.webp')));
+  return new Set(fs.readdirSync(dir).filter(f => IMAGE_EXTS.includes(path.extname(f))));
 }
 
 // Group filenames by their {id}_CRTC{n} prefix
@@ -123,15 +132,19 @@ if (dirFlag) {
   targets = [{
     id: matched ? matched.id : path.basename(path.dirname(targetDir)),
     version: matched ? matched.version : path.basename(targetDir),
+    imageFormat: (matched && matched.imageFormat) || DEFAULT_IMAGE_FORMAT,
     dir: targetDir,
   }];
 } else {
-  targets = archs.map(a => ({ id: a.id, version: a.version, dir: path.join(PICTURE_DIR, a.id, a.version) }));
+  targets = archs.map(a => ({
+    id: a.id,
+    version: a.version,
+    imageFormat: a.imageFormat || DEFAULT_IMAGE_FORMAT,
+    dir: path.join(PICTURE_DIR, a.id, a.version),
+  }));
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
-
-const expectedSet = getExpectedSet(tests);
 
 const reportLines = [];
 const renameLines = [
@@ -145,6 +158,7 @@ let totalMissing = 0, totalExtra = 0, totalMatched = 0, totalNoMatch = 0;
 
 for (const target of targets) {
   const label = `${target.id}/${target.version}`;
+  const expectedSet = getExpectedSet(tests, target.imageFormat);
   const actual = getActualFiles(target.dir);
 
   const missing = [...expectedSet].filter(f => !actual.has(f)).sort();
@@ -168,7 +182,7 @@ for (const target of targets) {
   if (!FUZZY || missing.length === 0) continue;
 
   // Group extra files by prefix for constrained matching
-  const extraByPrefix = groupByPrefix(extra);
+  const extraByPrefix = groupByPrefix(extra.filter(f => path.extname(f) === '.' + target.imageFormat));
 
   // Distance above which a match is flagged as suspicious
   const SAFE_DIST = 5;
@@ -218,7 +232,7 @@ for (const target of targets) {
     } else {
       archNoMatch++;
       totalNoMatch++;
-      const note = row.reason === 'already-used' ? '(candidate already used)' : '(no file with same test+CRTC)';
+      const note = row.reason === 'already-used' ? '(candidate already used)' : '(no file with same test+CRTC in the expected format)';
       reportLines.push(`  MISSING : ${row.missing}`);
       reportLines.push(`  NO MATCH ${note}`);
       reportLines.push('');

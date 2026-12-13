@@ -11,8 +11,11 @@ _Avoid_: emulator (too narrow: real hardware is an Arch too)
 **Arch version**:
 One version of an Arch whose results are published (e.g. `amspirit` 0.953 and `amspirit` lite-1.15). Each Arch version has its own Dataset. Several versions of the same Arch can coexist to compare their results.
 
+**Image format**:
+The file format of an Arch version's screenshots: PNG for captures produced by an emulator, WebP for photos of a real CPC screen. Each Arch version has exactly one.
+
 **Dataset** (per arch/version):
-The set of image files expected in `PictureBank/{archId}/{version}/`, one per subtest × CRTC combination declared in `data/tests.json`.
+The set of image files expected in `PictureBank/{archId}/{version}/`, one per subtest × CRTC combination declared in `data/tests.json`, all in the Arch version's Image format. A file in another format counts as an Extra file, and its expected counterpart as a Missing file.
 
 **Missing file**:
 An expected file (per `data/tests.json`) that is absent from a dataset's directory. Determines whether a dataset is complete.

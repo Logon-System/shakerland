@@ -49,9 +49,12 @@ docker run -p 3000:3000 \
   "label": "Real Hardware",
   "version": "CPC",
   "desc": "Real Hardware",
-  "isEmulator": false
+  "isEmulator": false,
+  "imageFormat": "webp"
 }
 ```
+
+`imageFormat` is the Arch version's Image format: `"png"` (the default when absent, used for emulator captures) or `"webp"` (photos of a real CPC screen). Screenshots are requested and checked in that format only.
 
 ### tests.json
 ```json
@@ -91,7 +94,7 @@ Outputs:
 - `import-screenshots.sh` — Ready-to-run cwebp commands
 
 ### find-image-mismatches.js
-Compares expected image filenames against actual files, suggests renames using Levenshtein distance.
+Compares expected image filenames (in each Arch version's Image format) against actual `.png`/`.webp` files, suggests renames using Levenshtein distance. A file in the wrong format is reported as unrecognized.
 
 ```bash
 node scripts/find-image-mismatches.js --picturedir /path/to/PictureBank

@@ -24,7 +24,7 @@ function debounce(fn, ms) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
-// /images/cpc/CPC/A1_CRTC0_A  (sans extension)
+// /images/cpc/CPC/A1_CRTC0_A  (sans extension, voir imageFormat)
 function getPath(testId, sub, col) {
   const archPath = col.arch.replace('_', '/');
   const parts = [testId, 'CRTC' + col.crtc];
@@ -45,6 +45,12 @@ function subtestName(sub) {
   let s = sub.subTest;
   if (/[1-9]$/.test(s)) s = s.slice(0, -1);
   return prefix + s;
+}
+
+// Image format d'un arch depuis sa clé "id_version" ("png" par défaut)
+function imageFormat(archKey) {
+  const arch = state.archs.find(a => a.id + '_' + a.version === archKey);
+  return (arch && arch.imageFormat) || 'png';
 }
 
 // "cpc" depuis "cpc_CPC"
@@ -209,18 +215,18 @@ function renderTestView() {
     }
     html += '<tr>';
     for (const col of cols) {
-      const path = getPath(test.id, sub, col);
+      const path = getPath(test.id, sub, col) + '.' + imageFormat(col.arch);
       const caption = `<figcaption class="centered uppercase">${escapeHtml(archLabel(col.arch))} CRTC ${col.crtc}</figcaption>`;
       const containerStyle = isAuto
         ? ''
         : ` style="width:${Math.round(state.imgHeight * 1.6)}px;height:${state.imgHeight}px"`;
       const tooltip = escapeHtml(resultTooltip(test, sub, col));
       html += `<td class="centered"><figure>
-        <a target="_blank" href="${path}.webp" title="${tooltip}">
+        <a target="_blank" href="${path}" title="${tooltip}">
           <div class="result-image-container${isAuto ? ' auto' : ''}"${containerStyle}>
             <img class="result-image${isAuto ? ' auto' : ''}"
                  loading="lazy"
-                 src="${path}.webp"
+                 src="${path}"
                  alt="${escapeHtml(test.id)}_CRTC${col.crtc}_${escapeHtml(sub.subTest)}"
                  onerror="this.src='/img/notfound.webp';this.onerror=null;this.closest('a').removeAttribute('href');this.closest('a').classList.add('missing')">
           </div>

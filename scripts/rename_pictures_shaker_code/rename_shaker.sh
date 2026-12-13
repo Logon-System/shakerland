@@ -2,18 +2,34 @@
 #
 # Renomme en masse les fichiers <PREFIXE>_X_YYYY.<ext> d'un repertoire
 # (AMSPIRIT_..., CPCSE_..., quel que soit le prefixe emulateur) en
-# <Test>_CRTC<X>_<Subset>.{SNA,webp}, a partir d'un CSV de correspondance
+# <Test>_CRTC<X>_<Subset>.{SNA,png,webp}, a partir d'un CSV de correspondance
 # RefHexa;Test;Subset. Les copies renommees sont ecrites dans <repertoire>/shakerland
-# (le repertoire source n'est jamais modifie). Les images (PNG, BMP, ...) sont
-# converties en WEBP (ImageMagick), les SNA sont copies tels quels.
+# (le repertoire source n'est jamais modifie). Les SNA sont copies tels quels.
+# Par defaut les images sortent en PNG (captures d'emulateur) : un PNG est copie
+# sans reencodage, les autres formats (BMP, JPG, ...) sont convertis en PNG
+# (ImageMagick, metadonnees retirees). Avec --webp, toutes les images sont
+# converties en WEBP (photos d'ecran de vrai CPC).
 #
-# Usage: ./rename_shaker.sh <repertoire_source> <fichier_csv>
+# Usage: ./rename_shaker.sh [--webp] <repertoire_source> <fichier_csv>
 
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-    echo "Usage: $0 <repertoire_source> <fichier_csv>" >&2
+usage() {
+    echo "Usage: $0 [--webp] <repertoire_source> <fichier_csv>" >&2
     exit 1
+}
+
+OUT_FORMAT=png
+while [[ $# -gt 0 && "$1" == -* ]]; do
+    case "$1" in
+        --webp) OUT_FORMAT=webp; shift ;;
+        --) shift; break ;;
+        *) echo "Erreur: option inconnue: $1" >&2; usage ;;
+    esac
+done
+
+if [[ $# -ne 2 ]]; then
+    usage
 fi
 
 SRC_DIR=$1
@@ -33,7 +49,7 @@ if command -v magick >/dev/null 2>&1; then
 elif command -v convert >/dev/null 2>&1; then
     CONVERT_CMD=(convert)
 else
-    echo "Erreur: ImageMagick ('magick' ou 'convert') est requis pour la conversion image -> WEBP." >&2
+    echo "Erreur: ImageMagick ('magick' ou 'convert') est requis pour la conversion des images." >&2
     exit 1
 fi
 
@@ -105,6 +121,12 @@ for src_path in "${files[@]}"; do
     if [[ "${ext^^}" == SNA ]]; then
         dest="$OUT_DIR/${new_base}.SNA"
         cp -n -- "$src_path" "$dest"
+    elif [[ "$OUT_FORMAT" == png && "${ext^^}" == PNG ]]; then
+        dest="$OUT_DIR/${new_base}.png"
+        cp -- "$src_path" "$dest"
+    elif [[ "$OUT_FORMAT" == png ]]; then
+        dest="$OUT_DIR/${new_base}.png"
+        "${CONVERT_CMD[@]}" -- "$src_path" -strip "PNG:$dest"
     else
         dest="$OUT_DIR/${new_base}.webp"
         "${CONVERT_CMD[@]}" -- "$src_path" "$dest"
