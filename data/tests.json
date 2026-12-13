@@ -1546,6 +1546,10 @@
     "module": "B",
     "id": "B0",
     "name": "VERTICAL SCROLLING SUB-PIXEL 8,16,32,64,128",
+    "summary": "Scrolls the screen vertically by a fraction of a pixel (1/8 down to 1/128) by starting the vertical sync at different points of a line, so that the monitor's beam returns slightly higher or lower.",
+    "accc": [
+      "16.6"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -1608,6 +1612,10 @@
     "module": "B",
     "id": "B1",
     "name": "INTERLACE C4/C9 COUNTERS",
+    "summary": "Checks how the raster line counter (C9) and the character row counter (C4) advance in interlace video mode (R8=3), on even and odd frames and for several character heights (R9).",
+    "accc": [
+      "19.8"
+    ],
     "subtests": [
       {
         "subfolder": "R9E7",
@@ -2904,6 +2912,9 @@
     "id": "B2",
     "name": "CRTC 2 STRANGER THING INTERLACE",
     "summary": "Checks how CRTC 2 counts the raster lines of a character in interlace video mode on an odd-parity frame, where it departs from the other CRTCs.",
+    "accc": [
+      "19.8.3"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -2932,6 +2943,10 @@
     "module": "B",
     "id": "B4",
     "name": "FIND C0 MIN (CRTC 2 NOT EXCLUSIVE)",
+    "summary": "Switches to very short 4 µs lines (R0=3) from a given raster line and checks how the character row counter (C4) and the screen address behave, a case where CRTC 2 fails when some lines fall in the horizontal sync.",
+    "accc": [
+      "13.4"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -3038,6 +3053,10 @@
     "module": "B",
     "id": "B5",
     "name": "CRTC 2 : RLAL",
+    "summary": "Checks a line-to-line rupture (RLAL) written for CRTC 2: every raster line becomes a character row of its own, so that the screen address can change on each line.",
+    "accc": [
+      "12.4.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -3067,6 +3086,10 @@
     "module": "B",
     "id": "B6",
     "name": "CRTC 1 : BUG OUTI R0",
+    "summary": "Checks a CRTC 1 quirk: when R0 (the line length) is changed with OUTI rather than OUT, the new value can be compared too early, so the line misses its end and keeps counting.",
+    "accc": [
+      "13.7.1.1"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -3085,6 +3108,10 @@
     "module": "B",
     "id": "B7",
     "name": "CRTC 0 : BUG OVF C4",
+    "summary": "Checks a CRTC 0 bug: enlarging R0 from 1 at the wrong moment on the last raster line of a character starts an extra-line phase, and the character row counter (C4) overflows past R4.",
+    "accc": [
+      "13.7.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -3267,6 +3294,7 @@
     "module": "B",
     "id": "B9",
     "name": "INTERLACE IVM DELAYS",
+    "summary": "Measures the length of a frame when interlace video mode (R8=3) is switched on at different raster lines, for several R6 and R7 settings and on both frame parities.",
     "subtests": [
       {
         "subTest": "A",
@@ -3316,6 +3344,10 @@
     "module": "B",
     "id": "BCAPS",
     "name": "RVNI LTD (NON INVISIBLE VERTICAL RUPTURE)",
+    "summary": "Checks a vertical rupture made of very short lines (R0=1, R1=1, R9=2) that is not hidden in the sync, showing which raster lines (C9) and character rows (C4) each CRTC actually displays.",
+    "accc": [
+      "13.3.1"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -3396,6 +3428,10 @@
     "module": "B",
     "id": "BCOPY",
     "name": "CRTC 1 : RFD R5 OTHER TESTS",
+    "summary": "More checks of the CRTC 1 \"rupture for dummies\" (RFD): writing a non-zero R5 at the end of a line lets the screen address (R12/R13) be reloaded on any character row.",
+    "accc": [
+      "11.6"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -3450,6 +3486,10 @@
     "module": "B",
     "id": "BCTRL",
     "name": "CRTC 1 : R5 SCANNER",
+    "summary": "Scans the moment when R5 goes from 0 to 1 on CRTC 1, to find where this triggers a \"rupture for dummies\" (RFD), which reloads the screen address (R12/R13) on the next row.",
+    "accc": [
+      "11.6"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -3478,6 +3518,7 @@
     "module": "B",
     "id": "BF0",
     "name": "BOUNGA!",
+    "summary": "A demonstration screen built from one-line frames (R4=R9=0), which lets the screen address change on every raster line, combined with the overscan bits.",
     "subtests": [
       {
         "subTest": "A",
@@ -3496,6 +3537,10 @@
     "module": "B",
     "id": "BI",
     "name": "R3 JIT",
+    "summary": "Checks R3.JIT: changing the sync widths (R3) just in time during a horizontal sync to end it on a precise pixel, which some CRTCs allow and others do not.",
+    "accc": [
+      "14.5.4"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -3591,6 +3636,10 @@
     "module": "B",
     "id": "BO",
     "name": "CRTC 1 IDENTIFIER (1A/1B)",
+    "summary": "Tells the two CRTC 1 variants apart: on a CRTC 1-B, the value #10 written in R5 for a rupture for dummies (RFD) turns off the frame parity check, while a 1-A keeps it.",
+    "accc": [
+      "11.6.2"
+    ],
     "subtests": [
       {
         "subTest": "TYPE-1A",
@@ -3612,6 +3661,10 @@
     "module": "B",
     "id": "BP",
     "name": "ANALYZER : FIRST TRY TO STAB ON R0=0",
+    "summary": "An analyzer that sets R0=0 (1 µs lines) during the frame and looks for a stable picture, mainly for CRTC 0, where R0=0 freezes the raster line counter (C9).",
+    "accc": [
+      "13.2.6"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -3703,6 +3756,10 @@
     "module": "B",
     "id": "BR",
     "name": "INTERRUPT DELAY FROM R2 (SHAKER KILLER)",
+    "summary": "Checks when the interrupt raised at the end of a horizontal sync is taken, instruction by instruction: depending on the CRTC, the Z80 may run one more instruction before handling it.",
+    "accc": [
+      "27.7.2"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -3776,6 +3833,10 @@
     "module": "B",
     "id": "BRETURN",
     "name": "R5 STORIES",
+    "summary": "Checks R5, the extra raster lines added at the end of a frame (vertical adjustment): how the raster line counter (C9) runs during these lines and what happens when R5 or R9 change.",
+    "accc": [
+      "11"
+    ],
     "subtests": [
       {
         "subTest": "A1",
@@ -4113,6 +4174,10 @@
     "module": "B",
     "id": "BS",
     "name": "CRTC 1 : CHECK BE00 STATUS",
+    "summary": "Reads the CRTC 1 status register (port &BE00) at precise moments and checks when its bit 5, which follows the R6 border condition, changes.",
+    "accc": [
+      "21.3.3"
+    ],
     "subtests": [
       {
         "subTest": "A",
@@ -4127,6 +4192,10 @@
     "module": "B",
     "id": "BU",
     "name": "CRTC 0 : R0 = 0",
+    "summary": "Checks what CRTC 0 does when R0 is set to 0 (1 µs lines) during the extra lines at the end of a frame, with R5 updated twice: the raster line counter (C9) stays frozen.",
+    "accc": [
+      "13.2.6"
+    ],
     "subtests": [
       {
         "subTest": "A",
