@@ -235,14 +235,74 @@
     "page": 58
   },
   {
+    "section": "9.3.4.3.1",
+    "title": "MODE 2 TO MODE 0.1.2.3",
+    "page": 58
+  },
+  {
+    "section": "9.3.4.3.2",
+    "title": "MODE 0 TO MODE 0.1.2.3",
+    "page": 60
+  },
+  {
+    "section": "9.3.4.3.3",
+    "title": "MODE 1 TO MODE 0.1.2.3",
+    "page": 62
+  },
+  {
+    "section": "9.3.4.3.4",
+    "title": "MODE 3 TO MODE 0.1.2.3",
+    "page": 63
+  },
+  {
     "section": "9.3.4.4",
     "title": "CRTC 0, 1, 2 : PIXEL COOKING WITH R3.JIT",
     "page": 65
   },
   {
+    "section": "9.3.4.4.1",
+    "title": "MODE 2 TO MODE 0.1.2.3",
+    "page": 65
+  },
+  {
+    "section": "9.3.4.4.2",
+    "title": "MODE 0 TO MODE 0.1.2.3",
+    "page": 66
+  },
+  {
+    "section": "9.3.4.4.3",
+    "title": "MODE 1 TO MODE 0.1.2.3",
+    "page": 67
+  },
+  {
+    "section": "9.3.4.4.4",
+    "title": "MODE 3 TO MODE 0.1.2.3",
+    "page": 68
+  },
+  {
     "section": "9.3.4.5",
     "title": "CRTC 4 : PIXEL COOKING",
     "page": 69
+  },
+  {
+    "section": "9.3.4.5.1",
+    "title": "MODE 2 TO MODE 0.1.2.3",
+    "page": 69
+  },
+  {
+    "section": "9.3.4.5.2",
+    "title": "MODE 0 TO MODE 0.1.2.3",
+    "page": 69
+  },
+  {
+    "section": "9.3.4.5.3",
+    "title": "MODE 1 TO MODE 0.1.2.3",
+    "page": 71
+  },
+  {
+    "section": "9.3.4.5.4",
+    "title": "MODE 3 TO MODE 0.1.2.3",
+    "page": 72
   },
   {
     "section": "10",

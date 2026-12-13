@@ -4,10 +4,11 @@
  * English Compendium PDF the site serves: every section number with its title
  * and its page index in the PDF file (what a `#page=<n>` link needs).
  *
- * Levels 1 to 3 come from the table of contents. Fourth-level sections are not
- * in it: they are found in the document body, as a line starting with the
- * section number, on a page between their parent section and the next section
- * of the table of contents (which rules out cross-references in the text).
+ * Levels 1 to 3 come from the table of contents. Deeper sections (fourth level
+ * and below) are not in it: they are found in the document body, as a line
+ * starting with the section number, on a page between their third-level
+ * ancestor and the next section of the table of contents (which rules out
+ * cross-references in the text).
  *
  * Requires pdftotext (poppler-utils). Rerun when a new Compendium version is
  * served, then run `npm test` to find references that no longer exist.
@@ -31,7 +32,7 @@ const PDF = path.resolve(arg('--pdf', path.join(ROOT, 'public', 'ACCC1.11-EN.pdf
 const OUT = path.resolve(arg('--out', path.join(ROOT, 'data', 'compendium-sections.json')));
 
 const TOC_LINE = /^\s*(\d+(?:\.\d+)*)\s+(.+?)\s*\.{3,}\s*(\d+)\s*$/;
-const BODY_LEVEL4 = /^\s*(\d+\.\d+\.\d+\.\d+)\s+(\S.*?)\s*$/;
+const BODY_DEEP = /^\s*(\d+(?:\.\d+){3,})\s+(\S.*?)\s*$/;
 const FOOTER = /Page (\d+) \/ (\d+)\s*$/m;
 
 function pdfPages(pdf) {
@@ -63,7 +64,7 @@ function tocEntries(pages) {
   return entries;
 }
 
-function level4Entries(pages, toc) {
+function deepEntries(pages, toc) {
   const found = [];
   toc.forEach((parent, i) => {
     if (parent.section.split('.').length !== 3) return;
@@ -73,7 +74,7 @@ function level4Entries(pages, toc) {
     const seen = new Set();
     for (let p = parent.page; p <= last; p++) {
       for (const line of pages[p - 1].split('\n')) {
-        const m = line.match(BODY_LEVEL4);
+        const m = line.match(BODY_DEEP);
         if (!m || !m[1].startsWith(prefix) || seen.has(m[1])) continue;
         // Body headings start at the left margin; indented lines are text.
         if (/^\s{4,}/.test(line)) continue;
@@ -98,9 +99,9 @@ function compareSections(a, b) {
 
 const pages = pdfPages(PDF);
 const toc = tocEntries(pages);
-const deep = level4Entries(pages, toc);
+const deep = deepEntries(pages, toc);
 const table = [...toc, ...deep].sort(compareSections);
 
 fs.writeFileSync(OUT, JSON.stringify(table, null, 2) + '\n');
-console.log(`${toc.length} sections from the table of contents, ${deep.length} fourth-level sections from the body`);
+console.log(`${toc.length} sections from the table of contents, ${deep.length} deeper sections from the body`);
 console.log(`Written: ${path.relative(process.cwd(), OUT)}`);

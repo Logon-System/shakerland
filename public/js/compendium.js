@@ -1,8 +1,17 @@
 // Compendium references, shared by the results page and the Test index.
 // A Test's `accc` lists Compendium 1.11 section numbers; titles and pages come
 // from the Compendium section table (/api/compendium-sections).
+// Also provides escapeHtml to the pages that load it.
 
 const COMPENDIUM_PDF = '/ACCC1.11-EN.pdf';
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 async function loadCompendiumSections() {
   const sections = await fetch('/api/compendium-sections').then(r => r.json());
@@ -20,4 +29,9 @@ function compendiumRef(number, sectionsByNumber) {
 // The Test's references, in order, skipping unknown sections.
 function compendiumRefs(test, sectionsByNumber) {
   return (test.accc || []).map(n => compendiumRef(n, sectionsByNumber)).filter(Boolean);
+}
+
+// A reference as a link opening the Compendium PDF at the section's page.
+function compendiumLinkHtml(ref) {
+  return `<a target="_blank" href="${escapeHtml(ref.href)}">${escapeHtml(ref.label)}</a>`;
 }

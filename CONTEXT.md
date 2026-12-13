@@ -27,6 +27,9 @@ _Avoid_: description
 **Compendium reference**:
 The section of the Amstrad CPC CRTC Compendium (version 1.11, the one Shakerland serves) that documents the behaviour a Test checks. Section numbers follow version 1.11, which differ from 1.10 in places.
 
+**Test index**:
+The page listing every Test by module, with its Test summary and Compendium reference. Served at `/summary`.
+
 **Dataset** (per arch/version):
 The set of image files expected in `PictureBank/{archId}/{version}/`, one per subtest × CRTC combination declared in `data/tests.json`, all in the Arch version's Image format. A file in another format counts as an Extra file, and its expected counterpart as a Missing file.
 

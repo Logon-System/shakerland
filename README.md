@@ -28,9 +28,10 @@ docker run -p 3000:3000 \
 
 ## Project Structure
 
-- **`public/`** — Frontend HTML, CSS, JS
-- **`data/`** — JSON data files (archs, tests, evals)
-- **`scripts/`** — Data import and validation tools
+- **`public/`** — Frontend HTML, CSS, JS, including the Test index page (`summary.html`, served at `/summary`) and the Compendium PDF it links to
+- **`data/`** — JSON data files (archs, tests, evals), and `compendium-sections.json`, the Compendium 1.11 section table (number, title, PDF page) behind Compendium references
+- **`scripts/`** — Data import and validation tools; `extract-compendium-sections.js` rebuilds `data/compendium-sections.json` from the Compendium PDF (requires pdftotext)
+- **`test/`** — Data checks run by `npm test` (Test summaries, Compendium references, section table)
 - **`server.js`** — Express server with API routes
 - **`PictureBank/`** — Screenshot images (external directory)
 
@@ -113,7 +114,7 @@ node scripts/find-image-mismatches.js --picturedir /path/to/PictureBank
 ```
 
 ### extract-compendium-sections.js
-Rebuilds `data/compendium-sections.json` from the English Compendium PDF (needs `pdftotext`): levels 1–3 from the table of contents, fourth-level sections from the document body. Run `npm test` afterwards to find references that no longer exist.
+Rebuilds `data/compendium-sections.json` from the English Compendium PDF (needs `pdftotext`): levels 1–3 from the table of contents, deeper sections (fourth level and below) from the document body. Run `npm test` afterwards to find references that no longer exist.
 
 ```bash
 node scripts/extract-compendium-sections.js [--pdf public/ACCC1.11-EN.pdf]

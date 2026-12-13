@@ -2,7 +2,7 @@
 const state = {
   tests:       [],
   archs:       [],
-  sections:    new Map(),
+  sectionsByNumber: new Map(),
   curTestId:   'A1',
   filter_crtc: 0,
   selArchs:    [],
@@ -11,14 +11,6 @@ const state = {
 };
 
 // --- Helpers ------------------------------------------------------------------
-
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 function debounce(fn, ms) {
   let t;
@@ -86,14 +78,14 @@ function resultTooltip(test, sub, col) {
 // --- Data ---------------------------------------------------------------------
 
 async function loadData() {
-  const [archs, tests, sections] = await Promise.all([
+  const [archs, tests, sectionsByNumber] = await Promise.all([
     fetch('/api/archs').then(r => r.json()),
     fetch('/api/tests').then(r => r.json()),
     loadCompendiumSections(),
   ]);
   state.archs = archs;
   state.tests = tests;
-  state.sections = sections;
+  state.sectionsByNumber = sectionsByNumber;
 }
 
 function initFromURL() {
@@ -319,10 +311,9 @@ function bindEvents() {
 function testInfoHtml(test) {
   let html = '';
   if (test.summary) html += `<p class="test-summary">${escapeHtml(test.summary)}</p>`;
-  const refs = compendiumRefs(test, state.sections);
+  const refs = compendiumRefs(test, state.sectionsByNumber);
   if (refs.length) {
-    html += '<p class="test-reference">Compendium: ' + refs.map(r =>
-      `<a target="_blank" href="${escapeHtml(r.href)}">${escapeHtml(r.label)}</a>`).join(', ') + '</p>';
+    html += '<p class="test-reference">Compendium: ' + refs.map(compendiumLinkHtml).join(', ') + '</p>';
   }
   return html;
 }

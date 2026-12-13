@@ -3108,7 +3108,7 @@
     "module": "B",
     "id": "B7",
     "name": "CRTC 0 : BUG OVF C4",
-    "summary": "Checks a CRTC 0 bug: enlarging R0 from 1 at the wrong moment on the last raster line of a character starts an extra-line phase, and the character row counter (C4) overflows past R4.",
+    "summary": "Checks a CRTC 0 bug: lengthening a 2 µs line (R0=1) at the wrong moment on the last scan line of a character row starts extra-line handling, and the row counter overflows past the frame height (R4) instead of returning to 0.",
     "accc": [
       "13.7.2"
     ],
@@ -3344,7 +3344,7 @@
     "module": "B",
     "id": "BCAPS",
     "name": "RVNI LTD (NON INVISIBLE VERTICAL RUPTURE)",
-    "summary": "Checks a vertical rupture made of very short lines (R0=1, R1=1, R9=2) that is not hidden in the sync, showing which raster lines (C9) and character rows (C4) each CRTC actually displays.",
+    "summary": "Checks a vertical rupture made of very short lines (2 µs each) that is not hidden in the sync, showing which scan lines of which character rows each CRTC actually displays.",
     "accc": [
       "13.3.1"
     ],
@@ -4491,7 +4491,7 @@
     "module": "C",
     "id": "C4",
     "name": "CRTC 1 : IVM ON/OFF",
-    "summary": "Checks how switching interlace video mode on then off (R8=3 then R8=0) sets the frame and line parity on CRTC 1, for each starting parity and parity of C9, C4 and R9; done on an even C9 line, it forces an even parity.",
+    "summary": "Checks how switching interlace mode (register R8) on then off sets the frame and line parity on CRTC 1, depending on the starting parity, the scan line within the character row and the row height; done on an even scan line, it forces an even parity.",
     "accc": [
       "19.5.3"
     ],
@@ -4882,7 +4882,7 @@
     "module": "C",
     "id": "C7",
     "name": "CRTC 2 : LAST LINE CONDITION",
-    "summary": "Checks when CRTC 2 decides that the current line is the last of the frame (C4=R4 and C9=R9), which resets both counters on the next line, and how late a change of R4 or R9 can still make that decision.",
+    "summary": "Checks when CRTC 2 decides that the current line is the last of the frame (last scan line of the last character row), which resets its line and row counters on the next line, and how late a change of frame height (R4) or row height (R9) still counts.",
     "accc": [
       "12.4.1"
     ],
@@ -5035,7 +5035,7 @@
     "module": "C",
     "id": "CR",
     "name": "CRTC 0 : LAST LINE LIMITS",
-    "summary": "Checks until which moment of the line CRTC 0 still takes a change of R4 or R9 into account to decide that the line is the last of the frame (its first two microseconds), and the effect on vertical adjustment.",
+    "summary": "Checks until which moment of the line CRTC 0 still takes a change of frame height (R4) or row height (R9) into account to decide that the line is the last of the frame (its first two microseconds), and how such a change can start vertical adjustment.",
     "accc": [
       "10.3.1.2"
     ],
@@ -6842,7 +6842,7 @@
     "module": "D",
     "id": "DU",
     "name": "CRTC 3/4 STATUS",
-    "summary": "Checks reading the CRTC 3 and 4 status registers (R10 and R11), whose bits flag counter events such as C0=R0 or the last line of the frame, some for only 1 µs.",
+    "summary": "Checks reading the CRTC 3 and 4 status registers (read as R10 and R11), whose bits flag counter events such as the end of a line or the last line of the frame; some bits last only 1 µs, so the read must be timed exactly.",
     "accc": [
       "21.3.4"
     ],

@@ -35,6 +35,12 @@ test('the section table includes fourth-level sections absent from the table of 
   assert.deepEqual(bySection.get('14.5.4.1'), { section: '14.5.4.1', title: 'R3.JIT ON CRTC 0', page: 140 });
 });
 
+test('the section table includes fifth-level body sections', () => {
+  const bySection = new Map(sections.map((s) => [s.section, s]));
+  // Worked example read from the 1.11 PDF body (file page 60).
+  assert.deepEqual(bySection.get('9.3.4.3.2'), { section: '9.3.4.3.2', title: 'MODE 0 TO MODE 0.1.2.3', page: 60 });
+});
+
 test('every Compendium reference exists in the section table', () => {
   const known = new Set(sections.map((s) => s.section));
   for (const t of tests) {
@@ -44,7 +50,7 @@ test('every Compendium reference exists in the section table', () => {
   }
 });
 
-test('every Test has a non-empty summary of at most 250 characters', () => {
+test(`every Test has a non-empty summary of at most ${MAX_SUMMARY} characters`, () => {
   for (const t of tests) {
     assert.equal(typeof t.summary, 'string', t.id);
     assert.ok(t.summary.trim().length > 0, `${t.id}: empty summary`);

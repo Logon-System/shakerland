@@ -1399,6 +1399,7 @@ select:focus-visible {
 		grid-column: auto;
 	}
 }
+
 /* Test summary and Compendium reference (results detail view, Test index) */
 
 .test-summary,
