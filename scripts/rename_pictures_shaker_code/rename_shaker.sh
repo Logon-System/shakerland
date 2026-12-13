@@ -84,6 +84,7 @@ fi
 
 count_ok=0
 count_skip=0
+count_png=0
 
 for src_path in "${files[@]}"; do
     filename=$(basename "$src_path")
@@ -124,9 +125,11 @@ for src_path in "${files[@]}"; do
     elif [[ "$OUT_FORMAT" == png && "${ext^^}" == PNG ]]; then
         dest="$OUT_DIR/${new_base}.png"
         cp -- "$src_path" "$dest"
+        count_png=$((count_png + 1))
     elif [[ "$OUT_FORMAT" == png ]]; then
         dest="$OUT_DIR/${new_base}.png"
         "${CONVERT_CMD[@]}" -strip -- "$src_path" "PNG:$dest"
+        count_png=$((count_png + 1))
     else
         dest="$OUT_DIR/${new_base}.webp"
         "${CONVERT_CMD[@]}" -- "$src_path" "$dest"
@@ -138,3 +141,9 @@ done
 
 echo ""
 echo "Termine: $count_ok fichier(s) traite(s), $count_skip ignore(s). Sortie: $OUT_DIR"
+
+if [[ $count_png -gt 0 ]]; then
+    echo ""
+    echo "Astuce: optipng reduit les PNG d'environ 20 % sans changer les pixels :"
+    printf '  printf "%%s\\0" %q/*.png | xargs -0 -P "$(nproc)" -n 8 optipng -quiet -o2\n' "$OUT_DIR"
+fi
