@@ -81,6 +81,8 @@ The pixel-diff compare (`/compare`, `/api/runs`, `/api/compare*`, `/runs/`) is s
 
 `summary` is the Test summary (at most 250 characters). `accc` lists Compendium references: section numbers of the Compendium 1.11, each present in `compendium-sections.json`; it is absent when no section fits.
 
+`after` (optional) lists the Tests of the same module that must run before this Test, when its screens depend on the SHAKER menu state they leave (e.g. module B's `Y`/`X` toggles): `"after": ["B1"]`. A Run on `/run` plays their Test slices first, from the same Menu snapshot, and stores their screenshots too. `npm test` fails when an entry names an unknown Test or a Test of another module, or when the entries form a cycle.
+
 ### compendium-sections.json
 ```json
 { "section": "14.5.4.1", "title": "R3.JIT ON CRTC 0", "page": 140 }
