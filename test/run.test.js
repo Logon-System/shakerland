@@ -183,7 +183,7 @@ test('a Run stores each screenshot under its Shakerland name, flat, and reports 
     assert.deepEqual(fs.readdirSync(runDir).sort(), [
       'A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png',
       'A1_CRTC1_A.png', 'A1_CRTC1_B.png', 'A1_CRTC1_C.png', 'A1_CRTC1_D.png', 'A1_CRTC1_E.png',
-      'BO_CRTC1_TYPE-1A.png', 'BO_CRTC1_TYPE-1B.png',
+      'BO_CRTC1_TYPE-1A.png', 'BO_CRTC1_TYPE-1B.png', 'run-report.json',
     ]);
     assert.deepEqual(fs.readFileSync(ARCHS), archsBefore);
     assert.equal(lite.quits, 0, 'an attached lite is left running');

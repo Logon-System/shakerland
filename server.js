@@ -14,7 +14,13 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
 // lite: the amspirit lite targets /run may drive ({ attachedUrl }); /run is
 // served only with local tools on and at least one target.
-function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, lite = null }) {
+// menuSnapshotDir: the Menu snapshot cache of /run (default: beside the
+// compare cache). dskPath: the SHAKER disk /run inserts.
+function createApp({
+  picturesDir, runsDir, compareCacheDir, localTools = false, lite = null,
+  menuSnapshotDir = path.join(path.dirname(compareCacheDir), 'menu-snapshots'),
+  dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+}) {
   const app = express();
 
   const targets = localTools ? liteTargets(lite) : [];
@@ -133,7 +139,8 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, 
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
       archs: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'archs.json'), 'utf8')),
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
-      dskPath: path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+      dskPath,
+      menuSnapshotDir,
     });
     app.use(runRoutes({ targets, engine }));
   }
