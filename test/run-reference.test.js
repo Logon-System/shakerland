@@ -133,3 +133,121 @@ test('each screenshot is compared to the local Reference as it arrives', async (
     assert.equal(events[0].reference, REFERENCE);
   });
 });
+
+test('the Run report is valid after each screenshot and complete at the end', async () => {
+  await withApp(async (base, { bank }) => {
+    referenceForA1(bank);
+    const reportFile = path.join(bank, 'amspirit', 'dev', REPORT);
+    const seen = [];
+    const { ended } = await followRun(base, (e) => {
+      if (e.type !== 'screenshot') return;
+      const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+      seen.push([e.file, report.screenshots.find((s) => s.file === e.file).status]);
+    });
+    assert.equal((await postRun(base, {})).status, 202);
+    await ended;
+    assert.deepEqual(seen, [
+      ['A1_CRTC0_A.png', 'match'],
+      ['A1_CRTC0_B.png', 'diff'],
+      ['A1_CRTC0_C.png', 'size-mismatch'],
+      ['A1_CRTC0_D.png', 'missing-reference'],
+      ['A1_CRTC0_E.png', 'match'],
+    ]);
+
+    const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+    assert.equal(report.run, 'amspirit/dev');
+    assert.deepEqual(report.lite, { frontend: 'lite', version: '1.15.4', core: 2491682 });
+    assert.equal(report.reference, REFERENCE);
+    assert.equal(report.status, 'done');
+    assert.ok(Date.parse(report.startedAt) <= Date.parse(report.endedAt));
+    assert.deepEqual(report.screenshots, [
+      { test: 'A1', subtest: 'A', crtc: 0, file: 'A1_CRTC0_A.png', status: 'match', diffPixels: 0, totalPixels: 1, diffPercent: 0, reference: { source: 'local', name: 'A1_CRTC0_A.png' } },
+      { test: 'A1', subtest: 'B', crtc: 0, file: 'A1_CRTC0_B.png', status: 'diff', diffPixels: 1, totalPixels: 1, diffPercent: 100, reference: { source: 'local', name: 'A1_CRTC0_B.png' } },
+      { test: 'A1', subtest: 'C', crtc: 0, file: 'A1_CRTC0_C.png', status: 'size-mismatch', reference: { source: 'local', name: 'A1_CRTC0_C.png' } },
+      { test: 'A1', subtest: 'D', crtc: 0, file: 'A1_CRTC0_D.png', status: 'missing-reference' },
+      { test: 'A1', subtest: 'E', crtc: 0, file: 'A1_CRTC0_E.png', status: 'match', diffPixels: 0, totalPixels: 1, diffPercent: 0, reference: { source: 'local', name: 'A1_CRTC0_E.png' } },
+    ]);
+  });
+});
+
+test('a Run that fails keeps its report, with the failure', async () => {
+  await withApp(async (base, { bank, lite }) => {
+    await lite.close();
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    await ended;
+    const report = JSON.parse(fs.readFileSync(path.join(bank, 'amspirit', 'dev', REPORT), 'utf8'));
+    assert.equal(report.status, 'failed');
+    assert.match(report.message, /does not answer/);
+    assert.equal(report.screenshots.length, 5);
+  });
+});
+
+test('the Run report is never an Extra file of the Run\'s Dataset', async () => {
+  await withApp(async (base, { bank }) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    await ended;
+    const runDir = path.join(bank, 'amspirit', 'dev');
+    assert.ok(fs.existsSync(path.join(runDir, REPORT)));
+    let out;
+    try {
+      out = execFileSync('node', [path.join(__dirname, '..', 'scripts', 'find-image-mismatches.js'), '--dir', runDir], { encoding: 'utf8' });
+    } catch (e) {
+      out = e.stdout; // missing files make it exit non-zero: the Run is partial
+    }
+    assert.match(out, /missing/);
+    assert.doesNotMatch(out, /run-report/);
+    assert.match(out, /0 unrecognized/);
+  });
+});
+
+test('the diff image of one screenshot against the Run\'s Reference opens from its Run', async () => {
+  await withApp(async (base, { bank }) => {
+    referenceForA1(bank);
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    await ended;
+    const diff = (run, p) => fetch(`${base}/api/run/diff-image?run=${encodeURIComponent(run)}&path=${encodeURIComponent(p)}`);
+
+    const res = await diff('amspirit/dev', 'A1_CRTC0_B.png');
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('content-type'), 'image/png');
+    const img = PNG.sync.read(Buffer.from(await res.arrayBuffer()));
+    assert.deepEqual([img.width, img.height], [1, 1]);
+
+    assert.equal((await diff('amspirit/dev', 'A1_CRTC0_C.png')).status, 422, 'sizes differ');
+    assert.equal((await diff('amspirit/dev', 'A1_CRTC0_D.png')).status, 404, 'no Reference screenshot');
+    assert.equal((await diff('amspirit/dev', 'A1_CRTC1_A.png')).status, 404, 'not in the Run');
+  });
+});
+
+test('the diff image keeps the confinement rules: single values, listed Runs, paths inside their Run', async () => {
+  await withApp(async (base, { bank, root }) => {
+    referenceForA1(bank);
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    await ended;
+    fs.writeFileSync(path.join(root, 'secret.png'), png(1, 1, [1, 2, 3]));
+    fs.symlinkSync(path.join(root, 'secret.png'), path.join(bank, 'amspirit', 'dev', 'link.png'));
+    // A Run without a report has no Reference.
+    putReference(bank, 'A1_CRTC0_A.png', png(1, 1, liteColour('0001')));
+
+    for (const query of [
+      'path=A1_CRTC0_A.png',
+      'run=amspirit/dev',
+      'run=amspirit/dev&run=amspirit/dev&path=A1_CRTC0_A.png',
+      'run=amspirit/dev&path=A1_CRTC0_A.png&path=A1_CRTC0_B.png',
+      'run=amspirit/nope&path=A1_CRTC0_A.png',
+      'run=amspirit/0.953&path=A1_CRTC0_A.png',
+      'run=..&path=PictureBank/amspirit/dev/A1_CRTC0_A.png',
+      'run=amspirit/dev&path=../../../secret.png',
+      'run=amspirit/dev&path=link.png',
+      'run=amspirit/dev&path=/etc/passwd',
+    ]) {
+      const res = await fetch(`${base}/api/run/diff-image?${query}`);
+      assert.equal(res.status, 400, query);
+      assert.ok((await res.json()).error, query);
+    }
+  });
+});

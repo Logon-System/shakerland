@@ -21,6 +21,12 @@
     #progress li.failed { color: #b00; font-weight: bold; }
     #progress li.done { color: #0a0; font-weight: bold; }
     #progress li.skipped { color: #888; }
+    #shots { display: flex; flex-wrap: wrap; gap: 0.8em; }
+    #shots .shot { margin: 0; padding: 0.3em; border: 2px solid #ccc; font-size: 0.8em; }
+    #shots .shot img { width: 192px; image-rendering: pixelated; }
+    #shots .shot.match { border-color: #0a0; }
+    #shots .shot.diff, #shots .shot.error { border-color: #b00; }
+    #shots .shot.size-mismatch, #shots .shot.missing-reference { border-color: #c80; }
   </style>
 </head>
 <body>
@@ -39,6 +45,10 @@
           <label for="run-name">Run name</label>
           <input id="run-name" type="text" placeholder="amspirit/&lt;version&gt;">
         </div>
+        <div>
+          <label for="reference-select">Reference</label>
+          <select id="reference-select"></select>
+        </div>
         <div id="crtcs">
           <label>CRTC types</label>
         </div>
@@ -49,6 +59,9 @@
       <p id="run-error"></p>
       <div id="tests"></div>
     </form>
+
+    <h2>Screenshots</h2>
+    <div id="shots"></div>
 
     <h2>Progress</h2>
     <ul id="progress"></ul>
