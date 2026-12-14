@@ -35,6 +35,10 @@ docker run -p 3000:3000 \
 - **`server.js`** — Express server with API routes
 - **`PictureBank/`** — Screenshot images (external directory)
 
+### Local tools
+
+The pixel-diff compare (`/compare`, `/api/runs`, `/api/compare*`, `/runs/`) is served only when the server starts with `SHAKERLAND_LOCAL_TOOLS=1` (e.g. `SHAKERLAND_LOCAL_TOOLS=1 npm start`). The public site leaves it unset: a comparison is computed on demand and is costly. Runs are read from `RUNS_DIR` (default: `PICTURES_DIR`); only listed runs, and image paths inside them, are accepted.
+
 ## API Endpoints
 
 - `GET /api/archs` — List architectures/emulators

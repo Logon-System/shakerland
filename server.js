@@ -4,100 +4,136 @@ const fs      = require('fs');
 
 const { listRuns, compareRuns, buildDiffImage } = require('./lib/pixel-diff');
 
-const app  = express();
-const PORT = process.env.PORT || 3000;
+// localTools: the pixel-diff compare (page, API, raw run captures) is a local
+// tool only. The public site leaves it off (default): a comparison is costly
+// and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
+function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }) {
+  const app = express();
 
-// Images (non versionnées, hors repo git)
-const PICTURES_DIR = process.env.PICTURES_DIR ||
-  path.join(__dirname, '../PictureBank');
-
-// Core-build capture runs compared by /compare (internal debug feature, not in
-// the nav) — produced by scripts/capture-run.sh. Worth keeping, so this is the
-// same PictureBank directory as PICTURES_DIR by default: a run is normally
-// PictureBank/<archId>/<version>/ (see lib/pixel-diff.js's listRuns).
-const RUNS_DIR = process.env.RUNS_DIR || PICTURES_DIR;
-
-const COMPARE_CACHE_DIR = path.join(__dirname, 'data', 'compare-cache');
-
-// Fichiers statiques de l'app (CSS, JS, images UI)
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Banque d'images émulateurs
-app.use('/images', express.static(PICTURES_DIR));
-
-// Captures brutes des runs core (pour les vignettes du comparateur)
-app.use('/runs', express.static(RUNS_DIR));
-
-// API JSON
-app.get('/api/archs', (req, res) => {
-  res.sendFile(path.join(__dirname, 'data', 'archs.json'));
-});
-
-app.get('/api/tests', (req, res) => {
-  res.sendFile(path.join(__dirname, 'data', 'tests.json'));
-});
-
-app.get('/api/compendium-sections', (req, res) => {
-  res.sendFile(path.join(__dirname, 'data', 'compendium-sections.json'));
-});
-
-// --- Pixel-diff compare (internal debug tool) --------------------------------
-
-app.get('/api/runs', (req, res) => {
-  res.json(listRuns(RUNS_DIR));
-});
-
-app.get('/api/compare', (req, res) => {
-  const { runA, runB } = req.query;
-  if (!runA || !runB) {
-    return res.status(400).json({ error: 'runA and runB query params are required' });
+  if (!localTools) {
+    // Hide the compare page from the static files too.
+    app.get('/compare.html', (req, res) => res.status(404).end());
   }
 
-  const sanitize = (s) => s.replace(/\//g, '_');
-  const cachePath = path.join(COMPARE_CACHE_DIR, `${sanitize(runA)}__vs__${sanitize(runB)}.json`);
-  if (req.query.refresh !== '1' && fs.existsSync(cachePath)) {
-    return res.sendFile(cachePath);
+  // Fichiers statiques de l'app (CSS, JS, images UI)
+  app.use(express.static(path.join(__dirname, 'public')));
+
+  // Banque d'images émulateurs
+  app.use('/images', express.static(picturesDir));
+
+  // API JSON
+  app.get('/api/archs', (req, res) => {
+    res.sendFile(path.join(__dirname, 'data', 'archs.json'));
+  });
+
+  app.get('/api/tests', (req, res) => {
+    res.sendFile(path.join(__dirname, 'data', 'tests.json'));
+  });
+
+  app.get('/api/compendium-sections', (req, res) => {
+    res.sendFile(path.join(__dirname, 'data', 'compendium-sections.json'));
+  });
+
+  // --- Pixel-diff compare (local tool) -----------------------------------------
+
+  if (localTools) {
+  // Captures brutes des runs core (pour les vignettes du comparateur)
+  app.use('/runs', express.static(runsDir));
+
+  // Run names and image paths come from the query: only listed runs, and only
+  // paths that stay inside their run, reach the disk.
+  const isListedRun = (run) => listRuns(runsDir).includes(run);
+  const staysInRun = (run, rel) => {
+    const dir = path.resolve(runsDir, run);
+    return path.resolve(dir, rel).startsWith(dir + path.sep);
+  };
+
+  app.get('/api/runs', (req, res) => {
+    res.json(listRuns(runsDir));
+  });
+
+  app.get('/api/compare', (req, res) => {
+    const { runA, runB } = req.query;
+    if (!runA || !runB) {
+      return res.status(400).json({ error: 'runA and runB query params are required' });
+    }
+    if (!isListedRun(runA) || !isListedRun(runB)) {
+      return res.status(400).json({ error: 'unknown run' });
+    }
+
+    const sanitize = (s) => s.replace(/\//g, '_');
+    const cachePath = path.join(compareCacheDir, `${sanitize(runA)}__vs__${sanitize(runB)}.json`);
+    if (req.query.refresh !== '1' && fs.existsSync(cachePath)) {
+      return res.sendFile(cachePath);
+    }
+
+    let report;
+    try {
+      report = compareRuns(runsDir, runA, runB);
+    } catch (e) {
+      return res.status(500).json({ error: String((e && e.message) || e) });
+    }
+
+    const body = { runA, runB, generatedAt: new Date().toISOString(), ...report };
+    fs.mkdirSync(compareCacheDir, { recursive: true });
+    fs.writeFileSync(cachePath, JSON.stringify(body));
+    res.json(body);
+  });
+
+  app.get('/api/compare/diff-image', (req, res) => {
+    const { runA, runB, path: relPath, pathB: relPathB } = req.query;
+    if (!runA || !runB || !relPath) {
+      return res.status(400).json({ error: 'runA, runB and path query params are required' });
+    }
+    if (!isListedRun(runA) || !isListedRun(runB)) {
+      return res.status(400).json({ error: 'unknown run' });
+    }
+    if (!staysInRun(runA, relPath) || !staysInRun(runB, relPathB ?? relPath)) {
+      return res.status(400).json({ error: 'path outside its run' });
+    }
+    let png;
+    try {
+      png = buildDiffImage(runsDir, runA, runB, relPath, relPathB);
+    } catch (e) {
+      return res.status(404).json({ error: String((e && e.message) || e) });
+    }
+    if (!png) return res.status(422).json({ error: 'images differ in size, cannot diff' });
+    res.set('Content-Type', 'image/png');
+    res.send(png);
+  });
+
   }
 
-  let report;
-  try {
-    report = compareRuns(RUNS_DIR, runA, runB);
-  } catch (e) {
-    return res.status(500).json({ error: String((e && e.message) || e) });
-  }
+  // Routes
+  const page = (f) => (req, res) => res.sendFile(path.join(__dirname, 'public', f));
+  app.get(['/', '/welcome'],        page('welcome.html'));
+  app.get(['/tests', '/results'],   page('results.html'));
+  app.get('/ssmcsl',                page('ssmcsl.html'));
+  app.get('/summary',               page('summary.html'));
+  if (localTools) app.get('/compare', page('compare.html')); // not in the nav
+  // An unknown API route or run capture is a 404, not the welcome page.
+  app.use(['/api', '/runs'], (req, res) => res.status(404).json({ error: 'not found' }));
+  app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'welcome.html')));
 
-  const body = { runA, runB, generatedAt: new Date().toISOString(), ...report };
-  fs.mkdirSync(COMPARE_CACHE_DIR, { recursive: true });
-  fs.writeFileSync(cachePath, JSON.stringify(body));
-  res.json(body);
-});
+  return app;
+}
 
-app.get('/api/compare/diff-image', (req, res) => {
-  const { runA, runB, path: relPath, pathB: relPathB } = req.query;
-  if (!runA || !runB || !relPath) {
-    return res.status(400).json({ error: 'runA, runB and path query params are required' });
-  }
-  let png;
-  try {
-    png = buildDiffImage(RUNS_DIR, runA, runB, relPath, relPathB);
-  } catch (e) {
-    return res.status(404).json({ error: String((e && e.message) || e) });
-  }
-  if (!png) return res.status(422).json({ error: 'images differ in size, cannot diff' });
-  res.set('Content-Type', 'image/png');
-  res.send(png);
-});
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  // Images (non versionnées, hors repo git)
+  const picturesDir = process.env.PICTURES_DIR || path.join(__dirname, '../PictureBank');
+  // A run is normally PictureBank/<archId>/<version>/ (see lib/pixel-diff.js's listRuns).
+  const runsDir = process.env.RUNS_DIR || picturesDir;
+  const app = createApp({
+    picturesDir,
+    runsDir,
+    compareCacheDir: path.join(__dirname, 'data', 'compare-cache'),
+    localTools: process.env.SHAKERLAND_LOCAL_TOOLS === '1',
+  });
+  app.listen(PORT, () => {
+    console.log(`Shakerland running on http://localhost:${PORT}`);
+    console.log(`Images served from: ${picturesDir}`);
+  });
+}
 
-// Routes
-const page = (f) => (req, res) => res.sendFile(path.join(__dirname, 'public', f));
-app.get(['/', '/welcome'],        page('welcome.html'));
-app.get(['/tests', '/results'],   page('results.html'));
-app.get('/ssmcsl',                page('ssmcsl.html'));
-app.get('/summary',               page('summary.html'));
-app.get('/compare',               page('compare.html')); // internal debug tool, not in the nav
-app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'welcome.html')));
-
-app.listen(PORT, () => {
-  console.log(`Shakerland running on http://localhost:${PORT}`);
-  console.log(`Images served from: ${PICTURES_DIR}`);
-});
+module.exports = { createApp };
