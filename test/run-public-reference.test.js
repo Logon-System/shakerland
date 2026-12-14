@@ -14,14 +14,15 @@ const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
 
 // A fake public site serving `files` ({ '/images/…': bytes }) and recording
-// the paths asked for.
+// the paths asked for. Like the real one, it answers any other path with its
+// welcome page, 200 text/html.
 async function startFakePublicSite(files) {
   const requests = [];
   const server = http.createServer((req, res) => {
     requests.push(req.url);
     const body = files[req.url];
-    if (!body) { res.writeHead(404); res.end('not found'); return; }
-    res.writeHead(200);
+    if (!body) { res.writeHead(200, { 'Content-Type': 'text/html; charset=UTF-8' }); res.end('<!DOCTYPE html><title>Shakerland</title>'); return; }
+    res.writeHead(200, { 'Content-Type': req.url.endsWith('.webp') ? 'image/webp' : 'image/png' });
     res.end(body);
   });
   server.listen(0, '127.0.0.1');
@@ -105,7 +106,7 @@ test('a Reference screenshot absent locally is fetched from the public site and 
     '/images/amspirit/0.953/A1_CRTC0_C.png': png(1, 1, [255, 255, 255]),
     '/images/amspirit/0.953/A1_CRTC0_E.png': png(1, 1, [255, 255, 255]),
   };
-  await withApp(publicFiles, async (base, { bank, site }) => {
+  await withApp(publicFiles, async (base, { root, bank, site }) => {
     const local = path.join(bank, 'amspirit', '0.953');
     fs.mkdirSync(local, { recursive: true });
     fs.writeFileSync(path.join(local, 'A1_CRTC0_A.png'), png(1, 1, liteColour('0001')));
@@ -122,6 +123,10 @@ test('a Reference screenshot absent locally is fetched from the public site and 
     ]);
     // Local first: the public site is never asked for a local screenshot.
     assert.ok(!site.requests.some((u) => /A1_CRTC0_[AE]/.test(u)), site.requests.join(' '));
+
+    // The welcome page the site answers for D is no screenshot: never cached.
+    const cached = path.join(root, 'reference-cache', 'amspirit', '0.953');
+    assert.deepEqual(fs.readdirSync(cached).sort(), ['A1_CRTC0_B.png', 'A1_CRTC0_C.png']);
 
     // The diff image uses the fetched Reference screenshot too.
     const res = await fetch(`${base}/api/run/diff-image?run=amspirit%2Fdev&path=A1_CRTC0_C.png`);
