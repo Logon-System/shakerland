@@ -24,7 +24,7 @@ async function withApp({ playCodes, runTiming = RUN_TIMING, fake = {}, startTime
   fs.mkdirSync(bank, { recursive: true });
   const lite = await startFakeLite({ dir: path.join(root, 'lite'), playCodes, ...fake });
   const app = createApp({
-    picturesDir: bank, runsDir: bank, compareCacheDir: path.join(root, 'cache'),
+    picturesDir: bank, dataDir: root,
     localTools: true, lite: { attachedUrl: lite.url, startTimeoutMs }, runTiming,
   });
   const server = app.listen(0);
@@ -239,7 +239,7 @@ test('a cancelled Run quits the lite it launched', async () => {
   const saved = Object.fromEntries(Object.keys(knobs).map((k) => [k, process.env[k]]));
   Object.assign(process.env, knobs);
   const app = createApp({
-    picturesDir: bank, runsDir: bank, compareCacheDir: path.join(root, 'cache'),
+    picturesDir: bank, dataDir: root,
     localTools: true, lite: { headlessBin: FAKE_BIN }, runTiming: { ...RUN_TIMING, floorMs: 60000 },
   });
   const server = app.listen(0);

@@ -22,8 +22,7 @@ async function withApp(fn) {
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   const app = createApp({
     picturesDir: bank,
-    runsDir: bank,
-    compareCacheDir: path.join(root, 'compare-cache'),
+    dataDir: root,
     menuSnapshotDir: path.join(root, 'menu-snapshots'),
     dskPath,
     localTools: true,
