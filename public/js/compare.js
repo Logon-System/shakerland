@@ -3,7 +3,6 @@
 
 const state = {
   runs: [],
-  groups: {}, // run's first path segment -> its sibling runs
   report: null, // { runA, runB, generatedAt, results, summary }
   selected: null, // result row currently shown in #detail
 };
@@ -16,23 +15,7 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-// A run is grouped by its first path segment (e.g. "amspirit/fork-3d52bad10e7d" -> "amspirit"),
-// which is the same emulator/arch across its different captured versions. Comparing two runs
-// only makes sense within the same group, so Run A only offers groups with 2+ runs, and Run B
-// is limited to the other runs in Run A's group.
-function runGroup(run) {
-  return run.split('/')[0];
-}
-
-function runsByGroup() {
-  const groups = {};
-  for (const r of state.runs) {
-    const g = runGroup(r);
-    (groups[g] || (groups[g] = [])).push(r);
-  }
-  return groups;
-}
-
+// Run choices (runAOptions, runBGroups) come from compare-runs.js.
 function optionsHtml(runs, placeholder) {
   const placeholderOpt = placeholder ? `<option value="">${escapeHtml(placeholder)}</option>` : '';
   return placeholderOpt + runs.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
@@ -45,18 +28,18 @@ function populateRunB(runA) {
     runBSelect.disabled = true;
     return;
   }
-  const siblings = state.groups[runGroup(runA)].filter(r => r !== runA);
-  runBSelect.innerHTML = optionsHtml(siblings, siblings.length ? null : 'No other version available');
-  runBSelect.disabled = siblings.length === 0;
+  runBSelect.innerHTML = runBGroups(state.runs, runA)
+    .map(g => `<optgroup label="${escapeHtml(g.arch)}">${optionsHtml(g.runs)}</optgroup>`)
+    .join('');
+  runBSelect.disabled = false;
 }
 
 async function loadRuns() {
   state.runs = await fetch('/api/runs').then(r => r.json());
-  state.groups = runsByGroup();
-  const comparableRuns = state.runs.filter(r => state.groups[runGroup(r)].length > 1);
+  const comparableRuns = runAOptions(state.runs);
 
   const runASelect = document.getElementById('runA-select');
-  runASelect.innerHTML = optionsHtml(comparableRuns, comparableRuns.length ? 'Select…' : 'No comparable versions');
+  runASelect.innerHTML = optionsHtml(comparableRuns, comparableRuns.length ? 'Select…' : 'No runs to compare');
   runASelect.disabled = comparableRuns.length === 0;
 
   populateRunB(runASelect.value);
