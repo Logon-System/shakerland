@@ -136,6 +136,19 @@ test('a Run on a launched lite stores its screenshots, then quits lite', async (
   });
 });
 
+test('a launched lite gets the ROM folder when one is configured, and none otherwise', async () => {
+  for (const [romPath, expected] of [['/opt/lite/ROMs', ['-R', '/opt/lite/ROMs']], [null, []]]) {
+    await withApp({ lite: { headlessBin: FAKE_BIN, romPath } }, async (base, { launched }) => {
+      const ended = followRun(base);
+      assert.equal((await postRun(base, {})).status, 202);
+      assert.equal((await ended).at(-1).status, 'done');
+      const { argv } = launched()[0];
+      const at = argv.indexOf('-R');
+      assert.deepEqual(at === -1 ? [] : argv.slice(at, at + 2), expected);
+    });
+  }
+});
+
 test('a launched lite that exits mid-Run ends the Run failed, with its last output', async () => {
   await withApp({ lite: { headlessBin: FAKE_BIN }, env: { FAKE_LITE_DIE_ON_SCRIPT: '2' } }, async (base, { launched }) => {
     const ended = followRun(base);

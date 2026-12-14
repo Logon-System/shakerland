@@ -19,7 +19,8 @@ const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
 // and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
 // lite: the amspirit lite targets /run may drive ({ headlessBin, windowedBin,
 // attachedUrl }, any subset, plus startTimeoutMs: how long lite may take to
-// get ready, and to apply a command); /run
+// get ready, and to apply a command, and romPath: the ROM folder given to a
+// launched lite); /run
 // is served only with local tools on and at least one target.
 // menuSnapshotDir: the Menu snapshot cache of /run (default: beside the
 // compare cache). dskPath: the SHAKER disk /run inserts. publicSiteUrl: the
@@ -160,7 +161,10 @@ function createApp({
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
       dskPath,
       menuSnapshotDir,
-      liteOptions: lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {},
+      liteOptions: {
+        ...(lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {}),
+        ...(lite.romPath ? { romPath: lite.romPath } : {}),
+      },
       ...runTiming,
     });
     app.use(runRoutes({ targets, engine, picturesDir, archs, referenceLookup }));
@@ -197,6 +201,7 @@ if (require.main === module) {
       headlessBin: process.env.SHAKERLAND_LITE_HEADLESS || null,
       windowedBin: process.env.SHAKERLAND_LITE_WINDOWED || null,
       attachedUrl: process.env.SHAKERLAND_LITE_URL || null,
+      romPath: process.env.SHAKERLAND_LITE_ROMS || null,
     },
   });
   app.listen(PORT, () => {
