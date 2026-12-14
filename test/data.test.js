@@ -1,10 +1,13 @@
 // Checks the published data as the pages consume it: the Test data
-// (data/tests.json) and the Compendium section table
-// (data/compendium-sections.json).
+// (data/tests.json), the Compendium section table
+// (data/compendium-sections.json), and the SHAKER module CSLs as /run cuts
+// them into Test slices (public/Shaker_CSL).
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('fs');
 const path = require('path');
+const { cutTestSlices, renderTestSlice } = require('../lib/test-slices');
 
 const tests = require(path.join(__dirname, '..', 'data', 'tests.json'));
 const sections = require(path.join(__dirname, '..', 'data', 'compendium-sections.json'));
@@ -60,4 +63,157 @@ test(`every Test has a non-empty summary of at most ${MAX_SUMMARY} characters`, 
 
 test('no Test has a desc field', () => {
   for (const t of tests) assert.ok(!('desc' in t), `${t.id} has desc`);
+});
+
+// ---- SHAKER module CSLs and Test slices ----
+
+const CSL_DIR = path.join(__dirname, '..', 'public', 'Shaker_CSL');
+const CSL_MODULES = ['A', 'B', 'C', 'D'];
+const CRTC_TYPES = [0, 1, 2, 3, 4];
+
+function moduleCsl(module, crtc) {
+  return fs.readFileSync(path.join(CSL_DIR, `MODULE_${module}`, `SHAKER-${module}-${crtc}.CSL`), 'utf8');
+}
+
+function testOfCode(module) {
+  const map = new Map();
+  for (const t of tests.filter((x) => x.module === module)) {
+    for (const s of t.subtests) map.set(s.hex.toUpperCase(), t.id);
+  }
+  return map;
+}
+
+// Mismatches between a module CSL and the Test data, per Test: codes the
+// Test data declares for the CRTC type that the slice does not wait for,
+// codes the slice waits for that the Test data does not declare for the
+// CRTC type, codes absent from the Test data, and a Test with no slice.
+function cslMismatches(module, crtc) {
+  const codes = testOfCode(module);
+  const { slices } = cutTestSlices(moduleCsl(module, crtc), codes);
+  const bySlice = new Map(slices.map((s) => [s.test, s]));
+  const found = {};
+  for (const t of tests.filter((x) => x.module === module)) {
+    const declared = new Set(t.subtests.filter((s) => s.crtcs.includes(crtc)).map((s) => s.hex.toUpperCase()));
+    const slice = bySlice.get(t.id);
+    const waited = slice ? slice.codes : [];
+    const m = {};
+    if (declared.size > 0 && !slice) m.noSlice = true;
+    const notWaited = [...declared].filter((h) => !waited.includes(h)).sort();
+    const undeclared = waited.filter((h) => codes.has(h) && !declared.has(h)).sort();
+    const unknown = waited.filter((h) => !codes.has(h)).sort();
+    if (notWaited.length && slice) m.notWaited = notWaited;
+    if (undeclared.length) m.undeclared = undeclared;
+    if (unknown.length) m.unknown = unknown;
+    if (Object.keys(m).length) found[`${module}-${crtc} ${t.id}`] = m;
+  }
+  return found;
+}
+
+test('no SHAKER code belongs to two Tests', () => {
+  const owner = new Map();
+  for (const t of tests) {
+    for (const s of t.subtests) {
+      const hex = s.hex.toUpperCase();
+      assert.ok(!owner.has(hex) || owner.get(hex) === t.id, `${hex}: ${owner.get(hex)} and ${t.id}`);
+      owner.set(hex, t.id);
+    }
+  }
+});
+
+for (const module of CSL_MODULES) {
+  for (const crtc of CRTC_TYPES) {
+    const name = `SHAKER-${module}-${crtc}.CSL`;
+
+    test(`${name}: the head selects CRTC ${crtc}, resets, inserts the disk, sets the key delay, runs SHAKE27${module}, and holds no Test`, () => {
+      const { head } = cutTestSlices(moduleCsl(module, crtc), testOfCode(module));
+      const has = (re) => head.some((l) => re.test(l));
+      // CRTC 1 may be named by its subtype (`1A`).
+      assert.ok(has(new RegExp(`^\\s*crtc_select\\s+${crtc}[AB]?\\b`)), 'crtc_select');
+      assert.ok(has(/^\s*reset\b/), 'reset');
+      assert.ok(has(/^\s*disk_insert\s+'shaker27\.dsk'/i), 'disk_insert');
+      assert.ok(has(/^\s*key_delay\b/), 'key_delay');
+      assert.ok(has(new RegExp(`^\\s*key_output\\s+'RUN"SHAKE27${module}"`)), 'RUN');
+      assert.ok(!has(/^\s*wait_ssm\b/), 'the head waits for a SHAKER code');
+    });
+
+    test(`${name}: every waited SHAKER code is in exactly one Test slice`, () => {
+      const text = moduleCsl(module, crtc);
+      const { slices } = cutTestSlices(text, testOfCode(module));
+      const all = slices.flatMap((s) => s.codes);
+      const waited = text.split(/\r?\n/).filter((l) => /^\s*wait_ssm\b/.test(l)).length;
+      assert.equal(all.length, waited, 'codes left outside the Test slices');
+      assert.equal(new Set(all).size, all.length, 'a code is waited for twice');
+    });
+
+    test(`${name}: every Test slice renders as a standalone CSL`, () => {
+      const { head, slices } = cutTestSlices(moduleCsl(module, crtc), testOfCode(module));
+      for (const s of slices) {
+        const lines = renderTestSlice(head, s).split('\n');
+        assert.match(lines[0], /^csl_version\b/, s.test);
+        assert.match(lines[1], /^key_delay\b/, s.test);
+        assert.ok(!lines.some((l) => /^\s*c[sl][sl]_load\b/i.test(l)), `${s.test}: csl_load`);
+        assert.ok(!lines.some((l) => /RUN"SHAKE27/.test(l)), `${s.test}: RUN`);
+      }
+    });
+  }
+}
+
+// Known disagreements between the CSL corpus and the Test data, each one
+// listed code by code. The check below fails when one disappears as well as
+// when a new one appears, so this list always matches the corpus.
+const B1_ODD_FIELDS_CRTC_0_2 = [
+  '00FB', '00FD', '0101', '0103', '0105', '0107', '0109', '010B', '010D', '010F',
+  '0112', '0114', '0116', '0118', '011A', '011C', '011E', '0120', '0122', '0124',
+  '0127', '0129', '012B', '012D', '012F', '0131', '0133', '0135', '0137', '0139',
+  '013C', '013E', '017F', '0181', '0183', '0185', '0187', '0189', '018B', '018D',
+  '03E9', '03EB', '03ED', '03EF',
+];
+const B1_ODD_FIELDS_CRTC_1_3_4 = [
+  '00D1', '00D3', '00D5', '00D7', '00D9', '00DB', '00DD', '00DF', '00E1', '00E3',
+  '00E6', '00E8', '00EA', '00EC', '00EE', '00F0', '00F2', '00F4', '00F6', '00F8',
+  '03E5', '03E7',
+];
+const CSL_MISMATCHES = [
+  { csls: ['B-0', 'B-2'], test: 'B1', notWaited: B1_ODD_FIELDS_CRTC_0_2,
+    reason: 'SHAKER shows B1 screens in pairs; the CSL waits only for the second of each pair (…2, K2), lite still saves the first' },
+  { csls: ['B-1', 'B-3', 'B-4'], test: 'B1', notWaited: B1_ODD_FIELDS_CRTC_1_3_4,
+    reason: 'same as above, for the B1 variant SHAKER runs on CRTC 1, 3 and 4' },
+  { csls: ['B-2'], test: 'BP', noSlice: true,
+    reason: 'SHAKER-B-2.CSL does not run BP, while the Test data declares A1–D1 on CRTC 2 and the published Arch versions have them' },
+  { csls: ['A-3', 'A-4'], test: 'A2', notWaited: ['03A7'], undeclared: ['0007', '0008'],
+    reason: 'the CSL waits for B1/B2 (declared on CRTC 0 only) where the Test data declares B on CRTC 3 and 4' },
+  { csls: ['A-2'], test: 'A3', undeclared: ['000E', '0018', '001A', '0031', '0032', '0033', '0034', '0035', '0036'],
+    reason: 'the CSL waits for Subtests the Test data does not declare on CRTC 2' },
+  { csls: ['A-3', 'A-4'], test: 'AR', undeclared: ['00B4'], reason: 'A2 is declared on CRTC 0–2 only' },
+  { csls: ['A-1'], test: 'AP', unknown: ['039C', '039D', '039E', '039F', '03A4'],
+    reason: 'codes waited after AP ("spec crt 1") that the Test data does not list' },
+  { csls: ['B-0'], test: 'BCOPY', undeclared: ['01D7'], reason: 'C2 is declared on CRTC 1 only' },
+  { csls: ['C-0', 'C-1', 'C-3', 'C-4'], test: 'C7', undeclared: ['02BF'], reason: 'A is declared on CRTC 2 only' },
+  { csls: ['C-0', 'C-1', 'C-2'], test: 'CE', undeclared: ['02CA'], reason: 'B is declared on CRTC 3 and 4 only' },
+  { csls: ['C-0', 'C-1', 'C-3', 'C-4'], test: 'CO', undeclared: ['02D9'], reason: 'E is declared on no CRTC type' },
+];
+
+// Module D waits by time (`wait N ; <code>`), never with `wait_ssm`: the
+// cutter finds no code, hence no Test slice.
+const MODULES_WITHOUT_SHAKER_CODES = ['D'];
+
+test('each module CSL has one Test slice per Test it declares, waiting for exactly its codes', () => {
+  const expected = {};
+  for (const { csls, test: id, reason, ...m } of CSL_MISMATCHES) {
+    for (const csl of csls) expected[`${csl} ${id}`] = m;
+  }
+  const found = {};
+  for (const module of CSL_MODULES.filter((m) => !MODULES_WITHOUT_SHAKER_CODES.includes(m))) {
+    for (const crtc of CRTC_TYPES) Object.assign(found, cslMismatches(module, crtc));
+  }
+  assert.deepEqual(found, expected);
+});
+
+test('module CSLs without SHAKER codes give no Test slice', () => {
+  for (const module of MODULES_WITHOUT_SHAKER_CODES) {
+    for (const crtc of CRTC_TYPES) {
+      const { slices } = cutTestSlices(moduleCsl(module, crtc), testOfCode(module));
+      assert.deepEqual(slices, [], `SHAKER-${module}-${crtc}.CSL`);
+    }
+  }
 });

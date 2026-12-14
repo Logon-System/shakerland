@@ -31,7 +31,8 @@ docker run -p 3000:3000 \
 - **`public/`** — Frontend HTML, CSS, JS, including the Test index page (`summary.html`, served at `/summary`) and the Compendium PDF it links to
 - **`data/`** — JSON data files (archs, tests, evals), and `compendium-sections.json`, the Compendium 1.11 section table (number, title, PDF page) behind Compendium references
 - **`scripts/`** — Data import and validation tools; `extract-compendium-sections.js` rebuilds `data/compendium-sections.json` from the Compendium PDF (requires pdftotext)
-- **`test/`** — Data checks run by `npm test` (Test summaries, Compendium references, section table)
+- **`lib/`** — Server-side modules: the pixel-diff engine (`pixel-diff.js`) and the Test slice cutter (`test-slices.js`), which splits a module CSL into its head and one Test slice per Test
+- **`test/`** — Checks run by `npm test`: data checks (Test summaries, Compendium references, section table, module CSLs cut into one Test slice per Test, with known corpus mismatches listed in `test/data.test.js`) and server tests
 - **`server.js`** — Express server with API routes
 - **`PictureBank/`** — Screenshot images (external directory)
 
