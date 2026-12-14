@@ -6,6 +6,7 @@ const { listRuns, compareRuns, buildDiffImage } = require('./lib/pixel-diff');
 const { staysInside } = require('./lib/run-paths');
 const { liteTargets, runRoutes } = require('./lib/run-routes');
 const { createRunEngine } = require('./lib/run-engine');
+const { createReferenceLookup } = require('./lib/reference');
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
@@ -135,15 +136,19 @@ function createApp({
   // --- /run: SHAKER Tests on demand through a lite (local tool) ----------------
 
   if (runTool) {
+    const archs = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'archs.json'), 'utf8'));
+    const referenceLookup = createReferenceLookup({ picturesDir });
     const engine = createRunEngine({
       picturesDir,
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
+      archs,
+      referenceLookup,
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
       dskPath,
       menuSnapshotDir,
       liteOptions: lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {},
     });
-    app.use(runRoutes({ targets, engine }));
+    app.use(runRoutes({ targets, engine, picturesDir, archs, referenceLookup }));
   }
 
   // Routes

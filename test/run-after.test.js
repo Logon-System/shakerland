@@ -63,7 +63,7 @@ async function playRun(testData, { tests, crtcs }) {
   fs.writeFileSync(dskPath, 'fake disk');
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   try {
-    const engine = createRunEngine({ picturesDir: bank, testData, cslDir: CSL_DIR, dskPath, menuSnapshotDir: path.join(root, 'menu-snapshots'), settleMs: 200 });
+    const engine = createRunEngine({ picturesDir: bank, testData, archs: [{ id: 'amspirit', version: '0.953', isEmulator: true }], cslDir: CSL_DIR, dskPath, menuSnapshotDir: path.join(root, 'menu-snapshots'), settleMs: 200 });
     const events = [];
     const ended = new Promise((resolve) => {
       engine.subscribe((e) => {
@@ -71,9 +71,9 @@ async function playRun(testData, { tests, crtcs }) {
         if (e.type === 'run-ended') resolve();
       });
     });
-    engine.start({ name: 'amspirit/dev', tests, crtcs, target: { id: 'attached', kind: 'attached', url: lite.url } });
+    engine.start({ name: 'amspirit/dev', reference: 'amspirit/0.953', tests, crtcs, target: { id: 'attached', kind: 'attached', url: lite.url } });
     await ended;
-    return { events, files: fs.readdirSync(path.join(bank, 'amspirit', 'dev')).sort(), lite };
+    return { events, files: fs.readdirSync(path.join(bank, 'amspirit', 'dev')).filter((f) => f.endsWith('.png')).sort(), lite };
   } finally {
     await lite.close();
     fs.rmSync(root, { recursive: true, force: true });

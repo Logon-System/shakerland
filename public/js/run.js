@@ -50,27 +50,74 @@ function renderTests(tests) {
   });
 }
 
+// The Reference is picked among the Arch versions of the arch list.
+function renderReferences(archs) {
+  document.getElementById('reference-select').innerHTML = archs
+    .map(a => `${a.id}/${a.version}`)
+    .map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id)}</option>`)
+    .join('');
+}
+
 const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(b => b.value);
 
 function describe(e) {
   switch (e.type) {
-    case 'run-started': return `Run ${e.run} started: ${e.tests.join(', ')} on CRTC ${e.crtcs.join(', ')}`;
+    case 'run-started': return `Run ${e.run} started against ${e.reference}: ${e.tests.join(', ')} on CRTC ${e.crtcs.join(', ')}`;
     case 'skipped': return `${e.test} skipped on CRTC ${e.crtc}: not declared by the Test`;
     case 'step': return `Menu snapshot of module ${e.module}, CRTC ${e.crtc}`;
     case 'test-started': return `${e.test} on CRTC ${e.crtc}…`;
-    case 'screenshot': return `stored ${e.file}`;
+    case 'screenshot': return `${e.file}: ${comparisonText(e.comparison)}`;
     case 'test-ended': return `${e.test} on CRTC ${e.crtc} ended: ${e.screenshots} screenshot(s)`;
     case 'run-ended': return e.status === 'done' ? `Run ${e.run} done` : `Run ${e.run} ${e.status}: ${e.message || ''}`;
     default: return JSON.stringify(e);
   }
 }
 
+// A comparison to the Reference, as the report holds it, in words.
+function comparisonText(c) {
+  switch (c.status) {
+    case 'match': return 'match';
+    case 'diff': return `diff: ${c.diffPixels} px (${c.diffPercent.toFixed(2)}%)`;
+    case 'size-mismatch': return 'size mismatch with the Reference';
+    case 'missing-reference': return 'no Reference screenshot';
+    case 'error': return `error: ${c.error}`;
+    default: return c.status;
+  }
+}
+
+const pathUrl = (p) => p.split('/').map(encodeURIComponent).join('/');
+
+// One screenshot as it arrives: its thumbnail, the Reference's, the result,
+// and the diff image link when there is a pixel difference.
+function renderShot(run, reference, e) {
+  const c = e.comparison;
+  const refImg = c.reference
+    ? `<img src="/images/${pathUrl(reference)}/${encodeURIComponent(c.reference.name)}" alt="Reference" title="Reference ${escapeHtml(reference)}">`
+    : '';
+  const diffUrl = `/api/run/diff-image?run=${encodeURIComponent(run)}&path=${encodeURIComponent(e.file)}`;
+  const diffLink = c.status === 'diff' ? ` <a href="${escapeHtml(diffUrl)}" target="_blank">diff image</a>` : '';
+  return `
+    <figure class="shot ${escapeHtml(c.status)}">
+      <img src="/images/${pathUrl(run)}/${encodeURIComponent(e.file)}" alt="${escapeHtml(e.file)}" title="Run ${escapeHtml(run)}">
+      ${refImg}
+      <figcaption>${escapeHtml(e.file)}<br>${escapeHtml(comparisonText(c))}${diffLink}</figcaption>
+    </figure>`;
+}
+
 function listenProgress() {
   const list = document.getElementById('progress');
+  const shots = document.getElementById('shots');
+  let run = null;
+  let reference = null;
   const source = new EventSource('/api/run/events');
   source.onmessage = (msg) => {
     const e = JSON.parse(msg.data);
-    if (e.type === 'run-started') list.innerHTML = '';
+    if (e.type === 'run-started') {
+      list.innerHTML = '';
+      shots.innerHTML = '';
+      ({ run, reference } = e);
+    }
+    if (e.type === 'screenshot') shots.insertAdjacentHTML('beforeend', renderShot(run, reference, e));
     const cls = e.type === 'run-ended' ? e.status : e.type;
     list.insertAdjacentHTML('beforeend', `<li class="${escapeHtml(cls)}">${escapeHtml(describe(e))}</li>`);
   };
@@ -87,6 +134,7 @@ async function startRun() {
       name: document.getElementById('run-name').value.trim(),
       tests: checked('test'),
       crtcs: checked('crtc').map(Number),
+      reference: document.getElementById('reference-select').value,
     }),
   });
   if (!res.ok) error.textContent = (await res.json().catch(() => ({}))).error || `HTTP ${res.status}`;
@@ -94,11 +142,13 @@ async function startRun() {
 
 async function init() {
   renderCrtcs();
-  const [targets, tests] = await Promise.all([
+  const [targets, tests, archs] = await Promise.all([
     fetch('/api/run/targets').then(r => r.json()),
     fetch('/api/tests').then(r => r.json()),
+    fetch('/api/archs').then(r => r.json()),
   ]);
   renderTargets(targets);
+  renderReferences(archs);
   renderTests(tests);
   document.getElementById('start-btn').addEventListener('click', startRun);
   listenProgress();

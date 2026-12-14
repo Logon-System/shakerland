@@ -66,7 +66,7 @@ test('with local tools and an attached lite, /run is served and lists the lite',
 const postRun = (base, body) => fetch(base + '/api/run', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A2'], crtcs: [0], ...body }),
+  body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A2'], crtcs: [0], reference: 'amspirit/0.953', ...body }),
 });
 
 test('a Run is refused with 400 on an invalid name, Test, CRTC type or target', async () => {
@@ -183,7 +183,7 @@ test('a Run stores each screenshot under its Shakerland name, flat, and reports 
     assert.deepEqual(fs.readdirSync(runDir).sort(), [
       'A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png',
       'A1_CRTC1_A.png', 'A1_CRTC1_B.png', 'A1_CRTC1_C.png', 'A1_CRTC1_D.png', 'A1_CRTC1_E.png',
-      'BO_CRTC1_TYPE-1A.png', 'BO_CRTC1_TYPE-1B.png',
+      'BO_CRTC1_TYPE-1A.png', 'BO_CRTC1_TYPE-1B.png', 'run-report.json',
     ]);
     assert.deepEqual(fs.readFileSync(ARCHS), archsBefore);
     assert.equal(lite.quits, 0, 'an attached lite is left running');

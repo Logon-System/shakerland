@@ -76,7 +76,7 @@ test('a launched lite alone makes /run available', async () => {
 const postRun = (base, body) => fetch(base + '/api/run', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ target: 'headless', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], ...body }),
+  body: JSON.stringify({ target: 'headless', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: 'amspirit/0.953', ...body }),
 });
 
 // Opens /api/run/events; resolves to the events of the Run named `run`, from
@@ -119,7 +119,7 @@ test('a Run on a launched lite stores its screenshots, then quits lite', async (
     assert.equal((await postRun(base, {})).status, 202);
     const events = await ended;
     assert.deepEqual(events.at(-1), { type: 'run-ended', run: 'amspirit/dev', status: 'done' });
-    assert.deepEqual(fs.readdirSync(path.join(bank, 'amspirit', 'dev')).sort(),
+    assert.deepEqual(fs.readdirSync(path.join(bank, 'amspirit', 'dev')).filter((f) => f.endsWith('.png')).sort(),
       ['A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png']);
 
     const [lite, ...others] = launched();
