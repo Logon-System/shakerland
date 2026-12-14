@@ -79,6 +79,7 @@ function comparisonText(c) {
     case 'match': return 'match';
     case 'diff': return `diff: ${c.diffPixels} px (${c.diffPercent.toFixed(2)}%)`;
     case 'size-mismatch': return 'size mismatch with the Reference';
+    case 'by-eye': return 'real CPC Reference: compare by eye';
     case 'missing-reference': return 'no Reference screenshot';
     case 'error': return `error: ${c.error}`;
     default: return c.status;
@@ -87,12 +88,14 @@ function comparisonText(c) {
 
 const pathUrl = (p) => p.split('/').map(encodeURIComponent).join('/');
 
-// One screenshot as it arrives: its thumbnail, the Reference's, the result,
-// and the diff image link when there is a pixel difference.
+// One screenshot as it arrives: its thumbnail, the Reference's side by side
+// (from the local PictureBank or the public site), the result, and the diff
+// image link when there is a pixel difference.
 function renderShot(run, reference, e) {
   const c = e.comparison;
+  const refUrl = `/api/run/reference-image?run=${encodeURIComponent(run)}&path=${encodeURIComponent(e.file)}`;
   const refImg = c.reference
-    ? `<img src="/images/${pathUrl(reference)}/${encodeURIComponent(c.reference.name)}" alt="Reference" title="Reference ${escapeHtml(reference)}">`
+    ? `<img src="${escapeHtml(refUrl)}" alt="Reference" title="Reference ${escapeHtml(reference)} (${escapeHtml(c.reference.source)})">`
     : '';
   const diffUrl = `/api/run/diff-image?run=${encodeURIComponent(run)}&path=${encodeURIComponent(e.file)}`;
   const diffLink = c.status === 'diff' ? ` <a href="${escapeHtml(diffUrl)}" target="_blank">diff image</a>` : '';

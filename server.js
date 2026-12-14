@@ -17,10 +17,15 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // attachedUrl }, any subset, plus startTimeoutMs for a launched lite); /run
 // is served only with local tools on and at least one target.
 // menuSnapshotDir: the Menu snapshot cache of /run (default: beside the
-// compare cache). dskPath: the SHAKER disk /run inserts.
+// compare cache). dskPath: the SHAKER disk /run inserts. publicSiteUrl: the
+// public Shakerland site, where /run fetches a Reference screenshot missing
+// from the PictureBank (none: local only); referenceCacheDir keeps the
+// fetched ones (default: beside the compare cache).
 function createApp({
   picturesDir, runsDir, compareCacheDir, localTools = false, lite = null,
   menuSnapshotDir = path.join(path.dirname(compareCacheDir), 'menu-snapshots'),
+  publicSiteUrl = null,
+  referenceCacheDir = path.join(path.dirname(compareCacheDir), 'reference-cache'),
   dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
 }) {
   const app = express();
@@ -137,7 +142,7 @@ function createApp({
 
   if (runTool) {
     const archs = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'archs.json'), 'utf8'));
-    const referenceLookup = createReferenceLookup({ picturesDir });
+    const referenceLookup = createReferenceLookup({ picturesDir, publicSiteUrl, cacheDir: referenceCacheDir });
     const engine = createRunEngine({
       picturesDir,
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
@@ -177,6 +182,7 @@ if (require.main === module) {
     runsDir,
     compareCacheDir: path.join(__dirname, 'data', 'compare-cache'),
     localTools: process.env.SHAKERLAND_LOCAL_TOOLS === '1',
+    publicSiteUrl: process.env.SHAKERLAND_PUBLIC_URL || null,
     lite: {
       headlessBin: process.env.SHAKERLAND_LITE_HEADLESS || null,
       windowedBin: process.env.SHAKERLAND_LITE_WINDOWED || null,
