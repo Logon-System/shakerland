@@ -28,6 +28,14 @@
     #shots .shot.diff, #shots .shot.error { border-color: #b00; }
     #shots .shot.size-mismatch, #shots .shot.missing-reference { border-color: #c80; }
     #shots .shot.by-eye { border-color: #06c; }
+    /* Past Runs: same look as the live screenshots. */
+    #past-shots { display: flex; flex-wrap: wrap; gap: 0.8em; }
+    #past-shots .shot { margin: 0; padding: 0.3em; border: 2px solid #ccc; font-size: 0.8em; }
+    #past-shots .shot img { width: 192px; image-rendering: pixelated; }
+    #past-shots .shot.match { border-color: #0a0; }
+    #past-shots .shot.diff, #past-shots .shot.error { border-color: #b00; }
+    #past-shots .shot.size-mismatch, #past-shots .shot.missing-reference { border-color: #c80; }
+    #past-shots .shot.by-eye { border-color: #06c; }
   </style>
 </head>
 <body>
@@ -66,6 +74,15 @@
 
     <h2>Progress</h2>
     <ul id="progress"></ul>
+
+    <h2>Past Runs</h2>
+    <form class="pure-form" onsubmit="return false">
+      <select id="past-select"></select>
+      <button id="past-open-btn" class="pure-button">Open</button>
+      <button id="past-refresh-btn" class="pure-button">Refresh</button>
+    </form>
+    <p id="past-summary"></p>
+    <div id="past-shots"></div>
   </div>
 
   <script src="/js/run.js"></script>
