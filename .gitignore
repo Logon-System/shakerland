@@ -6,4 +6,8 @@ node_modules/
 # default straight into PictureBank/ (already external/untracked, see
 # PICTURES_DIR — not this repo's concern to ignore).
 data/compare-cache/
+
+# /run: Menu snapshots, one per module × CRTC type, lite identity and SHAKER
+# disk (retaken by the next Run when deleted).
+data/menu-snapshots/
 public/Shaker_CSL_capture/
