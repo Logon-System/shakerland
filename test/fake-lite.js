@@ -87,9 +87,13 @@ async function startFakeLite({
           await new Promise((resolve) => setTimeout(resolve, code.sleepMs));
           continue;
         }
+        if (code.noScreenshot) { // a pair that writes no image: reserved code, snapshot only
+          emit(SSM_EVENT, ssmPayload({ code: code.noScreenshot, crtc: state.crtc }));
+          continue;
+        }
         const file = path.join(dir, fileName(code, state.crtc));
         fs.writeFileSync(file, tinyPng(code));
-        emit(SSM_EVENT, ssmPayload({ code, crtc: state.crtc, file }));
+        emit(SSM_EVENT, ssmPayload({ code, crtc: state.crtc, screenshot: file }));
       }
       state.running = false;
     })();

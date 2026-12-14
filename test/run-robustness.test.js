@@ -124,6 +124,21 @@ test('a screenshot lite skips is missing, the others are compared', async () => 
   });
 });
 
+test('an SSM pair that wrote no screenshot (reserved code, snapshot only) is ignored', async () => {
+  const playCodes = (codes) => [{ noScreenshot: '0000' }, ...codes, { noScreenshot: 'FFFF' }];
+  await withApp({ playCodes }, async (base, { bank }) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const events = await ended;
+    assert.equal(events.at(-1).status, 'done');
+    assert.equal(events.filter((e) => e.type === 'screenshot').length, 5);
+    assert.deepEqual(statuses(readReport(bank)), [
+      'A1_CRTC0_A.png missing-reference', 'A1_CRTC0_B.png missing-reference', 'A1_CRTC0_C.png missing-reference',
+      'A1_CRTC0_D.png missing-reference', 'A1_CRTC0_E.png missing-reference',
+    ]);
+  });
+});
+
 test('a screenshot with a code unknown to the Test data is kept under lite\'s name and reported unknown-code', async () => {
   const unknownAfter = (code) => (codes) => codes.flatMap((c) => (c === code ? [c, 'ABCD'] : [c]));
   await withApp({ playCodes: unknownAfter('0002') }, async (base, { bank, root }) => {
