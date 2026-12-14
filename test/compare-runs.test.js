@@ -1,5 +1,5 @@
-// Run choices offered by /compare: any run can be compared with any other,
-// including a run of another emulator (PictureBank shots share their names).
+// Run choices offered by /compare: any two runs can be compared, whatever
+// their Arch (PictureBank shots share their names).
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -9,7 +9,7 @@ const { runAOptions, runBGroups } = require(path.join(__dirname, '..', 'public',
 
 const RUNS = ['amspirit/0.953', 'amspirit/lite', 'cpcec/20220806', 'winape/2.0b3'];
 
-test('Run A offers every run, including emulators with a single version', () => {
+test('Run A offers every run, including Archs with a single version', () => {
   assert.deepEqual(runAOptions(RUNS), ['amspirit/0.953', 'amspirit/lite', 'cpcec/20220806', 'winape/2.0b3']);
 });
 
@@ -17,7 +17,7 @@ test('Run A offers nothing when there is only one run to compare', () => {
   assert.deepEqual(runAOptions(['winape/2.0b3']), []);
 });
 
-test('Run B offers every other run, grouped by emulator, Run A\'s emulator first', () => {
+test('Run B offers every other run, grouped by Arch, Run A\'s Arch first', () => {
   assert.deepEqual(runBGroups(RUNS, 'winape/2.0b3'), [
     { arch: 'amspirit', runs: ['amspirit/0.953', 'amspirit/lite'] },
     { arch: 'cpcec', runs: ['cpcec/20220806'] },
