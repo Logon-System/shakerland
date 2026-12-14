@@ -131,6 +131,7 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, 
     const engine = createRunEngine({
       picturesDir,
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
+      archs: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'archs.json'), 'utf8')),
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
       dskPath: path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
     });

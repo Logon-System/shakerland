@@ -66,7 +66,7 @@ test('with local tools and an attached lite, /run is served and lists the lite',
 const postRun = (base, body) => fetch(base + '/api/run', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A2'], crtcs: [0], ...body }),
+  body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A2'], crtcs: [0], reference: 'amspirit/0.953', ...body }),
 });
 
 test('a Run is refused with 400 on an invalid name, Test, CRTC type or target', async () => {
