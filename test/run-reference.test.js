@@ -158,7 +158,7 @@ test('the Run report is valid after each screenshot and complete at the end', as
 
     const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
     assert.equal(report.run, 'amspirit/dev');
-    assert.deepEqual(report.lite, { frontend: 'lite', version: '1.15.4', core: 2491682 });
+    assert.deepEqual(report.lite, { identity: 'lite 1.15.4 core 2491682', frontend: 'lite', version: '1.15.4', core: 2491682 });
     assert.equal(report.reference, REFERENCE);
     assert.equal(report.status, 'done');
     assert.ok(Date.parse(report.startedAt) <= Date.parse(report.endedAt));

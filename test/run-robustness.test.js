@@ -16,14 +16,16 @@ const REPORT = 'run-report.json';
 // Short enough for tests: A1 (5 wait_ssm) gets 5 × 100 ms, at least 300 ms.
 const RUN_TIMING = { perWaitSsmMs: 100, floorMs: 300, settleMs: 100 };
 
-async function withApp({ playCodes, runTiming = RUN_TIMING } = {}, fn) {
+// fake: more options of the fake lite; startTimeoutMs: how long lite may
+// take to get ready.
+async function withApp({ playCodes, runTiming = RUN_TIMING, fake = {}, startTimeoutMs } = {}, fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-run-robust-'));
   const bank = path.join(root, 'PictureBank');
   fs.mkdirSync(bank, { recursive: true });
-  const lite = await startFakeLite({ dir: path.join(root, 'lite'), playCodes });
+  const lite = await startFakeLite({ dir: path.join(root, 'lite'), playCodes, ...fake });
   const app = createApp({
     picturesDir: bank, runsDir: bank, compareCacheDir: path.join(root, 'cache'),
-    localTools: true, lite: { attachedUrl: lite.url }, runTiming,
+    localTools: true, lite: { attachedUrl: lite.url, startTimeoutMs }, runTiming,
   });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
@@ -249,4 +251,129 @@ test('a cancelled Run quits the lite it launched', async () => {
     }
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('an attached lite that never gets ready ends the Run failed, and the next Run is accepted', async () => {
+  await withApp({ fake: { bootMs: 1e9 }, startTimeoutMs: 300 }, async (base) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const last = (await ended).at(-1);
+    assert.equal(last.status, 'failed');
+    assert.match(last.message, /not ready after 300 ms/);
+    const again = await postRun(base, { name: 'amspirit/other' });
+    assert.equal(again.status, 202);
+  });
+});
+
+test('a Run waiting for lite to get ready can be cancelled', async () => {
+  await withApp({ fake: { bootMs: 1e9 }, startTimeoutMs: 60000 }, async (base) => {
+    const { ended } = await followRun(base, (e) => {
+      if (e.type === 'run-started') setTimeout(() => cancelRun(base), 200);
+    });
+    assert.equal((await postRun(base, {})).status, 202);
+    assert.equal((await ended).at(-1).status, 'cancelled');
+  });
+});
+
+test('a lite that never applies a command ends the Run failed', async () => {
+  await withApp({ fake: { appliesCommands: false }, startTimeoutMs: 300 }, async (base) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const last = (await ended).at(-1);
+    assert.equal(last.status, 'failed');
+    assert.match(last.message, /did not apply/);
+  });
+});
+
+test('a Menu snapshot head past its time budget ends the Run failed', async () => {
+  const stallHead = (codes, csl) => (/RUN"SHAKE27/.test(csl) ? ['stall'] : codes);
+  await withApp({ playCodes: stallHead }, async (base, { lite }) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const last = (await ended).at(-1);
+    assert.equal(last.status, 'failed');
+    assert.match(last.message, /Menu snapshot of module A, CRTC 0.*300 ms/);
+    assert.equal(lite.stops, 1, 'the stalled head is stopped');
+  });
+});
+
+test('a Run whose report can no longer be written ends failed, and the next Run is accepted', async () => {
+  let runDir = null;
+  const removeRunFolder = (codes, csl) => {
+    if (runDir && !/RUN"SHAKE27/.test(csl)) fs.rmSync(runDir, { recursive: true, force: true });
+    return codes;
+  };
+  await withApp({ playCodes: removeRunFolder }, async (base, { bank }) => {
+    runDir = path.join(bank, 'amspirit', 'dev');
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const last = (await ended).at(-1);
+    assert.equal(last.status, 'failed');
+    assert.match(last.message, /cannot copy lite's screenshot.*; the report cannot be written/);
+    runDir = null;
+    const again = await followRun(base, () => {}, 'amspirit/other');
+    assert.equal((await postRun(base, { name: 'amspirit/other' })).status, 202);
+    assert.equal((await again.ended).at(-1).status, 'done');
+  });
+});
+
+test('a lite that closes its event stream mid-Run ends the Run failed', async () => {
+  let lite = null;
+  const drop = (codes, csl) => {
+    if (!/RUN"SHAKE27/.test(csl)) lite.dropEvents();
+    return codes;
+  };
+  await withApp({ playCodes: drop, runTiming: { ...RUN_TIMING, settleMs: 60000 } }, async (base, ctx) => {
+    lite = ctx.lite;
+    const { ended } = await followRun(base);
+    const startedAt = Date.now();
+    assert.equal((await postRun(base, {})).status, 202);
+    const last = (await ended).at(-1);
+    assert.equal(last.status, 'failed');
+    assert.match(last.message, /closed its event stream/);
+    assert.ok(Date.now() - startedAt < 10000, 'not after the settle wait');
+  });
+});
+
+test('a code unknown to the Test data is stored under a name built from the code, never lite\'s', async () => {
+  const unknownAfter = (code) => (codes) => codes.flatMap((c) => (c === code ? [c, 'ABCD'] : [c]));
+  const fileName = (code, crtc) => (code === 'ABCD' ? 'run-report.json' : `AMSPIRIT_${crtc}_${code}.png`);
+  await withApp({ playCodes: unknownAfter('0002'), fake: { fileName } }, async (base, { bank, root }) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const events = await ended;
+    assert.equal(events.at(-1).status, 'done');
+    const unknown = events.find((e) => e.type === 'screenshot' && e.code === 'ABCD');
+    assert.equal(unknown.file, 'AMSPIRIT_0_ABCD.png');
+    const runDir = path.join(bank, 'amspirit', 'dev');
+    assert.deepEqual(fs.readFileSync(path.join(runDir, 'AMSPIRIT_0_ABCD.png')), fs.readFileSync(path.join(root, 'lite', 'run-report.json')));
+    assert.equal(readReport(bank).status, 'done', 'the report is not overwritten');
+  });
+});
+
+test('a screenshot lite reports with an invalid SHAKER code ends the Run failed', async () => {
+  await withApp({ playCodes: (codes) => (codes.length ? [codes[0], 'XYZW'] : codes) }, async (base) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const last = (await ended).at(-1);
+    assert.equal(last.status, 'failed');
+    assert.match(last.message, /invalid SHAKER code: XYZW/);
+  });
+});
+
+test('a code of another Test of the module is stored under that Test\'s name and reported unexpected-code', async () => {
+  // 0006 is A2's first code (Subtest A); A1 is playing.
+  const a2CodeIn = (codes) => (codes.includes('0001') ? [...codes, '0006'] : codes);
+  await withApp({ playCodes: a2CodeIn }, async (base, { bank, root }) => {
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    const events = await ended;
+    assert.equal(events.at(-1).status, 'done');
+    const unexpected = events.filter((e) => e.type === 'screenshot' && e.comparison.status === 'unexpected-code');
+    assert.deepEqual(unexpected.map((e) => [e.test, e.subtest, e.crtc, e.code, e.file]), [['A2', 'A', 0, '0006', 'A2_CRTC0_A.png']]);
+    const runDir = path.join(bank, 'amspirit', 'dev');
+    assert.deepEqual(fs.readFileSync(path.join(runDir, 'A2_CRTC0_A.png')), fs.readFileSync(path.join(root, 'lite', 'AMSPIRIT_0_0006.png')));
+    assert.deepEqual(readReport(bank).screenshots.filter((s) => s.status === 'unexpected-code'),
+      [{ test: 'A2', subtest: 'A', crtc: 0, code: '0006', file: 'A2_CRTC0_A.png', status: 'unexpected-code' }]);
+  });
 });

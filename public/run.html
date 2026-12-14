@@ -22,21 +22,14 @@
     #progress li.done { color: #0a0; font-weight: bold; }
     #progress li.cancelled, #progress li.timed-out { color: #c80; font-weight: bold; }
     #progress li.skipped { color: #888; }
-    #shots { display: flex; flex-wrap: wrap; gap: 0.8em; }
-    #shots .shot { margin: 0; padding: 0.3em; border: 2px solid #ccc; font-size: 0.8em; }
-    #shots .shot img { width: 192px; image-rendering: pixelated; }
-    #shots .shot.match { border-color: #0a0; }
-    #shots .shot.diff, #shots .shot.error { border-color: #b00; }
-    #shots .shot.size-mismatch, #shots .shot.missing-reference, #shots .shot.unknown-code { border-color: #c80; }
-    #shots .shot.by-eye { border-color: #06c; }
-    /* Past Runs: same look as the live screenshots. */
-    #past-shots { display: flex; flex-wrap: wrap; gap: 0.8em; }
-    #past-shots .shot { margin: 0; padding: 0.3em; border: 2px solid #ccc; font-size: 0.8em; }
-    #past-shots .shot img { width: 192px; image-rendering: pixelated; }
-    #past-shots .shot.match { border-color: #0a0; }
-    #past-shots .shot.diff, #past-shots .shot.error { border-color: #b00; }
-    #past-shots .shot.size-mismatch, #past-shots .shot.missing-reference, #past-shots .shot.unknown-code, #past-shots .shot.missing { border-color: #c80; }
-    #past-shots .shot.by-eye { border-color: #06c; }
+    /* Screenshots, live and of past Runs; colour by tone (see run.js COMPARISON_STATUSES). */
+    .shots { display: flex; flex-wrap: wrap; gap: 0.8em; }
+    .shots .shot { margin: 0; padding: 0.3em; border: 2px solid #ccc; font-size: 0.8em; }
+    .shots .shot img { width: 192px; image-rendering: pixelated; }
+    .shots .shot.good { border-color: #0a0; }
+    .shots .shot.bad { border-color: #b00; }
+    .shots .shot.warn { border-color: #c80; }
+    .shots .shot.by-eye { border-color: #06c; }
   </style>
 </head>
 <body>
@@ -72,7 +65,7 @@
     </form>
 
     <h2>Screenshots</h2>
-    <div id="shots"></div>
+    <div id="shots" class="shots"></div>
 
     <h2>Progress</h2>
     <ul id="progress"></ul>
@@ -84,7 +77,7 @@
       <button id="past-refresh-btn" class="pure-button">Refresh</button>
     </form>
     <p id="past-summary"></p>
-    <div id="past-shots"></div>
+    <div id="past-shots" class="shots"></div>
   </div>
 
   <script src="/js/run.js"></script>

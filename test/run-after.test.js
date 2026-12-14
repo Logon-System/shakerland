@@ -54,16 +54,17 @@ test('the data check refuses an after that is not a list of Test ids', () => {
 const CSL_DIR = path.join(__dirname, '..', 'public', 'Shaker_CSL');
 
 // Plays one Run on a fresh engine and fake lite; returns the events and the
-// Run folder's files.
-async function playRun(testData, { tests, crtcs }) {
+// Run folder's files. timing: the engine's perWaitSsmMs, floorMs, settleMs;
+// playCodes: the fake lite's.
+async function playRun(testData, { tests, crtcs }, { timing = {}, playCodes } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-after-'));
   const bank = path.join(root, 'PictureBank');
   fs.mkdirSync(bank);
   const dskPath = path.join(root, 'shaker27.dsk');
   fs.writeFileSync(dskPath, 'fake disk');
-  const lite = await startFakeLite({ dir: path.join(root, 'lite') });
+  const lite = await startFakeLite({ dir: path.join(root, 'lite'), playCodes });
   try {
-    const engine = createRunEngine({ picturesDir: bank, testData, archs: [{ id: 'amspirit', version: '0.953', isEmulator: true }], cslDir: CSL_DIR, dskPath, menuSnapshotDir: path.join(root, 'menu-snapshots'), settleMs: 200 });
+    const engine = createRunEngine({ picturesDir: bank, testData, archs: [{ id: 'amspirit', version: '0.953', isEmulator: true }], cslDir: CSL_DIR, dskPath, menuSnapshotDir: path.join(root, 'menu-snapshots'), settleMs: 200, ...timing });
     const events = [];
     const ended = new Promise((resolve) => {
       engine.subscribe((e) => {
@@ -110,5 +111,16 @@ test('dependencies of dependencies run first, each once, from a single Menu snap
   const shots = events.filter((e) => e.type === 'screenshot');
   assert.equal(new Set(shots.map((e) => e.file)).size, shots.length, 'no screenshot twice');
   assert.equal(lite.media.filter((m) => m.name.endsWith('.sna')).length, 1, 'one Menu snapshot restore for the Test');
+  assert.equal(events.at(-1).status, 'done');
+});
+
+test('a Test slice\'s time budget is the sum of its parts\': a slow dependency does not stop it', async () => {
+  // A1 and A2 wait for 5 codes each: 500 ms each, 1000 ms for the slice.
+  const slowA1 = (codes) => (codes.includes('0001') ? [{ sleepMs: 700 }, ...codes] : codes);
+  const { events } = await playRun(withAfter({ A2: ['A1'] }), { tests: ['A2'], crtcs: [0] },
+    { timing: { perWaitSsmMs: 100, floorMs: 300, settleMs: 100 }, playCodes: slowA1 });
+  const ended = events.find((e) => e.type === 'test-ended');
+  assert.equal(ended.timedOut, false);
+  assert.equal(ended.screenshots, 10);
   assert.equal(events.at(-1).status, 'done');
 });

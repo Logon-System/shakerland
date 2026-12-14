@@ -7,21 +7,26 @@ const { staysInside } = require('./lib/run-paths');
 const { liteTargets, runRoutes } = require('./lib/run-routes');
 const { createRunEngine } = require('./lib/run-engine');
 const { createReferenceLookup } = require('./lib/reference');
+const { errorMessage } = require('./lib/error-message');
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
+// Where /run fetches a Reference screenshot missing from the PictureBank,
+// unless SHAKERLAND_PUBLIC_URL says otherwise.
+const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
 
 // localTools: the pixel-diff compare (page, API, Run screenshots) is a local
 // tool only. The public site leaves it off (default): a comparison is costly
 // and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
 // lite: the amspirit lite targets /run may drive ({ headlessBin, windowedBin,
-// attachedUrl }, any subset, plus startTimeoutMs for a launched lite); /run
+// attachedUrl }, any subset, plus startTimeoutMs: how long lite may take to
+// get ready, and to apply a command); /run
 // is served only with local tools on and at least one target.
 // menuSnapshotDir: the Menu snapshot cache of /run (default: beside the
 // compare cache). dskPath: the SHAKER disk /run inserts. publicSiteUrl: the
 // public Shakerland site, where /run fetches a Reference screenshot missing
 // from the PictureBank (none: local only); referenceCacheDir keeps the
 // fetched ones (default: beside the compare cache). runTiming: the time
-// budget of a Test slice part ({ perWaitSsmMs, floorMs }) and how long to
+// budget of a script ({ perWaitSsmMs, floorMs }) and how long to
 // wait for late screenshots ({ settleMs }), any subset (see
 // lib/run-engine.js for the defaults).
 function createApp({
@@ -110,7 +115,7 @@ function createApp({
       try {
         report = compareRuns(runsDir, runA, runB);
       } catch (e) {
-        return res.status(500).json({ error: String((e && e.message) || e) });
+        return res.status(500).json({ error: errorMessage(e) });
       }
 
       const body = { runA, runB, generatedAt: new Date().toISOString(), ...report };
@@ -134,7 +139,7 @@ function createApp({
       try {
         png = buildDiffImage(runsDir, runA, runB, relPath, relPathB);
       } catch (e) {
-        return res.status(404).json({ error: String((e && e.message) || e) });
+        return res.status(404).json({ error: errorMessage(e) });
       }
       if (!png) return res.status(422).json({ error: 'images differ in size, cannot diff' });
       res.set('Content-Type', 'image/png');
@@ -187,7 +192,7 @@ if (require.main === module) {
     runsDir,
     compareCacheDir: path.join(__dirname, 'data', 'compare-cache'),
     localTools: process.env.SHAKERLAND_LOCAL_TOOLS === '1',
-    publicSiteUrl: process.env.SHAKERLAND_PUBLIC_URL || null,
+    publicSiteUrl: process.env.SHAKERLAND_PUBLIC_URL || PUBLIC_SITE_URL,
     lite: {
       headlessBin: process.env.SHAKERLAND_LITE_HEADLESS || null,
       windowedBin: process.env.SHAKERLAND_LITE_WINDOWED || null,

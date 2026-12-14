@@ -60,12 +60,13 @@ function renderReferences(archs) {
 
 const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(b => b.value);
 
-function describe(e) {
+// total: how many Test × CRTC type the Run plays (from its run-started).
+function describe(e, total) {
   switch (e.type) {
-    case 'run-started': return `Run ${e.run} started against ${e.reference}: ${e.tests.join(', ')} on CRTC ${e.crtcs.join(', ')}`;
-    case 'skipped': return `${e.test} skipped on CRTC ${e.crtc}: not declared by the Test`;
+    case 'run-started': return `Run ${e.run} started against ${e.reference}: ${e.tests.join(', ')} on CRTC ${e.crtcs.join(', ')}, ${e.total} Test(s) × CRTC type to play`;
+    case 'skipped': return `${e.test} skipped on CRTC ${e.crtc}: ${e.reason}`;
     case 'step': return `Menu snapshot of module ${e.module}, CRTC ${e.crtc}`;
-    case 'test-started': return `${e.test} on CRTC ${e.crtc}…`;
+    case 'test-started': return `${e.index} / ${total}: ${e.test} on CRTC ${e.crtc}…`;
     case 'screenshot': return `${e.file}: ${comparisonText(e.comparison)}`;
     case 'test-ended': return `${e.test} on CRTC ${e.crtc} ${e.timedOut ? 'stopped past its time budget' : 'ended'}: ${e.screenshots} screenshot(s)`
       + (e.missing && e.missing.length ? `, missing: ${e.missing.join(', ')}` : '');
@@ -74,21 +75,23 @@ function describe(e) {
   }
 }
 
-// A comparison to the Reference, as the report holds it, in words.
-function comparisonText(c) {
-  switch (c.status) {
-    case 'match': return 'match';
-    case 'diff': return `diff: ${c.diffPixels} px (${c.diffPercent.toFixed(2)}%)`;
-    case 'size-mismatch': return 'size mismatch with the Reference';
-    case 'by-eye': return 'real CPC Reference: compare by eye';
-    case 'missing-reference': return 'no Reference screenshot';
-    case 'missing': return 'missing: lite never sent it';
-    case 'pending': return 'not compared yet';
-    case 'unknown-code': return 'SHAKER code unknown to the Test data, kept under lite\'s name';
-    case 'error': return `error: ${c.error}`;
-    default: return c.status;
-  }
-}
+// The statuses of a screenshot, as the report holds them: their words, and
+// their tone, the class that colours the screenshot.
+const COMPARISON_STATUSES = {
+  match: { tone: 'good', text: () => 'match' },
+  diff: { tone: 'bad', text: (c) => `diff: ${c.diffPixels} px (${c.diffPercent.toFixed(2)}%)` },
+  error: { tone: 'bad', text: (c) => `error: ${c.error}` },
+  'size-mismatch': { tone: 'warn', text: () => 'size mismatch with the Reference' },
+  'missing-reference': { tone: 'warn', text: () => 'no Reference screenshot' },
+  missing: { tone: 'warn', text: () => 'missing: lite never sent it' },
+  'unknown-code': { tone: 'warn', text: () => 'SHAKER code unknown to the Test data, kept under AMSPIRIT_<crtc>_<code>.png' },
+  'unexpected-code': { tone: 'warn', text: () => 'SHAKER code of another Test, not expected by the Test playing: kept under its name' },
+  'by-eye': { tone: 'by-eye', text: () => 'real CPC Reference: compare by eye' },
+  pending: { tone: 'pending', text: () => 'not compared yet' },
+};
+
+const comparisonText = (c) => (COMPARISON_STATUSES[c.status] ? COMPARISON_STATUSES[c.status].text(c) : c.status);
+const comparisonTone = (c) => (COMPARISON_STATUSES[c.status] ? COMPARISON_STATUSES[c.status].tone : '');
 
 const pathUrl = (p) => p.split('/').map(encodeURIComponent).join('/');
 
@@ -108,7 +111,7 @@ function renderShot(run, reference, e) {
     ? ''
     : `<img src="/images/${pathUrl(run)}/${encodeURIComponent(e.file)}" alt="${escapeHtml(e.file)}" title="Run ${escapeHtml(run)}">`;
   return `
-    <figure class="shot ${escapeHtml(c.status)}">
+    <figure class="shot ${escapeHtml(comparisonTone(c))}">
       ${shotImg}
       ${refImg}
       <figcaption>${escapeHtml(e.file)}<br>${escapeHtml(comparisonText(c))}${diffLink}</figcaption>
@@ -120,17 +123,18 @@ function listenProgress() {
   const shots = document.getElementById('shots');
   let run = null;
   let reference = null;
+  let total = 0;
   const source = new EventSource('/api/run/events');
   source.onmessage = (msg) => {
     const e = JSON.parse(msg.data);
     if (e.type === 'run-started') {
       list.innerHTML = '';
       shots.innerHTML = '';
-      ({ run, reference } = e);
+      ({ run, reference, total } = e);
     }
     if (e.type === 'screenshot') shots.insertAdjacentHTML('beforeend', renderShot(run, reference, e));
     const cls = e.type === 'run-ended' ? e.status : e.type === 'test-ended' && e.timedOut ? 'timed-out' : e.type;
-    list.insertAdjacentHTML('beforeend', `<li class="${escapeHtml(cls)}">${escapeHtml(describe(e))}</li>`);
+    list.insertAdjacentHTML('beforeend', `<li class="${escapeHtml(cls)}">${escapeHtml(describe(e, total))}</li>`);
     if (e.type === 'run-ended') loadPastRuns();
   };
 }
@@ -180,7 +184,7 @@ async function openPastRun() {
     summary.textContent = report.error || `HTTP ${res.status}`;
     return;
   }
-  const lite = report.lite ? `, lite ${report.lite.frontend} ${report.lite.version} core ${report.lite.core}` : '';
+  const lite = report.lite ? `, lite ${report.lite.frontend} ${report.lite.version} core ${report.lite.core} (${report.lite.identity})` : '';
   summary.textContent = `Run ${report.run} ${report.status}${report.message ? `: ${report.message}` : ''}`
     + ` against ${report.reference}${lite}, ${report.startedAt} → ${report.endedAt || '…'}`;
   shots.innerHTML = report.screenshots

@@ -8,9 +8,10 @@
 // The CRTC type comes from the script's `crtc_select`, else from the last
 // restored snapshot (a fake .sna names the CRTC type it was taken on).
 //
-// `playCodes(codes)` changes what a script really plays: it gets the script's
-// codes and returns those lite reports, in order; an entry 'stall' leaves the
-// script running there until it is stopped (DELETE /api/script).
+// `playCodes(codes, csl)` changes what a script really plays: it gets the
+// script's codes (and its text) and returns those lite reports, in order; an
+// entry 'stall' leaves the script running there until it is stopped (DELETE
+// /api/script), an entry { sleepMs } makes it wait that long.
 
 const http = require('http');
 const fs = require('fs');
@@ -39,10 +40,17 @@ function readBody(req) {
 // Options: dir (where screenshots go), version, core, frontend, port
 // (default: a free one), bootMs (how long ping reports no frame yet), onQuit
 // (called after answering POST /api/quit), onScript (called with each posted
-// CSL, after answering), playCodes (see above).
-// Returns { url, media, scripts, quits, stops, paused, crtc, setBuild(), close() };
-// setBuild({ version, core, frontend }) changes what /api/ping reports.
-async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite', port = 0, bootMs = 0, onQuit = () => {}, onScript = () => {}, playCodes = (codes) => codes }) {
+// CSL, after answering), playCodes (see above), fileName(code, crtc) (the
+// name lite gives a screenshot; default AMSPIRIT_<crtc>_<code>.png),
+// appliesCommands (false: ping never reports a command applied).
+// Returns { url, media, scripts, quits, stops, paused, crtc, setBuild(),
+// dropEvents(), close() }; setBuild({ version, core, frontend }) changes what
+// /api/ping reports; dropEvents() closes the event streams lite serves.
+async function startFakeLite({
+  dir, version = '1.15.4', core = 2491682, frontend = 'lite', port = 0, bootMs = 0,
+  onQuit = () => {}, onScript = () => {}, playCodes = (codes) => codes,
+  fileName = (code, crtc) => `AMSPIRIT_${crtc}_${code}.png`, appliesCommands = true,
+}) {
   fs.mkdirSync(dir, { recursive: true });
   const build = { version, core, frontend };
   const state = {
@@ -68,18 +76,23 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
   const play = (text) => {
     const sel = /^\s*crtc_select\s+(\d)/im.exec(text);
     if (sel) state.crtc = Number(sel[1]);
-    const codes = playCodes([...text.matchAll(/^\s*wait_ssm\s+0x([0-9a-f]+)/gim)].map((m) => m[1].toUpperCase().padStart(4, '0')));
+    const codes = playCodes([...text.matchAll(/^\s*wait_ssm\s+0x([0-9a-f]+)/gim)].map((m) => m[1].toUpperCase().padStart(4, '0')), text);
     state.running = true;
-    setImmediate(() => {
+    (async () => {
+      await new Promise(setImmediate);
       for (const code of codes) {
         if (!state.running) return; // stopped by DELETE /api/script
         if (code === 'stall') return;
-        const file = path.join(dir, `AMSPIRIT_${state.crtc}_${code}.png`);
+        if (code.sleepMs) {
+          await new Promise((resolve) => setTimeout(resolve, code.sleepMs));
+          continue;
+        }
+        const file = path.join(dir, fileName(code, state.crtc));
         fs.writeFileSync(file, tinyPng(code));
         emit(SSM_EVENT, ssmPayload({ code, crtc: state.crtc, file }));
       }
       state.running = false;
-    });
+    })();
   };
 
   const json = (res, status, body) => {
@@ -93,7 +106,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     const body = await readBody(req);
     switch (route) {
       case 'GET /api/ping':
-        return json(res, 200, { ok: true, emu: { frames: Date.now() - startedAt < bootMs ? 0 : 100, applied_cmd_seq: state.cmdSeq }, ...build });
+        return json(res, 200, { ok: true, emu: { frames: Date.now() - startedAt < bootMs ? 0 : 100, applied_cmd_seq: appliesCommands ? state.cmdSeq : 0 }, ...build });
       case 'POST /api/media': {
         const name = url.searchParams.get('name') || '';
         state.media.push({ name, drive: url.searchParams.get('drive'), crtc: url.searchParams.get('crtc'), bytes: body });
@@ -153,6 +166,10 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     get paused() { return state.paused; },
     get crtc() { return state.crtc; },
     setBuild(changes) { Object.assign(build, changes); },
+    dropEvents() {
+      for (const c of clients) c.res.end();
+      clients.clear();
+    },
     close() {
       for (const c of clients) c.res.end();
       return new Promise((resolve) => server.close(resolve));

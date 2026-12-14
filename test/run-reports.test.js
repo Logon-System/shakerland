@@ -108,6 +108,7 @@ test('GET /api/run/report returns one report, its entries compared to the Refere
     assert.equal(r.run, 'amspirit/dev');
     assert.equal(r.status, 'done');
     assert.equal(r.reference, REFERENCE);
+    assert.deepEqual(r.lite, { identity: 'lite 1.15.4 core 2491682', frontend: 'lite', version: '1.15.4', core: 2491682 });
     assert.deepEqual(r.screenshots.map((s) => s.file),
       ['A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png']);
     // The temporary PictureBank holds no Reference screenshot.

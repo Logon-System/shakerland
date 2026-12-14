@@ -10,6 +10,7 @@ const path = require('path');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { binaryIdentity } = require('../lib/open-lite');
 
 const FAKE_BIN = path.join(__dirname, 'fake-lite-bin.js');
 
@@ -122,6 +123,10 @@ test('a Run on a launched lite stores its screenshots, then quits lite', async (
     assert.deepEqual(fs.readdirSync(path.join(bank, 'amspirit', 'dev')).filter((f) => f.endsWith('.png')).sort(),
       ['A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png']);
 
+    const report = JSON.parse(fs.readFileSync(path.join(bank, 'amspirit', 'dev', 'run-report.json'), 'utf8'));
+    assert.equal(report.lite.identity, binaryIdentity(FAKE_BIN));
+    assert.equal(report.lite.version, '1.15.4');
+
     const [lite, ...others] = launched();
     assert.deepEqual(others, []);
     assert.ok(lite.argv.includes('--ssm'));
@@ -191,7 +196,6 @@ test('an attached lite is still answering after the Run', async () => {
 });
 
 test('a launched lite is known by the hash of its binary', () => {
-  const { binaryIdentity } = require('../lib/lite-session');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-bin-'));
   try {
     fs.writeFileSync(path.join(dir, 'a'), 'build 1');

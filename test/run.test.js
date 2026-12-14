@@ -94,11 +94,23 @@ test('a Run is refused with 400 on an invalid name, Test, CRTC type or target', 
   });
 });
 
-test('a Test with no Test slice for a picked CRTC type is refused with 400', async () => {
+test('a Test with no Test slice for a picked CRTC type is skipped with its reason, the others run', async () => {
   await withApp({ localTools: true }, async (base) => {
-    const res = await postRun(base, { tests: ['A2', 'D1'], crtcs: [0] });
+    const { ended } = await followRun(base);
+    assert.equal((await postRun(base, { tests: ['A2', 'D1'], crtcs: [0] })).status, 202);
+    const events = await ended;
+    assert.deepEqual(events.filter((e) => e.type === 'skipped').map((e) => [e.test, e.crtc, e.reason]),
+      [['D1', 0, 'no Test slice in SHAKER-D-0.CSL']]);
+    assert.deepEqual(events.filter((e) => e.type === 'test-started').map((e) => e.test), ['A2']);
+    assert.equal(events.at(-1).status, 'done');
+  });
+});
+
+test('a Run with nothing to play is refused with 400, with the reasons', async () => {
+  await withApp({ localTools: true }, async (base) => {
+    const res = await postRun(base, { tests: ['D1'], crtcs: [0, 1] });
     assert.equal(res.status, 400);
-    assert.match((await res.json()).error, /D1 has no Test slice in SHAKER-D-0\.CSL/);
+    assert.match((await res.json()).error, /nothing to run: D1 on CRTC 0: no Test slice in SHAKER-D-0\.CSL; D1 on CRTC 1: no Test slice in SHAKER-D-1\.CSL/);
   });
 });
 
@@ -149,10 +161,10 @@ test('a Run stores each screenshot under its Shakerland name, flat, and reports 
 
     const summary = events.map((e) => {
       switch (e.type) {
-        case 'run-started': return `run-started ${e.run}`;
-        case 'skipped': return `skipped ${e.test} ${e.crtc}`;
+        case 'run-started': return `run-started ${e.run} total ${e.total}`;
+        case 'skipped': return `skipped ${e.test} ${e.crtc}: ${e.reason}`;
         case 'step': return `step ${e.step} ${e.module} ${e.crtc}`;
-        case 'test-started': return `test-started ${e.test} ${e.crtc}`;
+        case 'test-started': return `test-started ${e.test} ${e.crtc} ${e.index}`;
         case 'screenshot': return `screenshot ${e.file}`;
         case 'test-ended': return `test-ended ${e.test} ${e.crtc}`;
         case 'run-ended': return `run-ended ${e.status}${e.message ? ' ' + e.message : ''}`;
@@ -160,22 +172,22 @@ test('a Run stores each screenshot under its Shakerland name, flat, and reports 
       }
     });
     assert.deepEqual(summary, [
-      'run-started amspirit/dev',
-      'skipped ACOPY 0',
-      'skipped ACOPY 1',
-      'skipped BO 0',
+      'run-started amspirit/dev total 3',
+      'skipped ACOPY 0: not declared by the Test',
+      'skipped ACOPY 1: not declared by the Test',
+      'skipped BO 0: not declared by the Test',
       'step menu-snapshot A 0',
-      'test-started A1 0',
+      'test-started A1 0 1',
       'screenshot A1_CRTC0_A.png', 'screenshot A1_CRTC0_B.png', 'screenshot A1_CRTC0_C.png',
       'screenshot A1_CRTC0_D.png', 'screenshot A1_CRTC0_E.png',
       'test-ended A1 0',
       'step menu-snapshot A 1',
-      'test-started A1 1',
+      'test-started A1 1 2',
       'screenshot A1_CRTC1_A.png', 'screenshot A1_CRTC1_B.png', 'screenshot A1_CRTC1_C.png',
       'screenshot A1_CRTC1_D.png', 'screenshot A1_CRTC1_E.png',
       'test-ended A1 1',
       'step menu-snapshot B 1',
-      'test-started BO 1',
+      'test-started BO 1 3',
       'screenshot BO_CRTC1_TYPE-1A.png', 'screenshot BO_CRTC1_TYPE-1B.png',
       'test-ended BO 1',
       'run-ended done',
