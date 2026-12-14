@@ -3,17 +3,34 @@ const path    = require('path');
 const fs      = require('fs');
 
 const { listRuns, compareRuns, buildDiffImage } = require('./lib/pixel-diff');
+const { staysInside } = require('./lib/run-paths');
+const { liteTargets, runRoutes } = require('./lib/run-routes');
+const { createRunEngine } = require('./lib/run-engine');
+
+const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 
 // localTools: the pixel-diff compare (page, API, Run screenshots) is a local
 // tool only. The public site leaves it off (default): a comparison is costly
 // and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
-function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }) {
+// lite: the amspirit lite targets /run may drive ({ attachedUrl }); /run is
+// served only with local tools on and at least one target.
+function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, lite = null }) {
   const app = express();
+
+  const targets = localTools ? liteTargets(lite) : [];
+  for (const t of targets) {
+    // Shakerland reads the screenshot files lite writes: lite runs here.
+    if (t.url && !LOCAL_HOSTS.includes(new URL(t.url).hostname)) {
+      throw new Error(`the attached lite must run on this machine: ${t.url}`);
+    }
+  }
+  const runTool = targets.length > 0;
 
   if (!localTools) {
     // Hide the compare page from the static files too.
     app.get('/compare.html', (req, res) => res.status(404).end());
   }
+  if (!runTool) app.get(['/run', '/run.html', '/js/run.js'], (req, res) => res.status(404).end());
 
   // Fichiers statiques de l'app (CSS, JS, images UI)
   app.use(express.static(path.join(__dirname, 'public')));
@@ -59,16 +76,7 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }
       }
       return { runA, runB };
     };
-    const staysInRun = (run, rel) => {
-      const dir = fs.realpathSync(path.resolve(runsDir, run));
-      let file;
-      try {
-        file = fs.realpathSync(path.resolve(dir, rel));
-      } catch (e) {
-        file = path.resolve(dir, rel); // missing file: the diff answers 404
-      }
-      return file.startsWith(dir + path.sep);
-    };
+    const staysInRun = (run, rel) => staysInside(path.resolve(runsDir, run), rel);
 
     app.get('/api/compare', (req, res) => {
       const runs = queryRuns(req, res);
@@ -117,6 +125,18 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }
     });
   }
 
+  // --- /run: SHAKER Tests on demand through a lite (local tool) ----------------
+
+  if (runTool) {
+    const engine = createRunEngine({
+      picturesDir,
+      testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
+      cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
+      dskPath: path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+    });
+    app.use(runRoutes({ targets, engine }));
+  }
+
   // Routes
   const page = (f) => (req, res) => res.sendFile(path.join(__dirname, 'public', f));
   app.get(['/', '/welcome'],        page('welcome.html'));
@@ -124,6 +144,7 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }
   app.get('/ssmcsl',                page('ssmcsl.html'));
   app.get('/summary',               page('summary.html'));
   if (localTools) app.get('/compare', page('compare.html')); // not in the nav
+  if (runTool) app.get('/run', page('run.html'));             // not in the nav
   // An unknown API route or run capture is a 404, not the welcome page.
   app.use(['/api', '/runs'], (req, res) => res.status(404).json({ error: 'not found' }));
   app.get('*', (req, res) => res.sendFile(path.join(__dirname, 'public', 'welcome.html')));
@@ -142,6 +163,7 @@ if (require.main === module) {
     runsDir,
     compareCacheDir: path.join(__dirname, 'data', 'compare-cache'),
     localTools: process.env.SHAKERLAND_LOCAL_TOOLS === '1',
+    lite: { attachedUrl: process.env.SHAKERLAND_LITE_URL || null },
   });
   app.listen(PORT, () => {
     console.log(`Shakerland running on http://localhost:${PORT}`);

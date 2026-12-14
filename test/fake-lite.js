@@ -1,0 +1,146 @@
+// A fake amspirit lite web server, for the tests of /run. It answers the
+// endpoints Shakerland drives (ping, media, script, events, snapshot, run,
+// quit) and records what it was sent. A posted CSL "plays" at once: for each
+// `wait_ssm` code it writes a tiny PNG under lite's name
+// (AMSPIRIT_<crtc>_<hex>.png) into `dir` and emits the `ssm` event, then the
+// script stops running.
+//
+// The CRTC type comes from the script's `crtc_select`, else from the last
+// restored snapshot (a fake .sna names the CRTC type it was taken on).
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const { PNG } = require('pngjs');
+const { SSM_EVENT, ssmPayload } = require('../lib/ssm-event');
+
+const SNA_MAGIC = 'FAKE-SNA crtc=';
+
+function tinyPng(code) {
+  const png = new PNG({ width: 1, height: 1 });
+  const n = parseInt(code, 16);
+  png.data[0] = n & 0xff; png.data[1] = (n >> 8) & 0xff; png.data[2] = 0; png.data[3] = 255;
+  return PNG.sync.write(png);
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
+
+// Options: dir (where screenshots go), version, core, frontend.
+// Returns { url, media, scripts, quits, paused, crtc, close() }.
+async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite' }) {
+  fs.mkdirSync(dir, { recursive: true });
+  const state = {
+    media: [],    // { name, drive, crtc, bytes }
+    scripts: [],  // posted CSL texts
+    quits: 0,
+    paused: false,
+    crtc: 0,
+    running: false,
+    cmdSeq: 0,
+  };
+  const clients = new Set(); // { res, topics }
+
+  const emit = (event, data) => {
+    for (const c of clients) {
+      if (c.topics && !c.topics.includes(event)) continue;
+      c.res.write(`event: ${event}\ndata: ${data}\n\n`);
+    }
+  };
+
+  const play = (text) => {
+    const sel = /^\s*crtc_select\s+(\d)/im.exec(text);
+    if (sel) state.crtc = Number(sel[1]);
+    const codes = [...text.matchAll(/^\s*wait_ssm\s+0x([0-9a-f]+)/gim)].map((m) => m[1].toUpperCase().padStart(4, '0'));
+    state.running = true;
+    setImmediate(() => {
+      for (const code of codes) {
+        if (!state.running) return; // stopped by DELETE /api/script
+        const file = path.join(dir, `AMSPIRIT_${state.crtc}_${code}.png`);
+        fs.writeFileSync(file, tinyPng(code));
+        emit(SSM_EVENT, ssmPayload({ code, crtc: state.crtc, file }));
+      }
+      state.running = false;
+    });
+  };
+
+  const json = (res, status, body) => {
+    res.writeHead(status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(body));
+  };
+
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://fake');
+    const route = `${req.method} ${url.pathname}`;
+    const body = await readBody(req);
+    switch (route) {
+      case 'GET /api/ping':
+        return json(res, 200, { ok: true, emu: { frames: 100, applied_cmd_seq: state.cmdSeq }, frontend, version, core });
+      case 'POST /api/media': {
+        const name = url.searchParams.get('name') || '';
+        state.media.push({ name, drive: url.searchParams.get('drive'), crtc: url.searchParams.get('crtc'), bytes: body });
+        if (/\.sna$/i.test(name) && url.searchParams.get('crtc') !== 'keep') {
+          const text = body.toString('latin1');
+          if (text.startsWith(SNA_MAGIC)) state.crtc = Number(text.slice(SNA_MAGIC.length));
+        }
+        return json(res, 200, { cmd_seq: ++state.cmdSeq });
+      }
+      case 'POST /api/script':
+        state.scripts.push(body.toString('utf8'));
+        play(body.toString('utf8'));
+        return json(res, 200, { cmd_seq: ++state.cmdSeq });
+      case 'GET /api/script':
+        return json(res, 200, { running: state.running, error: '' });
+      case 'DELETE /api/script':
+        state.running = false;
+        return json(res, 200, { cmd_seq: ++state.cmdSeq });
+      case 'GET /api/snapshot':
+        res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+        return res.end(Buffer.from(`${SNA_MAGIC}${state.crtc}`, 'latin1'));
+      case 'POST /api/run': {
+        const { action } = JSON.parse(body.toString('utf8') || '{}');
+        if (action === 'pause') state.paused = true;
+        if (action === 'resume') state.paused = false;
+        return json(res, 200, { cmd_seq: ++state.cmdSeq });
+      }
+      case 'POST /api/quit':
+        state.quits++;
+        return json(res, 200, { ok: true });
+      case 'GET /api/events': {
+        res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
+        res.write(': connected\n\n');
+        const topics = url.searchParams.get('topics');
+        const client = { res, topics: topics ? topics.split(',') : null };
+        clients.add(client);
+        req.on('close', () => clients.delete(client));
+        return;
+      }
+      default:
+        return json(res, 404, { error: 'not found' });
+    }
+  });
+
+  server.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+
+  return {
+    url: `http://127.0.0.1:${server.address().port}`,
+    get media() { return state.media; },
+    get scripts() { return state.scripts; },
+    get quits() { return state.quits; },
+    get paused() { return state.paused; },
+    get crtc() { return state.crtc; },
+    close() {
+      for (const c of clients) c.res.end();
+      return new Promise((resolve) => server.close(resolve));
+    },
+  };
+}
+
+module.exports = { startFakeLite };

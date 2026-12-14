@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shakerland — Run (internal)</title>
+  <link rel="icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="https://unpkg.com/purecss@2.1.0/build/pure-min.css">
+  <link rel="stylesheet" href="/css/main.css">
+  <style>
+    /* Internal tool: kept out of the main nav, minimal styling. */
+    .run-wrap { max-width: 1100px; margin: 0 auto; padding: 1em 1.5em 3em; }
+    .run-toolbar { display: flex; gap: 1em; align-items: end; flex-wrap: wrap; margin-bottom: 1em; }
+    .run-toolbar label { display: block; font-size: 0.85em; margin-bottom: 0.2em; }
+    #run-name { width: 22em; }
+    #crtcs label { display: inline-block; margin-right: 0.8em; }
+    #tests fieldset { margin: 0 0 0.8em; padding: 0.4em 0.8em; border: 1px solid #ccc; }
+    #tests legend { font-weight: bold; }
+    #tests .test { display: block; font-size: 0.9em; }
+    #run-error { color: #b00; }
+    #progress li.failed { color: #b00; font-weight: bold; }
+    #progress li.done { color: #0a0; font-weight: bold; }
+    #progress li.skipped { color: #888; }
+  </style>
+</head>
+<body>
+
+  <div class="run-wrap">
+    <h1>Run SHAKER Tests <small>(internal tool)</small></h1>
+    <p><a href="/welcome">&larr; back to Shakerland</a></p>
+
+    <form id="run-form" class="pure-form" onsubmit="return false">
+      <div class="run-toolbar">
+        <div>
+          <label for="target-select">lite</label>
+          <select id="target-select"></select>
+        </div>
+        <div>
+          <label for="run-name">Run name</label>
+          <input id="run-name" type="text" placeholder="amspirit/&lt;version&gt;">
+        </div>
+        <div id="crtcs">
+          <label>CRTC types</label>
+        </div>
+        <div>
+          <button id="start-btn" class="pure-button pure-button-primary">Start Run</button>
+        </div>
+      </div>
+      <p id="run-error"></p>
+      <div id="tests"></div>
+    </form>
+
+    <h2>Progress</h2>
+    <ul id="progress"></ul>
+  </div>
+
+  <script src="/js/run.js"></script>
+</body>
+</html>

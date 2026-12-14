@@ -40,12 +40,15 @@ docker run -p 3000:3000 \
 
 The pixel-diff compare (`/compare`, `/api/runs`, `/api/compare*`, `/runs/`) is served only when the server starts with `SHAKERLAND_LOCAL_TOOLS=1` (e.g. `SHAKERLAND_LOCAL_TOOLS=1 npm start`). The public site leaves it unset: a comparison is computed on demand and is costly. Runs are read from `RUNS_DIR` (default: `PICTURES_DIR`); only listed runs, and image paths inside them, are accepted.
 
+`/run` (page, `/api/run*`) runs SHAKER Tests on demand through an amspirit lite. It is served only with local tools on and a lite configured: `SHAKERLAND_LITE_URL` is the URL of a lite already running on this machine (e.g. `http://127.0.0.1:6128`), started in SSM mode; Shakerland drives it and leaves it running. Pick Tests (one by one or a whole module) and CRTC types, name the Run `amspirit/<version>` (default: lite's version and core build) and start it. For each module × CRTC type Shakerland takes the Menu snapshot, then plays each Test slice alone from it; each screenshot lite reports is copied at once to `PICTURES_DIR/amspirit/<version>/<Test>_CRTC<X>_<Subtest>.png`, overwriting a previous one. A Test/CRTC combination the Test does not declare is skipped; a Test with no Test slice for a picked CRTC type (module D: its CSLs wait for no SHAKER code) is refused. A Run never edits the arch list.
+
 ## API Endpoints
 
 - `GET /api/archs` — List architectures/emulators
 - `GET /api/tests` — List tests
 - `GET /api/compendium-sections` — Compendium section table
 - `GET /api/evals` — Evaluation results
+- `GET /api/run/targets`, `POST /api/run`, `GET /api/run/events` (SSE) — `/run`, local tool only (see Local tools)
 
 ## Data Format
 
