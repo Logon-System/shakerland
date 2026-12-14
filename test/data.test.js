@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { cutTestSlices, renderTestSlice } = require('../lib/test-slices');
+const { afterErrors } = require('../lib/test-order');
 
 const tests = require(path.join(__dirname, '..', 'data', 'tests.json'));
 const sections = require(path.join(__dirname, '..', 'data', 'compendium-sections.json'));
@@ -63,6 +64,10 @@ test(`every Test has a non-empty summary of at most ${MAX_SUMMARY} characters`, 
 
 test('no Test has a desc field', () => {
   for (const t of tests) assert.ok(!('desc' in t), `${t.id} has desc`);
+});
+
+test('every after entry names another Test of the same module, with no cycle', () => {
+  assert.deepEqual(afterErrors(tests), []);
 });
 
 // ---- SHAKER module CSLs and Test slices ----

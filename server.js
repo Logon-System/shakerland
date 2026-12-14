@@ -15,7 +15,13 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // lite: the amspirit lite targets /run may drive ({ headlessBin, windowedBin,
 // attachedUrl }, any subset, plus startTimeoutMs for a launched lite); /run
 // is served only with local tools on and at least one target.
-function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, lite = null }) {
+// menuSnapshotDir: the Menu snapshot cache of /run (default: beside the
+// compare cache). dskPath: the SHAKER disk /run inserts.
+function createApp({
+  picturesDir, runsDir, compareCacheDir, localTools = false, lite = null,
+  menuSnapshotDir = path.join(path.dirname(compareCacheDir), 'menu-snapshots'),
+  dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+}) {
   const app = express();
 
   const targets = localTools ? liteTargets(lite) : [];
@@ -133,7 +139,8 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, 
       picturesDir,
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
-      dskPath: path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+      dskPath,
+      menuSnapshotDir,
       liteOptions: lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {},
     });
     app.use(runRoutes({ targets, engine }));

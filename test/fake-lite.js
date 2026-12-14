@@ -33,11 +33,14 @@ function readBody(req) {
 }
 
 // Options: dir (where screenshots go), version, core, frontend, port
-// (default: a free one), bootMs (how long ping reports no frame yet), onQuit (called after answering POST /api/quit),
-// onScript (called with each posted CSL, after answering).
-// Returns { url, media, scripts, quits, paused, crtc, close() }.
+// (default: a free one), bootMs (how long ping reports no frame yet), onQuit
+// (called after answering POST /api/quit), onScript (called with each posted
+// CSL, after answering).
+// Returns { url, media, scripts, quits, paused, crtc, setBuild(), close() };
+// setBuild({ version, core, frontend }) changes what /api/ping reports.
 async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite', port = 0, bootMs = 0, onQuit = () => {}, onScript = () => {} }) {
   fs.mkdirSync(dir, { recursive: true });
+  const build = { version, core, frontend };
   const state = {
     media: [],    // { name, drive, crtc, bytes }
     scripts: [],  // posted CSL texts
@@ -84,7 +87,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     const body = await readBody(req);
     switch (route) {
       case 'GET /api/ping':
-        return json(res, 200, { ok: true, emu: { frames: Date.now() - startedAt < bootMs ? 0 : 100, applied_cmd_seq: state.cmdSeq }, frontend, version, core });
+        return json(res, 200, { ok: true, emu: { frames: Date.now() - startedAt < bootMs ? 0 : 100, applied_cmd_seq: state.cmdSeq }, ...build });
       case 'POST /api/media': {
         const name = url.searchParams.get('name') || '';
         state.media.push({ name, drive: url.searchParams.get('drive'), crtc: url.searchParams.get('crtc'), bytes: body });
@@ -141,6 +144,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     get quits() { return state.quits; },
     get paused() { return state.paused; },
     get crtc() { return state.crtc; },
+    setBuild(changes) { Object.assign(build, changes); },
     close() {
       for (const c of clients) c.res.end();
       return new Promise((resolve) => server.close(resolve));

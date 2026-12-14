@@ -79,8 +79,10 @@ const postRun = (base, body) => fetch(base + '/api/run', {
   body: JSON.stringify({ target: 'headless', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], ...body }),
 });
 
-// Opens /api/run/events; resolves to the events received up to the Run's end.
-async function followRun(base) {
+// Opens /api/run/events; resolves to the events of the Run named `run`, from
+// its start to its end (the events of a previous Run, replayed first, are
+// dropped).
+async function followRun(base, run = 'amspirit/dev') {
   const res = await fetch(base + '/api/run/events');
   assert.equal(res.status, 200);
   const reader = res.body.getReader();
@@ -88,6 +90,7 @@ async function followRun(base) {
     const events = [];
     const decoder = new TextDecoder();
     let buf = '';
+    let started = false;
     for (;;) {
       const { value, done } = await reader.read();
       if (done) return events;
@@ -98,6 +101,8 @@ async function followRun(base) {
         buf = buf.slice(at + 2);
         if (!data) continue;
         const e = JSON.parse(data);
+        if (e.type === 'run-started' && e.run === run) started = true;
+        if (!started) continue;
         events.push(e);
         if (e.type === 'run-ended') {
           reader.cancel().catch(() => {});
@@ -195,6 +200,30 @@ test('a launched lite is known by the hash of its binary', () => {
     assert.equal(binaryIdentity(path.join(dir, 'a')), 'binary sha256:4ba0d1825bdde359ce65cb7a1775c82fde403b82583fa9f66d6aa9a6417729d7');
     assert.equal(binaryIdentity(path.join(dir, 'b')), binaryIdentity(path.join(dir, 'a')));
     assert.notEqual(binaryIdentity(path.join(dir, 'a')), binaryIdentity(path.join(dir, 'c')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('Menu snapshots are kept per launched binary, even for one lite version', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-bin-'));
+  const otherBuild = path.join(dir, 'amspirit-lite');
+  fs.writeFileSync(otherBuild, `#!/bin/sh\n# another build, same version\nexec node ${JSON.stringify(FAKE_BIN)} "$@"\n`, { mode: 0o755 });
+  try {
+    await withApp({ lite: { headlessBin: FAKE_BIN, windowedBin: otherBuild } }, async (base) => {
+      let runs = 0;
+      const snapshotSteps = async (target) => {
+        const name = `amspirit/dev${++runs}`;
+        const ended = followRun(base, name);
+        assert.equal((await postRun(base, { target, name })).status, 202);
+        const events = await ended;
+        assert.equal(events.at(-1).status, 'done');
+        return events.filter((e) => e.type === 'step').length;
+      };
+      assert.equal(await snapshotSteps('headless'), 1);
+      assert.equal(await snapshotSteps('headless'), 0, 'same binary: cached Menu snapshot');
+      assert.equal(await snapshotSteps('windowed'), 1, 'another binary: a new Menu snapshot');
+    });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
