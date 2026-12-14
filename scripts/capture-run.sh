@@ -11,7 +11,8 @@
 # amspirit-lite-headless (one per core version) are each run against the same
 # CSL script (only change: annotate-csl.js disables the trailing csl_load so
 # it doesn't chain into the next CRTC), writing into a separate RUNS_DIR/<run>/
-# subtree so shakerland's /compare page can diff them pixel-by-pixel.
+# subtree so shakerland's /compare page (served with SHAKERLAND_LOCAL_TOOLS=1)
+# can diff them pixel-by-pixel.
 #
 # These captures are worth keeping (candidates for the PictureBank image bank
 # once renamed to match the test codes — separate script, not this one) — so

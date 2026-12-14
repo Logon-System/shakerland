@@ -1,4 +1,4 @@
-// /compare — internal debug tool: pixel-diff two capture runs (RUNS_DIR/<run>)
+// /compare — local tool (SHAKERLAND_LOCAL_TOOLS=1): pixel-diff two Runs (RUNS_DIR/<run>)
 // produced by scripts/capture-run.sh. Not linked from the main nav.
 
 const state = {

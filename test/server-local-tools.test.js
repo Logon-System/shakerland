@@ -19,7 +19,7 @@ function writePng(file, rgb) {
   fs.writeFileSync(file, PNG.sync.write(png));
 }
 
-// PictureBank with two runs sharing one shot, plus an image outside it.
+// PictureBank with two Runs sharing one screenshot, plus an image outside it.
 function makeBank() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-'));
   const bank = path.join(root, 'PictureBank');
@@ -36,9 +36,9 @@ async function withServer(opts, fn) {
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    await fn(base);
+    await fn(base, { root, bank });
   } finally {
-    server.close();
+    await new Promise(resolve => server.close(resolve));
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
@@ -59,11 +59,17 @@ test('public site serves no compare route', async () => {
   });
 });
 
+test('the compare routes are off unless asked for', async () => {
+  await withServer({}, async (base) => {
+    assert.equal((await fetch(base + '/api/runs')).status, 404);
+  });
+});
+
 test('public site does not serve the compare page', async () => {
   await withServer({ localTools: false }, async (base) => {
     for (const route of ['/compare', '/compare.html']) {
       const html = await (await fetch(base + route)).text();
-      assert.ok(!html.includes('compare.js'), `compare.html served at ${route}`);
+      assert.ok(!html.includes('/js/compare.js'), `compare.html served at ${route}`);
     }
   });
 });
@@ -72,6 +78,10 @@ test('locally, two listed runs are compared', async () => {
   await withServer({ localTools: true }, async (base) => {
     const res = await fetch(base + '/api/compare?runA=amspirit/a&runB=amspirit/b');
     assert.equal(res.status, 200);
+    const report = await res.json();
+    assert.equal(report.runA, 'amspirit/a');
+    assert.equal(report.runB, 'amspirit/b');
+    assert.equal(report.results.length, 1);
     const diff = await fetch(base + '/api/compare/diff-image?runA=amspirit/a&runB=amspirit/b&path=A1_CRTC0_A.png');
     assert.equal(diff.status, 200);
   });
@@ -99,5 +109,26 @@ test('locally, an image path leaving its run is refused', async () => {
       const res = await fetch(base + route);
       assert.equal(res.status, 400, route);
     }
+  });
+});
+
+test('locally, a repeated query parameter is refused', async () => {
+  await withServer({ localTools: true }, async (base) => {
+    for (const route of [
+      '/api/compare?runA=amspirit/a&runA=amspirit/b&runB=amspirit/b',
+      '/api/compare/diff-image?runA=amspirit/a&runB=amspirit/b&path=A1_CRTC0_A.png&path=A1_CRTC0_A.png',
+      '/api/compare/diff-image?runA=amspirit/a&runB=amspirit/b&path=A1_CRTC0_A.png&pathB=x&pathB=y',
+    ]) {
+      const res = await fetch(base + route);
+      assert.equal(res.status, 400, route);
+    }
+  });
+});
+
+test('locally, a symlink leading out of its run is refused', async () => {
+  await withServer({ localTools: true }, async (base, { root, bank }) => {
+    fs.symlinkSync(path.join(root, 'outside', 'secret.png'), path.join(bank, 'amspirit', 'a', 'link.png'));
+    const res = await fetch(base + '/api/compare/diff-image?runA=amspirit/a&runB=amspirit/b&path=link.png&pathB=A1_CRTC0_A.png');
+    assert.equal(res.status, 400);
   });
 });

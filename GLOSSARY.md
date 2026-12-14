@@ -52,9 +52,9 @@ _Avoid_: test script, sequence (too vague)
 The machine state with a SHAKER module's menu on screen, for one CRTC type, after boot and CRTC detection. Every Test slice starts from it, so a Test runs without reloading the disk. Only valid for the emulator build and SHAKER disk it was taken with.
 
 **Run**:
-One execution of selected Tests, on selected CRTC types, by a local AmspiriT Lite. Its screenshots form the Dataset of an Arch version named after the build, usually incomplete; a Run can then serve as a Reference.
+One execution of selected Tests, on selected CRTC types, by an emulator build. Its screenshots form the Dataset of an Arch version named after the build, usually incomplete; a Run can then serve as a Reference.
 _Avoid_: capture, session
 
 **Reference**:
-The Arch version a Run is compared to, screenshot by screenshot: pixel by pixel for an emulator, by eye for photos of a real CPC. Taken from the local PictureBank, or from the public Shakerland site when the image is missing locally.
+The Arch version a Run is compared to, screenshot by screenshot: pixel by pixel for an emulator, by eye for photos of a real CPC.
 _Avoid_: golden, baseline

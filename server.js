@@ -4,7 +4,7 @@ const fs      = require('fs');
 
 const { listRuns, compareRuns, buildDiffImage } = require('./lib/pixel-diff');
 
-// localTools: the pixel-diff compare (page, API, raw run captures) is a local
+// localTools: the pixel-diff compare (page, API, Run screenshots) is a local
 // tool only. The public site leaves it off (default): a comparison is costly
 // and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
 function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }) {
@@ -37,71 +37,84 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false }
   // --- Pixel-diff compare (local tool) -----------------------------------------
 
   if (localTools) {
-  // Captures brutes des runs core (pour les vignettes du comparateur)
-  app.use('/runs', express.static(runsDir));
+    // Run screenshots, for the compare page's thumbnails
+    app.use('/runs', express.static(runsDir));
 
-  // Run names and image paths come from the query: only listed runs, and only
-  // paths that stay inside their run, reach the disk.
-  const isListedRun = (run) => listRuns(runsDir).includes(run);
-  const staysInRun = (run, rel) => {
-    const dir = path.resolve(runsDir, run);
-    return path.resolve(dir, rel).startsWith(dir + path.sep);
-  };
+    app.get('/api/runs', (req, res) => {
+      res.json(listRuns(runsDir));
+    });
 
-  app.get('/api/runs', (req, res) => {
-    res.json(listRuns(runsDir));
-  });
+    // Run names and image paths come from the query: only single values, listed
+    // Runs, and paths that stay inside their Run (symlinks resolved) reach the disk.
+    const queryRuns = (req, res) => {
+      const { runA, runB } = req.query;
+      if (typeof runA !== 'string' || typeof runB !== 'string') {
+        res.status(400).json({ error: 'runA and runB query params are required, once each' });
+        return null;
+      }
+      const runs = listRuns(runsDir);
+      if (!runs.includes(runA) || !runs.includes(runB)) {
+        res.status(400).json({ error: 'unknown run' });
+        return null;
+      }
+      return { runA, runB };
+    };
+    const staysInRun = (run, rel) => {
+      const dir = fs.realpathSync(path.resolve(runsDir, run));
+      let file;
+      try {
+        file = fs.realpathSync(path.resolve(dir, rel));
+      } catch (e) {
+        file = path.resolve(dir, rel); // missing file: the diff answers 404
+      }
+      return file.startsWith(dir + path.sep);
+    };
 
-  app.get('/api/compare', (req, res) => {
-    const { runA, runB } = req.query;
-    if (!runA || !runB) {
-      return res.status(400).json({ error: 'runA and runB query params are required' });
-    }
-    if (!isListedRun(runA) || !isListedRun(runB)) {
-      return res.status(400).json({ error: 'unknown run' });
-    }
+    app.get('/api/compare', (req, res) => {
+      const runs = queryRuns(req, res);
+      if (!runs) return;
+      const { runA, runB } = runs;
 
-    const sanitize = (s) => s.replace(/\//g, '_');
-    const cachePath = path.join(compareCacheDir, `${sanitize(runA)}__vs__${sanitize(runB)}.json`);
-    if (req.query.refresh !== '1' && fs.existsSync(cachePath)) {
-      return res.sendFile(cachePath);
-    }
+      const sanitize = (s) => s.replace(/\//g, '_');
+      const cachePath = path.join(compareCacheDir, `${sanitize(runA)}__vs__${sanitize(runB)}.json`);
+      if (req.query.refresh !== '1' && fs.existsSync(cachePath)) {
+        return res.sendFile(cachePath);
+      }
 
-    let report;
-    try {
-      report = compareRuns(runsDir, runA, runB);
-    } catch (e) {
-      return res.status(500).json({ error: String((e && e.message) || e) });
-    }
+      let report;
+      try {
+        report = compareRuns(runsDir, runA, runB);
+      } catch (e) {
+        return res.status(500).json({ error: String((e && e.message) || e) });
+      }
 
-    const body = { runA, runB, generatedAt: new Date().toISOString(), ...report };
-    fs.mkdirSync(compareCacheDir, { recursive: true });
-    fs.writeFileSync(cachePath, JSON.stringify(body));
-    res.json(body);
-  });
+      const body = { runA, runB, generatedAt: new Date().toISOString(), ...report };
+      fs.mkdirSync(compareCacheDir, { recursive: true });
+      fs.writeFileSync(cachePath, JSON.stringify(body));
+      res.json(body);
+    });
 
-  app.get('/api/compare/diff-image', (req, res) => {
-    const { runA, runB, path: relPath, pathB: relPathB } = req.query;
-    if (!runA || !runB || !relPath) {
-      return res.status(400).json({ error: 'runA, runB and path query params are required' });
-    }
-    if (!isListedRun(runA) || !isListedRun(runB)) {
-      return res.status(400).json({ error: 'unknown run' });
-    }
-    if (!staysInRun(runA, relPath) || !staysInRun(runB, relPathB ?? relPath)) {
-      return res.status(400).json({ error: 'path outside its run' });
-    }
-    let png;
-    try {
-      png = buildDiffImage(runsDir, runA, runB, relPath, relPathB);
-    } catch (e) {
-      return res.status(404).json({ error: String((e && e.message) || e) });
-    }
-    if (!png) return res.status(422).json({ error: 'images differ in size, cannot diff' });
-    res.set('Content-Type', 'image/png');
-    res.send(png);
-  });
-
+    app.get('/api/compare/diff-image', (req, res) => {
+      const runs = queryRuns(req, res);
+      if (!runs) return;
+      const { runA, runB } = runs;
+      const { path: relPath, pathB: relPathB } = req.query;
+      if (typeof relPath !== 'string' || (relPathB !== undefined && typeof relPathB !== 'string')) {
+        return res.status(400).json({ error: 'path query param is required, path and pathB once each' });
+      }
+      if (!staysInRun(runA, relPath) || !staysInRun(runB, relPathB ?? relPath)) {
+        return res.status(400).json({ error: 'path outside its run' });
+      }
+      let png;
+      try {
+        png = buildDiffImage(runsDir, runA, runB, relPath, relPathB);
+      } catch (e) {
+        return res.status(404).json({ error: String((e && e.message) || e) });
+      }
+      if (!png) return res.status(422).json({ error: 'images differ in size, cannot diff' });
+      res.set('Content-Type', 'image/png');
+      res.send(png);
+    });
   }
 
   // Routes
