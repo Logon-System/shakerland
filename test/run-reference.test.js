@@ -45,9 +45,10 @@ const postRun = (base, body) => fetch(base + '/api/run', {
   body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: REFERENCE, ...body }),
 });
 
-// Opens /api/run/events; onEvent(e) is called as each event arrives, and
-// `ended` resolves to the events received up to the Run's end.
-async function followRun(base, onEvent = () => {}) {
+// Opens /api/run/events; onEvent(e) is called as each event of the Run named
+// `run` arrives, and `ended` resolves to its events up to its end (those of
+// another Run, e.g. the last one replayed, are dropped).
+async function followRun(base, onEvent = () => {}, run = 'amspirit/dev') {
   const res = await fetch(base + '/api/run/events');
   assert.equal(res.status, 200);
   const reader = res.body.getReader();
@@ -66,6 +67,7 @@ async function followRun(base, onEvent = () => {}) {
         const data = block.split('\n').filter((l) => l.startsWith('data: ')).map((l) => l.slice(6)).join('\n');
         if (!data) continue;
         const e = JSON.parse(data);
+        if (e.run !== run) continue;
         events.push(e);
         onEvent(e);
         if (e.type === 'run-ended') {

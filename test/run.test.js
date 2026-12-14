@@ -102,9 +102,10 @@ test('a Test with no Test slice for a picked CRTC type is refused with 400', asy
   });
 });
 
-// Opens /api/run/events; `ended` resolves to the events received up to the
-// Run's end.
-async function followRun(base) {
+// Opens /api/run/events; `ended` resolves to the events of the Run named
+// `run`, up to its end (those of another Run, e.g. the last one replayed, are
+// dropped).
+async function followRun(base, run = 'amspirit/dev') {
   const res = await fetch(base + '/api/run/events');
   assert.equal(res.status, 200);
   const reader = res.body.getReader();
@@ -123,6 +124,7 @@ async function followRun(base) {
         const data = block.split('\n').filter((l) => l.startsWith('data: ')).map((l) => l.slice(6)).join('\n');
         if (!data) continue;
         const e = JSON.parse(data);
+        if (e.run !== run) continue;
         events.push(e);
         if (e.type === 'run-ended') {
           reader.cancel().catch(() => {});

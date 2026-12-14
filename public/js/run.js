@@ -80,7 +80,10 @@ function comparisonText(c) {
     case 'match': return 'match';
     case 'diff': return `diff: ${c.diffPixels} px (${c.diffPercent.toFixed(2)}%)`;
     case 'size-mismatch': return 'size mismatch with the Reference';
+    case 'by-eye': return 'real CPC Reference: compare by eye';
     case 'missing-reference': return 'no Reference screenshot';
+    case 'missing': return 'missing: lite never sent it';
+    case 'pending': return 'not compared yet';
     case 'unknown-code': return 'SHAKER code unknown to the Test data, kept under lite\'s name';
     case 'error': return `error: ${c.error}`;
     default: return c.status;
@@ -89,18 +92,24 @@ function comparisonText(c) {
 
 const pathUrl = (p) => p.split('/').map(encodeURIComponent).join('/');
 
-// One screenshot as it arrives: its thumbnail, the Reference's, the result,
-// and the diff image link when there is a pixel difference.
+// One screenshot as it arrives: its thumbnail, the Reference's side by side
+// (from the local PictureBank or the public site), the result, and the diff
+// image link when there is a pixel difference.
 function renderShot(run, reference, e) {
   const c = e.comparison;
+  const refUrl = `/api/run/reference-image?run=${encodeURIComponent(run)}&path=${encodeURIComponent(e.file)}`;
   const refImg = c.reference
-    ? `<img src="/images/${pathUrl(reference)}/${encodeURIComponent(c.reference.name)}" alt="Reference" title="Reference ${escapeHtml(reference)}">`
+    ? `<img src="${escapeHtml(refUrl)}" alt="Reference" title="Reference ${escapeHtml(reference)} (${escapeHtml(c.reference.source)})">`
     : '';
   const diffUrl = `/api/run/diff-image?run=${encodeURIComponent(run)}&path=${encodeURIComponent(e.file)}`;
   const diffLink = c.status === 'diff' ? ` <a href="${escapeHtml(diffUrl)}" target="_blank">diff image</a>` : '';
+  // A missing or pending entry of a report has no file in the Run.
+  const shotImg = ['missing', 'pending'].includes(c.status)
+    ? ''
+    : `<img src="/images/${pathUrl(run)}/${encodeURIComponent(e.file)}" alt="${escapeHtml(e.file)}" title="Run ${escapeHtml(run)}">`;
   return `
     <figure class="shot ${escapeHtml(c.status)}">
-      <img src="/images/${pathUrl(run)}/${encodeURIComponent(e.file)}" alt="${escapeHtml(e.file)}" title="Run ${escapeHtml(run)}">
+      ${shotImg}
       ${refImg}
       <figcaption>${escapeHtml(e.file)}<br>${escapeHtml(comparisonText(c))}${diffLink}</figcaption>
     </figure>`;
@@ -122,6 +131,7 @@ function listenProgress() {
     if (e.type === 'screenshot') shots.insertAdjacentHTML('beforeend', renderShot(run, reference, e));
     const cls = e.type === 'run-ended' ? e.status : e.type === 'test-ended' && e.timedOut ? 'timed-out' : e.type;
     list.insertAdjacentHTML('beforeend', `<li class="${escapeHtml(cls)}">${escapeHtml(describe(e))}</li>`);
+    if (e.type === 'run-ended') loadPastRuns();
   };
 }
 
@@ -149,6 +159,35 @@ async function cancelRun() {
   if (!res.ok) error.textContent = (await res.json().catch(() => ({}))).error || `HTTP ${res.status}`;
 }
 
+// Past Runs: the Runs of the PictureBank that hold a report.
+async function loadPastRuns() {
+  const reports = await fetch('/api/run/reports').then(r => r.json());
+  document.getElementById('past-select').innerHTML = reports
+    .map(r => `<option value="${escapeHtml(r.run)}">${escapeHtml(r.run)} (${escapeHtml(r.status)}, against ${escapeHtml(r.reference)}, ${escapeHtml(r.startedAt)})</option>`)
+    .join('');
+}
+
+// One past Run reopened: its status, then each report entry as during the Run.
+async function openPastRun() {
+  const run = document.getElementById('past-select').value;
+  const summary = document.getElementById('past-summary');
+  const shots = document.getElementById('past-shots');
+  shots.innerHTML = '';
+  if (!run) return;
+  const res = await fetch(`/api/run/report?run=${encodeURIComponent(run)}`);
+  const report = await res.json();
+  if (!res.ok) {
+    summary.textContent = report.error || `HTTP ${res.status}`;
+    return;
+  }
+  const lite = report.lite ? `, lite ${report.lite.frontend} ${report.lite.version} core ${report.lite.core}` : '';
+  summary.textContent = `Run ${report.run} ${report.status}${report.message ? `: ${report.message}` : ''}`
+    + ` against ${report.reference}${lite}, ${report.startedAt} → ${report.endedAt || '…'}`;
+  shots.innerHTML = report.screenshots
+    .map(s => renderShot(report.run, report.reference, { file: s.file, comparison: s }))
+    .join('');
+}
+
 async function init() {
   renderCrtcs();
   const [targets, tests, archs] = await Promise.all([
@@ -162,6 +201,9 @@ async function init() {
   document.getElementById('start-btn').addEventListener('click', startRun);
   document.getElementById('cancel-btn').addEventListener('click', cancelRun);
   listenProgress();
+  document.getElementById('past-open-btn').addEventListener('click', openPastRun);
+  document.getElementById('past-refresh-btn').addEventListener('click', loadPastRuns);
+  loadPastRuns();
 }
 
 init();

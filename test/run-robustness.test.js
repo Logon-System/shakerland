@@ -44,9 +44,10 @@ const postRun = (base, body) => fetch(base + '/api/run', {
   body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: 'amspirit/0.953', ...body }),
 });
 
-// Opens /api/run/events; onEvent(e) is called as each event arrives, and
-// `ended` resolves to the events received up to the Run's end.
-async function followRun(base, onEvent = () => {}) {
+// Opens /api/run/events; onEvent(e) is called as each event of the Run named
+// `run` arrives, and `ended` resolves to its events up to its end (those of
+// another Run, e.g. the last one replayed, are dropped).
+async function followRun(base, onEvent = () => {}, run = 'amspirit/dev') {
   const res = await fetch(base + '/api/run/events');
   assert.equal(res.status, 200);
   const reader = res.body.getReader();
@@ -64,6 +65,7 @@ async function followRun(base, onEvent = () => {}) {
         buf = buf.slice(at + 2);
         if (!data) continue;
         const e = JSON.parse(data);
+        if (e.run !== run) continue;
         events.push(e);
         onEvent(e);
         if (e.type === 'run-ended') {
@@ -148,14 +150,16 @@ test('a second Run is refused with 409 while one runs, and accepted once it has 
     assert.equal(refused.status, 409);
     assert.match((await refused.json()).error, /amspirit\/dev is running/);
     const events = await first.ended;
-    assert.ok(!events.some((e) => e.run === 'amspirit/other'));
+    assert.ok(events.every((e) => e.run === 'amspirit/dev'));
 
-    const second = await followRun(base);
+    // The last Run's events, replayed first, name their Run: dropped here.
+    const second = await followRun(base, () => {}, 'amspirit/other');
     assert.equal((await postRun(base, { name: 'amspirit/other' })).status, 202);
     const again = await second.ended;
     assert.equal(again[0].type, 'run-started');
-    assert.equal(again[0].run, 'amspirit/other', 'the previous Run\'s events are not replayed');
-    assert.equal(again.at(-1).run, 'amspirit/other');
+    assert.ok(again.every((e) => e.run === 'amspirit/other'));
+    assert.equal(again.at(-1).type, 'run-ended');
+    assert.ok(again.some((e) => e.type === 'test-ended'), 'not the previous Run\'s end');
   });
 });
 

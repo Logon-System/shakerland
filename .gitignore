@@ -10,4 +10,8 @@ data/compare-cache/
 # /run: Menu snapshots, one per module × CRTC type, lite identity and SHAKER
 # disk (retaken by the next Run when deleted).
 data/menu-snapshots/
+
+# /run: Reference screenshots fetched from the public site (fetched again
+# when deleted).
+data/reference-cache/
 public/Shaker_CSL_capture/
