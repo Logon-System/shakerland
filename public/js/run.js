@@ -11,14 +11,20 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
+// headless / windowed: a lite binary Shakerland launches for the Run;
+// attached: a lite already running, left running.
 function renderTargets(targets) {
   const select = document.getElementById('target-select');
   select.innerHTML = targets
-    .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.id)} (${escapeHtml(t.url || '')})</option>`)
+    .map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.id)} (${escapeHtml(t.bin || t.url || '')})</option>`)
     .join('');
   const name = document.getElementById('run-name');
-  const first = targets[0];
-  if (first && first.defaultName && !name.value) name.value = first.defaultName;
+  const suggest = () => {
+    const t = targets.find(x => x.id === select.value);
+    if (t && t.defaultName && !name.value) name.value = t.defaultName;
+  };
+  select.addEventListener('change', suggest);
+  suggest();
 }
 
 function renderCrtcs() {

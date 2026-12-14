@@ -32,9 +32,11 @@ function readBody(req) {
   });
 }
 
-// Options: dir (where screenshots go), version, core, frontend.
+// Options: dir (where screenshots go), version, core, frontend, port
+// (default: a free one), bootMs (how long ping reports no frame yet), onQuit (called after answering POST /api/quit),
+// onScript (called with each posted CSL, after answering).
 // Returns { url, media, scripts, quits, paused, crtc, close() }.
-async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite' }) {
+async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite', port = 0, bootMs = 0, onQuit = () => {}, onScript = () => {} }) {
   fs.mkdirSync(dir, { recursive: true });
   const state = {
     media: [],    // { name, drive, crtc, bytes }
@@ -46,6 +48,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     cmdSeq: 0,
   };
   const clients = new Set(); // { res, topics }
+  const startedAt = Date.now();
 
   const emit = (event, data) => {
     for (const c of clients) {
@@ -81,7 +84,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     const body = await readBody(req);
     switch (route) {
       case 'GET /api/ping':
-        return json(res, 200, { ok: true, emu: { frames: 100, applied_cmd_seq: state.cmdSeq }, frontend, version, core });
+        return json(res, 200, { ok: true, emu: { frames: Date.now() - startedAt < bootMs ? 0 : 100, applied_cmd_seq: state.cmdSeq }, frontend, version, core });
       case 'POST /api/media': {
         const name = url.searchParams.get('name') || '';
         state.media.push({ name, drive: url.searchParams.get('drive'), crtc: url.searchParams.get('crtc'), bytes: body });
@@ -94,7 +97,8 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
       case 'POST /api/script':
         state.scripts.push(body.toString('utf8'));
         play(body.toString('utf8'));
-        return json(res, 200, { cmd_seq: ++state.cmdSeq });
+        json(res, 200, { cmd_seq: ++state.cmdSeq });
+        return onScript(body.toString('utf8'));
       case 'GET /api/script':
         return json(res, 200, { running: state.running, error: '' });
       case 'DELETE /api/script':
@@ -111,7 +115,8 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
       }
       case 'POST /api/quit':
         state.quits++;
-        return json(res, 200, { ok: true });
+        json(res, 200, { ok: true });
+        return res.on('finish', onQuit);
       case 'GET /api/events': {
         res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' });
         res.write(': connected\n\n');
@@ -126,7 +131,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     }
   });
 
-  server.listen(0, '127.0.0.1');
+  server.listen(port, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
 
   return {

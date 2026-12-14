@@ -12,8 +12,9 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // localTools: the pixel-diff compare (page, API, Run screenshots) is a local
 // tool only. The public site leaves it off (default): a comparison is costly
 // and computed on demand. Set SHAKERLAND_LOCAL_TOOLS=1 to turn it on.
-// lite: the amspirit lite targets /run may drive ({ attachedUrl }); /run is
-// served only with local tools on and at least one target.
+// lite: the amspirit lite targets /run may drive ({ headlessBin, windowedBin,
+// attachedUrl }, any subset, plus startTimeoutMs for a launched lite); /run
+// is served only with local tools on and at least one target.
 function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, lite = null }) {
   const app = express();
 
@@ -133,6 +134,7 @@ function createApp({ picturesDir, runsDir, compareCacheDir, localTools = false, 
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
       dskPath: path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+      liteOptions: lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {},
     });
     app.use(runRoutes({ targets, engine }));
   }
@@ -163,7 +165,11 @@ if (require.main === module) {
     runsDir,
     compareCacheDir: path.join(__dirname, 'data', 'compare-cache'),
     localTools: process.env.SHAKERLAND_LOCAL_TOOLS === '1',
-    lite: { attachedUrl: process.env.SHAKERLAND_LITE_URL || null },
+    lite: {
+      headlessBin: process.env.SHAKERLAND_LITE_HEADLESS || null,
+      windowedBin: process.env.SHAKERLAND_LITE_WINDOWED || null,
+      attachedUrl: process.env.SHAKERLAND_LITE_URL || null,
+    },
   });
   app.listen(PORT, () => {
     console.log(`Shakerland running on http://localhost:${PORT}`);
