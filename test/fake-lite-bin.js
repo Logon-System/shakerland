@@ -11,6 +11,8 @@
 //   FAKE_LITE_DIE_ON_SCRIPT  exit with status 3 when the N-th CSL is posted,
 //                          after printing a last line on stderr
 //   FAKE_LITE_NO_START     print a line on stderr and exit with status 2 at once
+//   FAKE_LITE_STALL_AT     a SHAKER code (e.g. 0003): a script stalls there,
+//                          running until it is stopped
 
 const fs = require('fs');
 const { startFakeLite } = require('./fake-lite');
@@ -40,12 +42,14 @@ async function main() {
     process.exit(2);
   }
   const dieOn = Number(env.FAKE_LITE_DIE_ON_SCRIPT || 0);
+  const stallAt = env.FAKE_LITE_STALL_AT;
   let scripts = 0;
   await startFakeLite({
     dir: process.cwd(),
     port,
     bootMs: Number(env.FAKE_LITE_BOOT_MS || 0),
     onQuit: () => process.exit(0),
+    playCodes: (codes) => (stallAt && codes.includes(stallAt) ? [...codes.slice(0, codes.indexOf(stallAt)), 'stall'] : codes),
     onScript: () => {
       scripts++;
       if (scripts === dieOn) {

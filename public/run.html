@@ -20,13 +20,14 @@
     #run-error { color: #b00; }
     #progress li.failed { color: #b00; font-weight: bold; }
     #progress li.done { color: #0a0; font-weight: bold; }
+    #progress li.cancelled, #progress li.timed-out { color: #c80; font-weight: bold; }
     #progress li.skipped { color: #888; }
     #shots { display: flex; flex-wrap: wrap; gap: 0.8em; }
     #shots .shot { margin: 0; padding: 0.3em; border: 2px solid #ccc; font-size: 0.8em; }
     #shots .shot img { width: 192px; image-rendering: pixelated; }
     #shots .shot.match { border-color: #0a0; }
     #shots .shot.diff, #shots .shot.error { border-color: #b00; }
-    #shots .shot.size-mismatch, #shots .shot.missing-reference { border-color: #c80; }
+    #shots .shot.size-mismatch, #shots .shot.missing-reference, #shots .shot.unknown-code { border-color: #c80; }
   </style>
 </head>
 <body>
@@ -54,6 +55,7 @@
         </div>
         <div>
           <button id="start-btn" class="pure-button pure-button-primary">Start Run</button>
+          <button id="cancel-btn" class="pure-button">Cancel Run</button>
         </div>
       </div>
       <p id="run-error"></p>

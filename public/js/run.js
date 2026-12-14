@@ -67,7 +67,8 @@ function describe(e) {
     case 'step': return `Menu snapshot of module ${e.module}, CRTC ${e.crtc}`;
     case 'test-started': return `${e.test} on CRTC ${e.crtc}…`;
     case 'screenshot': return `${e.file}: ${comparisonText(e.comparison)}`;
-    case 'test-ended': return `${e.test} on CRTC ${e.crtc} ended: ${e.screenshots} screenshot(s)`;
+    case 'test-ended': return `${e.test} on CRTC ${e.crtc} ${e.timedOut ? 'stopped past its time budget' : 'ended'}: ${e.screenshots} screenshot(s)`
+      + (e.missing && e.missing.length ? `, missing: ${e.missing.join(', ')}` : '');
     case 'run-ended': return e.status === 'done' ? `Run ${e.run} done` : `Run ${e.run} ${e.status}: ${e.message || ''}`;
     default: return JSON.stringify(e);
   }
@@ -80,6 +81,7 @@ function comparisonText(c) {
     case 'diff': return `diff: ${c.diffPixels} px (${c.diffPercent.toFixed(2)}%)`;
     case 'size-mismatch': return 'size mismatch with the Reference';
     case 'missing-reference': return 'no Reference screenshot';
+    case 'unknown-code': return 'SHAKER code unknown to the Test data, kept under lite\'s name';
     case 'error': return `error: ${c.error}`;
     default: return c.status;
   }
@@ -118,7 +120,7 @@ function listenProgress() {
       ({ run, reference } = e);
     }
     if (e.type === 'screenshot') shots.insertAdjacentHTML('beforeend', renderShot(run, reference, e));
-    const cls = e.type === 'run-ended' ? e.status : e.type;
+    const cls = e.type === 'run-ended' ? e.status : e.type === 'test-ended' && e.timedOut ? 'timed-out' : e.type;
     list.insertAdjacentHTML('beforeend', `<li class="${escapeHtml(cls)}">${escapeHtml(describe(e))}</li>`);
   };
 }
@@ -140,6 +142,13 @@ async function startRun() {
   if (!res.ok) error.textContent = (await res.json().catch(() => ({}))).error || `HTTP ${res.status}`;
 }
 
+async function cancelRun() {
+  const error = document.getElementById('run-error');
+  error.textContent = '';
+  const res = await fetch('/api/run', { method: 'DELETE' });
+  if (!res.ok) error.textContent = (await res.json().catch(() => ({}))).error || `HTTP ${res.status}`;
+}
+
 async function init() {
   renderCrtcs();
   const [targets, tests, archs] = await Promise.all([
@@ -151,6 +160,7 @@ async function init() {
   renderReferences(archs);
   renderTests(tests);
   document.getElementById('start-btn').addEventListener('click', startRun);
+  document.getElementById('cancel-btn').addEventListener('click', cancelRun);
   listenProgress();
 }
 

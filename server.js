@@ -17,11 +17,15 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // attachedUrl }, any subset, plus startTimeoutMs for a launched lite); /run
 // is served only with local tools on and at least one target.
 // menuSnapshotDir: the Menu snapshot cache of /run (default: beside the
-// compare cache). dskPath: the SHAKER disk /run inserts.
+// compare cache). dskPath: the SHAKER disk /run inserts. runTiming: the
+// time budget of a Test slice part ({ perWaitSsmMs, floorMs }) and how long
+// to wait for late screenshots ({ settleMs }), any subset (see
+// lib/run-engine.js for the defaults).
 function createApp({
   picturesDir, runsDir, compareCacheDir, localTools = false, lite = null,
   menuSnapshotDir = path.join(path.dirname(compareCacheDir), 'menu-snapshots'),
   dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+  runTiming = {},
 }) {
   const app = express();
 
@@ -147,6 +151,7 @@ function createApp({
       dskPath,
       menuSnapshotDir,
       liteOptions: lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {},
+      ...runTiming,
     });
     app.use(runRoutes({ targets, engine, picturesDir, archs, referenceLookup }));
   }

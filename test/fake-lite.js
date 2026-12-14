@@ -7,6 +7,10 @@
 //
 // The CRTC type comes from the script's `crtc_select`, else from the last
 // restored snapshot (a fake .sna names the CRTC type it was taken on).
+//
+// `playCodes(codes)` changes what a script really plays: it gets the script's
+// codes and returns those lite reports, in order; an entry 'stall' leaves the
+// script running there until it is stopped (DELETE /api/script).
 
 const http = require('http');
 const fs = require('fs');
@@ -35,16 +39,17 @@ function readBody(req) {
 // Options: dir (where screenshots go), version, core, frontend, port
 // (default: a free one), bootMs (how long ping reports no frame yet), onQuit
 // (called after answering POST /api/quit), onScript (called with each posted
-// CSL, after answering).
-// Returns { url, media, scripts, quits, paused, crtc, setBuild(), close() };
+// CSL, after answering), playCodes (see above).
+// Returns { url, media, scripts, quits, stops, paused, crtc, setBuild(), close() };
 // setBuild({ version, core, frontend }) changes what /api/ping reports.
-async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite', port = 0, bootMs = 0, onQuit = () => {}, onScript = () => {} }) {
+async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend = 'lite', port = 0, bootMs = 0, onQuit = () => {}, onScript = () => {}, playCodes = (codes) => codes }) {
   fs.mkdirSync(dir, { recursive: true });
   const build = { version, core, frontend };
   const state = {
     media: [],    // { name, drive, crtc, bytes }
     scripts: [],  // posted CSL texts
     quits: 0,
+    stops: 0,     // DELETE /api/script received while a script ran
     paused: false,
     crtc: 0,
     running: false,
@@ -63,11 +68,12 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
   const play = (text) => {
     const sel = /^\s*crtc_select\s+(\d)/im.exec(text);
     if (sel) state.crtc = Number(sel[1]);
-    const codes = [...text.matchAll(/^\s*wait_ssm\s+0x([0-9a-f]+)/gim)].map((m) => m[1].toUpperCase().padStart(4, '0'));
+    const codes = playCodes([...text.matchAll(/^\s*wait_ssm\s+0x([0-9a-f]+)/gim)].map((m) => m[1].toUpperCase().padStart(4, '0')));
     state.running = true;
     setImmediate(() => {
       for (const code of codes) {
         if (!state.running) return; // stopped by DELETE /api/script
+        if (code === 'stall') return;
         const file = path.join(dir, `AMSPIRIT_${state.crtc}_${code}.png`);
         fs.writeFileSync(file, tinyPng(code));
         emit(SSM_EVENT, ssmPayload({ code, crtc: state.crtc, file }));
@@ -105,6 +111,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
       case 'GET /api/script':
         return json(res, 200, { running: state.running, error: '' });
       case 'DELETE /api/script':
+        if (state.running) state.stops++;
         state.running = false;
         return json(res, 200, { cmd_seq: ++state.cmdSeq });
       case 'GET /api/snapshot':
@@ -142,6 +149,7 @@ async function startFakeLite({ dir, version = '1.15.4', core = 2491682, frontend
     get media() { return state.media; },
     get scripts() { return state.scripts; },
     get quits() { return state.quits; },
+    get stops() { return state.stops; },
     get paused() { return state.paused; },
     get crtc() { return state.crtc; },
     setBuild(changes) { Object.assign(build, changes); },
