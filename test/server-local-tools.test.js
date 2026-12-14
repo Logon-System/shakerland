@@ -1,5 +1,5 @@
-// /run is the only tool that runs and compares SHAKER Tests: the former
-// /compare page and its routes are served by no site, local or public.
+// /run is the only tool that runs and compares SHAKER Tests: no compare page
+// or route is served, with or without local tools.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');

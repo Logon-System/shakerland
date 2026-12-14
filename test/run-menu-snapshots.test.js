@@ -23,7 +23,6 @@ async function withApp(fn) {
   const app = createApp({
     picturesDir: bank,
     dataDir: root,
-    menuSnapshotDir: path.join(root, 'menu-snapshots'),
     dskPath,
     localTools: true,
     lite: { attachedUrl: lite.url },
