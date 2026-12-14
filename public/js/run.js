@@ -140,6 +140,35 @@ async function startRun() {
   if (!res.ok) error.textContent = (await res.json().catch(() => ({}))).error || `HTTP ${res.status}`;
 }
 
+// Past Runs: the Runs of the PictureBank that hold a report.
+async function loadPastRuns() {
+  const reports = await fetch('/api/run/reports').then(r => r.json());
+  document.getElementById('past-select').innerHTML = reports
+    .map(r => `<option value="${escapeHtml(r.run)}">${escapeHtml(r.run)} (${escapeHtml(r.status)}, against ${escapeHtml(r.reference)}, ${escapeHtml(r.startedAt)})</option>`)
+    .join('');
+}
+
+// One past Run reopened: its status, then each report entry as during the Run.
+async function openPastRun() {
+  const run = document.getElementById('past-select').value;
+  const summary = document.getElementById('past-summary');
+  const shots = document.getElementById('past-shots');
+  shots.innerHTML = '';
+  if (!run) return;
+  const res = await fetch(`/api/run/report?run=${encodeURIComponent(run)}`);
+  const report = await res.json();
+  if (!res.ok) {
+    summary.textContent = report.error || `HTTP ${res.status}`;
+    return;
+  }
+  const lite = report.lite ? `, lite ${report.lite.frontend} ${report.lite.version} core ${report.lite.core}` : '';
+  summary.textContent = `Run ${report.run} ${report.status}${report.message ? `: ${report.message}` : ''}`
+    + ` against ${report.reference}${lite}, ${report.startedAt} → ${report.endedAt || '…'}`;
+  shots.innerHTML = report.screenshots
+    .map(s => renderShot(report.run, report.reference, { file: s.file, comparison: s }))
+    .join('');
+}
+
 async function init() {
   renderCrtcs();
   const [targets, tests, archs] = await Promise.all([
@@ -152,6 +181,9 @@ async function init() {
   renderTests(tests);
   document.getElementById('start-btn').addEventListener('click', startRun);
   listenProgress();
+  document.getElementById('past-open-btn').addEventListener('click', openPastRun);
+  document.getElementById('past-refresh-btn').addEventListener('click', loadPastRuns);
+  loadPastRuns();
 }
 
 init();
