@@ -5,15 +5,9 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
 
 const { afterErrors } = require('../lib/test-order');
-const { createRunEngine } = require('../lib/run-engine');
-const { startFakeLite } = require('./fake-lite');
-
-const realTests = require(path.join(__dirname, '..', 'data', 'tests.json'));
+const { playRun, realTests } = require('./play-run');
 
 const t = (id, module, after) => ({ module, id, name: id, subtests: [], ...(after ? { after } : {}) });
 
@@ -51,36 +45,6 @@ test('the data check refuses an after that is not a list of Test ids', () => {
 
 // ---- A Run with dependencies, against the fake lite ----
 
-const CSL_DIR = path.join(__dirname, '..', 'public', 'Shaker_CSL');
-
-// Plays one Run on a fresh engine and fake lite; returns the events and the
-// Run folder's files. timing: the engine's perWaitSsmMs, floorMs, settleMs;
-// playCodes: the fake lite's.
-async function playRun(testData, { tests, crtcs }, { timing = {}, playCodes } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-after-'));
-  const bank = path.join(root, 'PictureBank');
-  fs.mkdirSync(bank);
-  const dskPath = path.join(root, 'shaker27.dsk');
-  fs.writeFileSync(dskPath, 'fake disk');
-  const lite = await startFakeLite({ dir: path.join(root, 'lite'), playCodes });
-  try {
-    const engine = createRunEngine({ picturesDir: bank, testData, archs: [{ id: 'amspirit', version: '0.953', isEmulator: true }], cslDir: CSL_DIR, dskPath, menuSnapshotDir: path.join(root, 'menu-snapshots'), settleMs: 200, ...timing });
-    const events = [];
-    const ended = new Promise((resolve) => {
-      engine.subscribe((e) => {
-        events.push(e);
-        if (e.type === 'run-ended') resolve();
-      });
-    });
-    engine.start({ name: 'amspirit/dev', reference: 'amspirit/0.953', tests, crtcs, target: { id: 'attached', kind: 'attached', url: lite.url } });
-    await ended;
-    return { events, files: fs.readdirSync(path.join(bank, 'amspirit', 'dev')).filter((f) => f.endsWith('.png')).sort(), lite };
-  } finally {
-    await lite.close();
-    fs.rmSync(root, { recursive: true, force: true });
-  }
-}
-
 const withAfter = (deps) => realTests.map((x) => (deps[x.id] ? { ...x, after: deps[x.id] } : x));
 
 const summary = (events) => events
@@ -88,7 +52,7 @@ const summary = (events) => events
   .map((e) => (e.type === 'screenshot' ? `screenshot ${e.test} ${e.file}` : `${e.type} ${e.test || e.status}`));
 
 test('a Run of a Test with after plays the listed Test slices first and stores their screenshots too', async () => {
-  const { events, files } = await playRun(withAfter({ A2: ['A1'] }), { tests: ['A2'], crtcs: [0] });
+  const { events, files } = await playRun({ testData: withAfter({ A2: ['A1'] }), tests: ['A2'], crtcs: [0] });
   assert.deepEqual(summary(events), [
     'test-started A2',
     'screenshot A1 A1_CRTC0_A.png', 'screenshot A1 A1_CRTC0_B.png', 'screenshot A1 A1_CRTC0_C.png',
@@ -105,7 +69,7 @@ test('a Run of a Test with after plays the listed Test slices first and stores t
 });
 
 test('dependencies of dependencies run first, each once, from a single Menu snapshot restore', async () => {
-  const { events, lite } = await playRun(withAfter({ A3: ['A2', 'A1'], A2: ['A1'] }), { tests: ['A3'], crtcs: [2] });
+  const { events, lite } = await playRun({ testData: withAfter({ A3: ['A2', 'A1'], A2: ['A1'] }), tests: ['A3'], crtcs: [2] });
   const order = [...new Set(events.filter((e) => e.type === 'screenshot').map((e) => e.test))];
   assert.deepEqual(order, ['A1', 'A2', 'A3']);
   const shots = events.filter((e) => e.type === 'screenshot');
@@ -117,8 +81,8 @@ test('dependencies of dependencies run first, each once, from a single Menu snap
 test('a Test slice\'s time budget is the sum of its parts\': a slow dependency does not stop it', async () => {
   // A1 and A2 wait for 5 codes each: 500 ms each, 1000 ms for the slice.
   const slowA1 = (codes) => (codes.includes('0001') ? [{ sleepMs: 700 }, ...codes] : codes);
-  const { events } = await playRun(withAfter({ A2: ['A1'] }), { tests: ['A2'], crtcs: [0] },
-    { timing: { perWaitSsmMs: 100, floorMs: 300, settleMs: 100 }, playCodes: slowA1 });
+  const { events } = await playRun({ testData: withAfter({ A2: ['A1'] }), tests: ['A2'], crtcs: [0],
+    timing: { perWaitSsmMs: 100, floorMs: 300, settleMs: 100 }, playCodes: slowA1 });
   const ended = events.find((e) => e.type === 'test-ended');
   assert.equal(ended.timedOut, false);
   assert.equal(ended.screenshots, 10);

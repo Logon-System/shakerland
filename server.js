@@ -19,9 +19,10 @@ const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
 // get ready, and to apply a command, and romPath: the ROM folder given to a
 // launched lite); /run is served only with local tools on and at least one
 // target.
-// cacheDir: where /run keeps its local caches (default: cache/): Menu
+// cacheRoot: where /run keeps its local caches (default: cache/): Menu
 // snapshots (menu-snapshots/) and the Reference screenshots fetched from the
-// public site (reference-cache/). dskPath: the SHAKER disk /run inserts.
+// public site (reference-cache/). dskPath: the SHAKER disk /run inserts;
+// cslDir: the folder of its module CSLs (MODULE_<module>/SHAKER-<module>-<crtc>.CSL).
 // publicSiteUrl: the public Shakerland site, where /run fetches a Reference
 // screenshot missing from the PictureBank (none: local only). runTiming: the
 // time budget of a script ({ perWaitSsmMs, floorMs }) and how long to wait for
@@ -29,9 +30,10 @@ const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
 // defaults).
 function createApp({
   picturesDir, localTools = false, lite = null,
-  cacheDir = path.join(__dirname, 'cache'),
+  cacheRoot = path.join(__dirname, 'cache'),
   publicSiteUrl = null,
   dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+  cslDir = path.join(__dirname, 'public', 'Shaker_CSL'),
   runTiming = {},
 }) {
   const app = express();
@@ -70,15 +72,15 @@ function createApp({
 
   if (runTool) {
     const archs = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'archs.json'), 'utf8'));
-    const referenceLookup = createReferenceLookup({ picturesDir, publicSiteUrl, cacheDir: path.join(cacheDir, 'reference-cache') });
+    const referenceLookup = createReferenceLookup({ picturesDir, publicSiteUrl, cacheDir: path.join(cacheRoot, 'reference-cache') });
     const engine = createRunEngine({
       picturesDir,
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
       archs,
       referenceLookup,
-      cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
+      cslDir,
       dskPath,
-      menuSnapshotDir: path.join(cacheDir, 'menu-snapshots'),
+      menuSnapshotDir: path.join(cacheRoot, 'menu-snapshots'),
       liteOptions: {
         ...(lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {}),
         ...(lite.romPath ? { romPath: lite.romPath } : {}),

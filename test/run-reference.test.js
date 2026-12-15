@@ -23,7 +23,7 @@ async function withApp(fn) {
   fs.mkdirSync(bank, { recursive: true });
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   const app = createApp({
-    picturesDir: bank, cacheDir: root,
+    picturesDir: bank, cacheRoot: root,
     localTools: true, lite: { attachedUrl: lite.url },
   });
   const server = app.listen(0);

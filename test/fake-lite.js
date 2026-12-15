@@ -10,7 +10,8 @@
 // Like lite 1.17+, a script's `crtc_select` is refused when the CPC model
 // cannot carry the CRTC type: CRTC 3 only on a Plus (`cpc_model` 4, 5 or 6),
 // the others only on a classic CPC. The model is a 6128 (2) until a script's
-// `cpc_model` changes it; a refused script plays nothing and reports its error.
+// `cpc_model` changes it. A script stops at a refused `crtc_select` (what came
+// before it is applied), plays no code and reports its error.
 //
 // `playCodes(codes, csl)` changes what a script really plays: it gets the
 // script's codes (and its text) and returns those lite reports, in order; an
@@ -47,7 +48,7 @@ function readBody(req) {
 // CSL, after answering), playCodes (see above), fileName(code, crtc) (the
 // name lite gives a screenshot; default AMSPIRIT_<crtc>_<code>.png),
 // appliesCommands (false: ping never reports a command applied).
-// Returns { url, media, scripts, quits, stops, paused, crtc, model, setBuild(),
+// Returns { url, media, scripts, quits, stops, paused, crtc, setBuild(),
 // dropEvents(), close() }; setBuild({ version, core, frontend }) changes what
 // /api/ping reports; dropEvents() closes the event streams lite serves.
 async function startFakeLite({
@@ -182,7 +183,6 @@ async function startFakeLite({
     url: `http://127.0.0.1:${server.address().port}`,
     get media() { return state.media; },
     get scripts() { return state.scripts; },
-    get model() { return state.model; },
     get quits() { return state.quits; },
     get stops() { return state.stops; },
     get paused() { return state.paused; },

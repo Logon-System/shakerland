@@ -1,5 +1,6 @@
 // Menu snapshots of /run: taken once per module × CRTC type, kept in a local
-// cache, and retaken when the lite identity or the SHAKER disk changes.
+// cache, and retaken when the lite identity, the SHAKER disk or the head
+// played (from the module CSL) changes.
 // lite is the fake of fake-lite.js.
 
 const test = require('node:test');
@@ -11,7 +12,8 @@ const path = require('path');
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
 
-const SHAKER_DSK = path.join(__dirname, '..', 'public', 'Shaker_CSL', 'shaker27.dsk');
+const SHAKER_CSL = path.join(__dirname, '..', 'public', 'Shaker_CSL');
+const SHAKER_DSK = path.join(SHAKER_CSL, 'shaker27.dsk');
 
 async function withApp(fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-menu-'));
@@ -19,11 +21,14 @@ async function withApp(fn) {
   fs.mkdirSync(bank, { recursive: true });
   const dskPath = path.join(root, 'shaker27.dsk');
   fs.copyFileSync(SHAKER_DSK, dskPath);
+  const cslDir = path.join(root, 'Shaker_CSL');
+  fs.cpSync(SHAKER_CSL, cslDir, { recursive: true, filter: (src) => !src.endsWith('.dsk') });
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   const app = createApp({
     picturesDir: bank,
-    cacheDir: root,
+    cacheRoot: root,
     dskPath,
+    cslDir,
     localTools: true,
     lite: { attachedUrl: lite.url },
   });
@@ -31,7 +36,7 @@ async function withApp(fn) {
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
   try {
-    await fn(base, { root, lite, dskPath });
+    await fn(base, { root, lite, dskPath, cslDir });
   } finally {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));
@@ -113,6 +118,16 @@ test('a changed SHAKER disk makes the next Run take a new Menu snapshot', async 
   await withApp(async (base, { lite, dskPath }) => {
     await run(base, { tests: ['A1'], crtcs: [0] });
     fs.appendFileSync(dskPath, Buffer.from([0]));
+    assert.deepEqual(menuSteps(await run(base, { tests: ['A1'], crtcs: [0] })), ['A 0']);
+    assert.equal(headsPlayed(lite), 2);
+  });
+});
+
+test('a changed head of the module CSL makes the next Run take a new Menu snapshot', async () => {
+  await withApp(async (base, { lite, cslDir }) => {
+    await run(base, { tests: ['A1'], crtcs: [0] });
+    const csl = path.join(cslDir, 'MODULE_A', 'SHAKER-A-0.CSL');
+    fs.writeFileSync(csl, fs.readFileSync(csl, 'utf8').replace(/^reset\b/m, 'reset\nwait 1000'));
     assert.deepEqual(menuSteps(await run(base, { tests: ['A1'], crtcs: [0] })), ['A 0']);
     assert.equal(headsPlayed(lite), 2);
   });

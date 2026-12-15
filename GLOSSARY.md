@@ -20,6 +20,9 @@ One SHAKER menu entry, identified by its module letter and menu key (e.g. `A1`, 
 **Subtest**:
 One variant of a Test, run on one or more CRTC types; each Subtest × CRTC combination produces one screenshot.
 
+**Subfolder**:
+A group of a Test's Subtests run under the same settings (B1: R9 value and frame parity, e.g. `R9E57-P-EVEN`). Subtest letters repeat from one Subfolder to the next, so a Subtest with a Subfolder is named by both: its screenshot is `<Test>_CRTC<X>_<Subfolder>_<Subtest>`.
+
 **Test summary**:
 A short plain-language explanation of what a Test checks: the general idea, not the exact rules.
 _Avoid_: description

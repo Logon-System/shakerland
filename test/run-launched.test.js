@@ -25,7 +25,7 @@ async function withApp({ lite, env = {} }, fn) {
   Object.assign(process.env, knobs);
   const attached = await startFakeLite({ dir: path.join(root, 'attached') });
   const liteOpt = typeof lite === 'function' ? lite({ attached }) : lite;
-  const app = createApp({ picturesDir: bank, cacheDir: root, localTools: true, lite: liteOpt });
+  const app = createApp({ picturesDir: bank, cacheRoot: root, localTools: true, lite: liteOpt });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
