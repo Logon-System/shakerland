@@ -41,7 +41,7 @@ async function withApp(publicFiles, fn) {
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   const site = await startFakePublicSite(publicFiles);
   const app = createApp({
-    picturesDir: bank, dataDir: root,
+    picturesDir: bank, cacheDir: root,
     localTools: true, lite: { attachedUrl: lite.url }, publicSiteUrl: site.url,
   });
   const server = app.listen(0);

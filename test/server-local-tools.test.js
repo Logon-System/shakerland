@@ -13,7 +13,7 @@ async function withServer(opts, fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-'));
   const bank = path.join(root, 'PictureBank');
   fs.mkdirSync(path.join(bank, 'amspirit', 'a'), { recursive: true });
-  const app = createApp({ picturesDir: bank, dataDir: root, ...opts });
+  const app = createApp({ picturesDir: bank, cacheDir: root, ...opts });
   const server = app.listen(0);
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;

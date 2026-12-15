@@ -22,7 +22,7 @@ async function withApp(fn) {
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   const app = createApp({
     picturesDir: bank,
-    dataDir: root,
+    cacheDir: root,
     dskPath,
     localTools: true,
     lite: { attachedUrl: lite.url },
@@ -127,9 +127,11 @@ test('Menu snapshots are kept per module × CRTC type', async () => {
   });
 });
 
-test('the Menu snapshot cache is ignored by git', () => {
+test('the local caches of /run live in cache/, ignored by git', () => {
   const { execFileSync } = require('child_process');
   const repo = path.join(__dirname, '..');
-  const out = execFileSync('git', ['check-ignore', 'data/menu-snapshots/A_CRTC0_x.sna'], { cwd: repo, encoding: 'utf8' });
-  assert.match(out, /data\/menu-snapshots/);
+  for (const file of ['cache/menu-snapshots/A_CRTC0_x.sna', 'cache/reference-cache/cpc/CPC/A1_CRTC0_A.webp']) {
+    const out = execFileSync('git', ['check-ignore', file], { cwd: repo, encoding: 'utf8' });
+    assert.equal(out.trim(), file);
+  }
 });

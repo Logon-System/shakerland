@@ -16,7 +16,7 @@ async function withApp(opts, fn) {
   fs.mkdirSync(bank, { recursive: true });
   const lite = await startFakeLite({ dir: path.join(root, 'lite') });
   const liteOpt = opts.lite === undefined ? { attachedUrl: lite.url } : opts.lite;
-  const app = createApp({ picturesDir: bank, dataDir: root, ...opts, lite: liteOpt });
+  const app = createApp({ picturesDir: bank, cacheDir: root, ...opts, lite: liteOpt });
   const server = app.listen(0);
   await new Promise((resolve) => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -206,7 +206,7 @@ test('a Run stores each screenshot under its Shakerland name, flat, and reports 
 
 test('an attached lite must run on this machine', () => {
   assert.throws(
-    () => createApp({ picturesDir: os.tmpdir(), dataDir: os.tmpdir(), localTools: true, lite: { attachedUrl: 'http://192.0.2.1:6128' } }),
+    () => createApp({ picturesDir: os.tmpdir(), cacheDir: os.tmpdir(), localTools: true, lite: { attachedUrl: 'http://192.0.2.1:6128' } }),
     /must run on this machine/,
   );
 });

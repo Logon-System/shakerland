@@ -1,9 +1,6 @@
 node_modules/
 
-# /run: Menu snapshots, one per module × CRTC type, lite identity and SHAKER
-# disk (retaken by the next Run when deleted).
-data/menu-snapshots/
-
-# /run: Reference screenshots fetched from the public site (fetched again
-# when deleted).
-data/reference-cache/
+# /run's local caches: Menu snapshots (menu-snapshots/, retaken by the next
+# Run when deleted) and Reference screenshots fetched from the public site
+# (reference-cache/, fetched again when deleted).
+cache/

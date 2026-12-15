@@ -19,7 +19,7 @@ const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
 // get ready, and to apply a command, and romPath: the ROM folder given to a
 // launched lite); /run is served only with local tools on and at least one
 // target.
-// dataDir: where /run keeps its local caches (default: data/): Menu
+// cacheDir: where /run keeps its local caches (default: cache/): Menu
 // snapshots (menu-snapshots/) and the Reference screenshots fetched from the
 // public site (reference-cache/). dskPath: the SHAKER disk /run inserts.
 // publicSiteUrl: the public Shakerland site, where /run fetches a Reference
@@ -29,7 +29,7 @@ const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
 // defaults).
 function createApp({
   picturesDir, localTools = false, lite = null,
-  dataDir = path.join(__dirname, 'data'),
+  cacheDir = path.join(__dirname, 'cache'),
   publicSiteUrl = null,
   dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
   runTiming = {},
@@ -70,7 +70,7 @@ function createApp({
 
   if (runTool) {
     const archs = JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'archs.json'), 'utf8'));
-    const referenceLookup = createReferenceLookup({ picturesDir, publicSiteUrl, cacheDir: path.join(dataDir, 'reference-cache') });
+    const referenceLookup = createReferenceLookup({ picturesDir, publicSiteUrl, cacheDir: path.join(cacheDir, 'reference-cache') });
     const engine = createRunEngine({
       picturesDir,
       testData: JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'tests.json'), 'utf8')),
@@ -78,7 +78,7 @@ function createApp({
       referenceLookup,
       cslDir: path.join(__dirname, 'public', 'Shaker_CSL'),
       dskPath,
-      menuSnapshotDir: path.join(dataDir, 'menu-snapshots'),
+      menuSnapshotDir: path.join(cacheDir, 'menu-snapshots'),
       liteOptions: {
         ...(lite.startTimeoutMs ? { startTimeoutMs: lite.startTimeoutMs } : {}),
         ...(lite.romPath ? { romPath: lite.romPath } : {}),
