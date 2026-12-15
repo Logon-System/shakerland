@@ -2,7 +2,9 @@
 // The fake lite of fake-lite.js as an executable, for the tests of a lite
 // launched by Shakerland. It takes the flags Shakerland passes to lite
 // (`--ssm`, `--web-port <port>`, `-C <config dir>`), writes its screenshots
-// into its working folder as lite does, and exits on POST /api/quit.
+// into its working folder as lite does, and exits on POST /api/quit. With
+// `--version`, like lite, it prints its version (the fake lite's, 1.15.4) on
+// stdout, a log line on stderr, and exits without starting.
 //
 // Test knobs, from the environment:
 //   FAKE_LITE_LOG          a file to append one JSON line to at start:
@@ -24,6 +26,11 @@ function flag(name) {
 
 async function main() {
   const env = process.env;
+  if (process.argv.includes('--version')) {
+    console.error('[INFO ] fake lite: config read');
+    console.log('1.15.4');
+    process.exit(0);
+  }
   if (env.FAKE_LITE_LOG) {
     fs.appendFileSync(env.FAKE_LITE_LOG, `${JSON.stringify({ pid: process.pid, argv: process.argv.slice(2), cwd: process.cwd() })}\n`);
   }

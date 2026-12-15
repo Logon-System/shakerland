@@ -136,6 +136,28 @@ test('a Run on a launched lite stores its screenshots, then quits lite', async (
   });
 });
 
+test('a Run without a name on a launched lite is named after its --version and the time it started', async () => {
+  await withApp({ lite: { headlessBin: FAKE_BIN } }, async (base, { bank, launched }) => {
+    const res = await postRun(base, { name: '' });
+    assert.equal(res.status, 202);
+    const { run } = await res.json();
+    assert.match(run, /^amspirit\/1\.15\.4-\d{4}-\d{2}-\d{2}_\d{2}h\d{2}$/);
+    const events = await followRun(base, run);
+    assert.equal(events.at(-1).status, 'done');
+    assert.ok(fs.existsSync(path.join(bank, run, 'run-report.json')));
+    assert.equal(launched().length, 1, '--version starts no emulation');
+  });
+});
+
+test('a Run without a name is refused (502) when lite cannot give its version', async () => {
+  await withApp({ lite: { headlessBin: path.join(os.tmpdir(), 'no-such-lite') } }, async (base, { bank }) => {
+    const res = await postRun(base, { name: '' });
+    assert.equal(res.status, 502);
+    assert.match((await res.json()).error, /cannot be named/);
+    assert.equal(fs.existsSync(path.join(bank, 'amspirit')), false);
+  });
+});
+
 test('a launched lite gets the ROM folder when one is configured, and none otherwise', async () => {
   for (const [romPath, expected] of [['/opt/lite/ROMs', ['-R', '/opt/lite/ROMs']], [null, []]]) {
     await withApp({ lite: { headlessBin: FAKE_BIN, romPath } }, async (base, { launched }) => {

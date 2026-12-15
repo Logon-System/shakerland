@@ -59,7 +59,6 @@ test('with local tools and an attached lite, /run is served and lists the lite',
     assert.match(await page.text(), /\/js\/run\.js/);
     const targets = await (await fetch(base + '/api/run/targets')).json();
     assert.deepEqual(targets.map((t) => [t.id, t.url]), [['attached', lite.url]]);
-    assert.equal(targets[0].defaultName, 'amspirit/lite-1.15.4-core2491682');
   });
 });
 
@@ -91,6 +90,29 @@ test('a Run is refused with 400 on an invalid name, Test, CRTC type or target', 
       assert.ok((await res.json()).error, JSON.stringify(body));
     }
     assert.deepEqual(fs.readdirSync(path.join(root, 'outside')), []);
+  });
+});
+
+// The automatic name of a Run started at `at`, by a lite of `version`:
+// amspirit/<version>-<local date>_<hour>h<minute>.
+const autoName = (version, at) => {
+  const two = (n) => String(n).padStart(2, '0');
+  return `amspirit/${version}-${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}_${two(at.getHours())}h${two(at.getMinutes())}`;
+};
+
+test('a Run started without a name is named after the lite version and the time it started', async () => {
+  await withApp({ localTools: true }, async (base, { bank }) => {
+    for (const name of [undefined, '']) {
+      const before = new Date();
+      const res = await postRun(base, { name });
+      assert.equal(res.status, 202);
+      const { run } = await res.json();
+      assert.ok([autoName('1.15.4', before), autoName('1.15.4', new Date())].includes(run), run);
+      const events = await (await followRun(base, run)).ended;
+      assert.equal(events[0].type, 'run-started');
+      assert.equal(events.at(-1).status, 'done');
+      assert.ok(fs.existsSync(path.join(bank, run, 'run-report.json')));
+    }
   });
 });
 
