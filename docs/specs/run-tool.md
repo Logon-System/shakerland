@@ -25,7 +25,7 @@ A local page, `/run`, served only by a Shakerland started with local tools and a
 9. As a maintainer, I want to select the CRTC types to run, so that I only spend time on the ones my change touches.
 10. As a maintainer, I want a Test/CRTC combination that the Test does not declare to be skipped, so that I never wait for screens that SHAKER does not produce.
 11. As a maintainer, I want to name the Run as an `amspirit` Arch version, so that its screenshots form a Dataset like any other.
-12. As a maintainer, I want the Run name to default to lite's version and core build, so that a Run is named after the build that produced it.
+12. As a maintainer, I want a Run started without a name to be named after lite's version and the time it starts (`amspirit/<version>-<date>_<hour>h<minute>`), so that I only type a name to add to an existing Run.
 13. As a maintainer, I want to reuse an existing Run name, so that rerunning a Test replaces its screenshots in the same Dataset.
 14. As a maintainer, I want Run names to be checked (no path separators beyond `amspirit/<version>`, no `..`), so that a Run cannot write outside the PictureBank.
 15. As a maintainer, I want to pick the Reference among the Arch versions of the arch list, so that I compare my build to a known one.

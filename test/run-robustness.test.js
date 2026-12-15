@@ -211,6 +211,18 @@ test('DELETE /api/run cancels the Run: its report ends cancelled and keeps what 
   });
 });
 
+test('a Run without a name is refused with 409 while one runs, before lite is asked its version', async () => {
+  await withApp({ playCodes: stallAt('0001') }, async (base, { lite }) => {
+    const first = await followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    lite.setBuild({ version: 'not/usable' }); // asked first, it would answer 502
+    const refused = await postRun(base, { name: '' });
+    assert.equal(refused.status, 409);
+    await fetch(base + '/api/run', { method: 'DELETE' });
+    await first.ended;
+  });
+});
+
 test('DELETE /api/run answers 409 when no Run runs', async () => {
   await withApp({}, async (base) => {
     const res = await cancelRun(base);

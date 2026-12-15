@@ -9,6 +9,7 @@ const path = require('path');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { autoRunName } = require('../lib/run-paths');
 
 async function withApp(opts, fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-run-'));
@@ -93,12 +94,10 @@ test('a Run is refused with 400 on an invalid name, Test, CRTC type or target', 
   });
 });
 
-// The automatic name of a Run started at `at`, by a lite of `version`:
-// amspirit/<version>-<local date>_<hour>h<minute>.
-const autoName = (version, at) => {
-  const two = (n) => String(n).padStart(2, '0');
-  return `amspirit/${version}-${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}_${two(at.getHours())}h${two(at.getMinutes())}`;
-};
+test('an automatic Run name is the lite version, then the local date and time to the minute', () => {
+  assert.equal(autoRunName('1.19.0', new Date(2026, 0, 5, 7, 3, 59)), 'amspirit/1.19.0-2026-01-05_07h03');
+  assert.equal(autoRunName('1.19.0', new Date(2026, 11, 15, 22, 50)), 'amspirit/1.19.0-2026-12-15_22h50');
+});
 
 test('a Run started without a name is named after the lite version and the time it started', async () => {
   await withApp({ localTools: true }, async (base, { bank }) => {
@@ -107,12 +106,43 @@ test('a Run started without a name is named after the lite version and the time 
       const res = await postRun(base, { name });
       assert.equal(res.status, 202);
       const { run } = await res.json();
-      assert.ok([autoName('1.15.4', before), autoName('1.15.4', new Date())].includes(run), run);
+      assert.ok([autoRunName('1.15.4', before), autoRunName('1.15.4', new Date())].includes(run), run);
       const events = await (await followRun(base, run)).ended;
       assert.equal(events[0].type, 'run-started');
       assert.equal(events.at(-1).status, 'done');
       assert.ok(fs.existsSync(path.join(bank, run, 'run-report.json')));
     }
+  });
+});
+
+test('a Run without a name is refused (502) when the attached lite does not answer', async () => {
+  await withApp({ localTools: true, lite: { attachedUrl: 'http://127.0.0.1:9' } }, async (base, { bank }) => {
+    const res = await postRun(base, { name: '' });
+    assert.equal(res.status, 502);
+    assert.match((await res.json()).error, /cannot be named/);
+    assert.deepEqual(fs.readdirSync(bank), []);
+  });
+});
+
+test('a Run without a name is refused (502) when lite gives a version unfit for a Run name', async () => {
+  await withApp({ localTools: true }, async (base, { bank, lite }) => {
+    for (const version of ['', 'a/b', '..', 'lite 1.19']) {
+      lite.setBuild({ version });
+      const res = await postRun(base, { name: '' });
+      assert.equal(res.status, 502, JSON.stringify(version));
+      assert.match((await res.json()).error, /unusable version/, JSON.stringify(version));
+    }
+    assert.deepEqual(fs.readdirSync(bank), []);
+  });
+});
+
+test('a Run name made of spaces is no name: the Run is named automatically', async () => {
+  await withApp({ localTools: true }, async (base) => {
+    const res = await postRun(base, { name: '   ' });
+    assert.equal(res.status, 202);
+    const { run } = await res.json();
+    assert.match(run, /^amspirit\/1\.15\.4-/);
+    await (await followRun(base, run)).ended;
   });
 });
 
