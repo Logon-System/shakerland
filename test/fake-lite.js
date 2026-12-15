@@ -7,6 +7,10 @@
 //
 // The CRTC type comes from the script's `crtc_select`, else from the last
 // restored snapshot (a fake .sna names the CRTC type it was taken on).
+// Like lite 1.17+, a script's `crtc_select` is refused when the CPC model
+// cannot carry the CRTC type: CRTC 3 only on a Plus (`cpc_model` 4, 5 or 6),
+// the others only on a classic CPC. The model is a 6128 (2) until a script's
+// `cpc_model` changes it; a refused script plays nothing and reports its error.
 //
 // `playCodes(codes, csl)` changes what a script really plays: it gets the
 // script's codes (and its text) and returns those lite reports, in order; an
@@ -43,7 +47,7 @@ function readBody(req) {
 // CSL, after answering), playCodes (see above), fileName(code, crtc) (the
 // name lite gives a screenshot; default AMSPIRIT_<crtc>_<code>.png),
 // appliesCommands (false: ping never reports a command applied).
-// Returns { url, media, scripts, quits, stops, paused, crtc, setBuild(),
+// Returns { url, media, scripts, quits, stops, paused, crtc, model, setBuild(),
 // dropEvents(), close() }; setBuild({ version, core, frontend }) changes what
 // /api/ping reports; dropEvents() closes the event streams lite serves.
 async function startFakeLite({
@@ -60,7 +64,9 @@ async function startFakeLite({
     stops: 0,     // DELETE /api/script received while a script ran
     paused: false,
     crtc: 0,
+    model: 2,
     running: false,
+    error: '',
     cmdSeq: 0,
   };
   const clients = new Set(); // { res, topics }
@@ -74,8 +80,19 @@ async function startFakeLite({
   };
 
   const play = (text) => {
-    const sel = /^\s*crtc_select\s+(\d)/im.exec(text);
-    if (sel) state.crtc = Number(sel[1]);
+    state.error = '';
+    for (const [, cmd, arg] of text.matchAll(/^\s*(cpc_model|crtc_select)\s+(\d)/gim)) {
+      const n = Number(arg);
+      if (cmd.toLowerCase() === 'cpc_model') {
+        state.model = n;
+        continue;
+      }
+      if ((n === 3) !== [4, 5, 6].includes(state.model)) {
+        state.error = `crtc_select: CRTC ${n}: model ${state.model} cannot carry it`;
+        return;
+      }
+      state.crtc = n;
+    }
     const codes = playCodes([...text.matchAll(/^\s*wait_ssm\s+0x([0-9a-f]+)/gim)].map((m) => m[1].toUpperCase().padStart(4, '0')), text);
     state.running = true;
     (async () => {
@@ -126,7 +143,7 @@ async function startFakeLite({
         json(res, 200, { cmd_seq: ++state.cmdSeq });
         return onScript(body.toString('utf8'));
       case 'GET /api/script':
-        return json(res, 200, { running: state.running, error: '' });
+        return json(res, 200, { running: state.running, error: state.error });
       case 'DELETE /api/script':
         if (state.running) state.stops++;
         state.running = false;
@@ -165,6 +182,7 @@ async function startFakeLite({
     url: `http://127.0.0.1:${server.address().port}`,
     get media() { return state.media; },
     get scripts() { return state.scripts; },
+    get model() { return state.model; },
     get quits() { return state.quits; },
     get stops() { return state.stops; },
     get paused() { return state.paused; },
