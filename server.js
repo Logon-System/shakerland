@@ -60,8 +60,13 @@ function createApp({
     res.sendFile(path.join(__dirname, 'data', 'archs.json'));
   });
 
+  // The public site lists no Unpublished Test (`unpublished: true`); the
+  // local copy lists them all. Their screenshots stay served under /images.
   app.get('/api/tests', (req, res) => {
-    res.sendFile(path.join(__dirname, 'data', 'tests.json'));
+    const testsFile = path.join(__dirname, 'data', 'tests.json');
+    if (localTools) return res.sendFile(testsFile);
+    const tests = JSON.parse(fs.readFileSync(testsFile, 'utf8'));
+    res.json(tests.filter((t) => t.unpublished !== true));
   });
 
   app.get('/api/compendium-sections', (req, res) => {

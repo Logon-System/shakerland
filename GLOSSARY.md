@@ -17,6 +17,10 @@ The file format of an Arch version's screenshots: PNG for captures produced by a
 **Test**:
 One SHAKER menu entry, identified by its module letter and menu key (e.g. `A1`, `BCOPY`). A Test groups one or more Subtests about the same hardware behaviour.
 
+**Unpublished Test**:
+A Test kept out of the public site and shown only in the local copy, until its screenshots of a real CPC exist (module E). Its screenshots stay reachable by their direct URL.
+_Avoid_: hidden test, private test
+
 **Subtest**:
 One variant of a Test, run on one or more CRTC types; each Subtest × CRTC combination produces one screenshot.
 

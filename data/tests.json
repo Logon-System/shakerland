@@ -7176,5 +7176,258 @@
         ]
       }
     ]
+  },
+  {
+    "module": "E",
+    "id": "E1",
+    "name": "R5 STORIES 2ND ROUND",
+    "summary": "Provisional, from the SHAKER menu title: R5 STORIES 2ND ROUND.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "hex": "03FA",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "B",
+        "hex": "03FB",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "C",
+        "hex": "03FC",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "D",
+        "hex": "03FD",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E2",
+    "name": "CRTC 1 VMA TRT C4=R4=0 ON ADJ LINE C4=1 ON NO-EXTENT FRAME",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 1 VMA TRT C4=R4=0 ON ADJ LINE C4=1 ON NO-EXTENT FRAME.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "hex": "0400",
+        "crtcs": [
+          1
+        ]
+      },
+      {
+        "subTest": "B",
+        "hex": "0401",
+        "crtcs": [
+          1
+        ]
+      },
+      {
+        "subTest": "C",
+        "hex": "0402",
+        "crtcs": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E3",
+    "name": "CRTC 0 C4/C9 COUNTER LOGIC BUG",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0 C4/C9 COUNTER LOGIC BUG.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "hex": "0403",
+        "crtcs": [
+          0
+        ]
+      },
+      {
+        "subTest": "B",
+        "hex": "0404",
+        "crtcs": [
+          0
+        ]
+      },
+      {
+        "subTest": "C",
+        "hex": "0405",
+        "crtcs": [
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E4",
+    "name": "CRTC 3/4 : C4 OVERFLOW",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 3/4 : C4 OVERFLOW.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "hex": "0406",
+        "crtcs": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E5",
+    "name": "SPLIT RAST COLOR POS",
+    "summary": "Provisional, from the SHAKER menu title: SPLIT RAST COLOR POS.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "B",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "C",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "D",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "E",
+        "crtcs": [
+          3,
+          4
+        ]
+      },
+      {
+        "subTest": "F",
+        "crtcs": [
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E6",
+    "name": "CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH.",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH..",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "hex": "0407",
+        "crtcs": [
+          0
+        ]
+      },
+      {
+        "subTest": "B",
+        "hex": "0408",
+        "crtcs": [
+          0
+        ]
+      },
+      {
+        "subTest": "C",
+        "hex": "0409",
+        "crtcs": [
+          0
+        ]
+      },
+      {
+        "subTest": "D",
+        "hex": "040A",
+        "crtcs": [
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E7",
+    "name": "CRTC 2 : LAST LINE/HSYNC MECH.",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 2 : LAST LINE/HSYNC MECH..",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "hex": "040B",
+        "crtcs": [
+          2
+        ]
+      },
+      {
+        "subTest": "B",
+        "hex": "040C",
+        "crtcs": [
+          2
+        ]
+      }
+    ]
   }
 ]

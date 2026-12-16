@@ -66,6 +66,18 @@ test('no Test has a desc field', () => {
   for (const t of tests) assert.ok(!('desc' in t), `${t.id} has desc`);
 });
 
+test('a Test marked unpublished is marked true', () => {
+  for (const t of tests) {
+    if ('unpublished' in t) assert.equal(t.unpublished, true, t.id);
+  }
+});
+
+test('the module E Tests are Unpublished Tests', () => {
+  const moduleE = tests.filter((t) => t.module === 'E');
+  assert.deepEqual(moduleE.map((t) => t.id), ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7']);
+  for (const t of moduleE) assert.equal(t.unpublished, true, t.id);
+});
+
 test('every after entry names another Test of the same module, with no cycle', () => {
   assert.deepEqual(afterErrors(tests), []);
 });
@@ -73,7 +85,7 @@ test('every after entry names another Test of the same module, with no cycle', (
 // ---- SHAKER module CSLs and Test slices ----
 
 const CSL_DIR = path.join(__dirname, '..', 'public', 'Shaker_CSL');
-const CSL_MODULES = ['A', 'B', 'C', 'D'];
+const CSL_MODULES = ['A', 'B', 'C', 'D', 'E'];
 const CRTC_TYPES = [0, 1, 2, 3, 4];
 
 function moduleCsl(module, crtc) {
@@ -83,7 +95,7 @@ function moduleCsl(module, crtc) {
 function testOfCode(module) {
   const map = new Map();
   for (const t of tests.filter((x) => x.module === module)) {
-    for (const s of t.subtests) map.set(s.hex.toUpperCase(), t.id);
+    for (const s of t.subtests) if (s.hex !== undefined) map.set(s.hex.toUpperCase(), t.id);
   }
   return map;
 }
@@ -91,18 +103,20 @@ function testOfCode(module) {
 // Mismatches between a module CSL and the Test data, per Test: codes the
 // Test data declares for the CRTC type that the slice does not wait for,
 // codes the slice waits for that the Test data does not declare for the
-// CRTC type, codes absent from the Test data, and a Test with no slice.
+// CRTC type, codes absent from the Test data, and a Test with Subtests on the
+// CRTC type (with a code or not) but no slice.
 function cslMismatches(module, crtc) {
   const codes = testOfCode(module);
   const { slices } = cutTestSlices(moduleCsl(module, crtc), codes);
   const bySlice = new Map(slices.map((s) => [s.test, s]));
   const found = {};
   for (const t of tests.filter((x) => x.module === module)) {
-    const declared = new Set(t.subtests.filter((s) => s.crtcs.includes(crtc)).map((s) => s.hex.toUpperCase()));
+    const onCrtc = t.subtests.filter((s) => s.crtcs.includes(crtc));
+    const declared = new Set(onCrtc.filter((s) => s.hex !== undefined).map((s) => s.hex.toUpperCase()));
     const slice = bySlice.get(t.id);
     const waited = slice ? slice.codes : [];
     const m = {};
-    if (declared.size > 0 && !slice) m.noSlice = true;
+    if (onCrtc.length > 0 && !slice) m.noSlice = true;
     const notWaited = [...declared].filter((h) => !waited.includes(h)).sort();
     const undeclared = waited.filter((h) => codes.has(h) && !declared.has(h)).sort();
     const unknown = waited.filter((h) => !codes.has(h)).sort();
@@ -114,10 +128,11 @@ function cslMismatches(module, crtc) {
   return found;
 }
 
-test('no SHAKER code belongs to two Tests', () => {
+test('no SHAKER code belongs to two Tests; a Subtest may have none', () => {
   const owner = new Map();
   for (const t of tests) {
     for (const s of t.subtests) {
+      if (s.hex === undefined) continue;
       const hex = s.hex.toUpperCase();
       assert.ok(!owner.has(hex) || owner.get(hex) === t.id, `${hex}: ${owner.get(hex)} and ${t.id}`);
       owner.set(hex, t.id);
@@ -196,6 +211,8 @@ const CSL_MISMATCHES = [
   { csls: ['C-0', 'C-1', 'C-3', 'C-4'], test: 'C7', undeclared: ['02BF'], reason: 'A is declared on CRTC 2 only' },
   { csls: ['C-0', 'C-1', 'C-2'], test: 'CE', undeclared: ['02CA'], reason: 'B is declared on CRTC 3 and 4 only' },
   { csls: ['C-0', 'C-1', 'C-3', 'C-4'], test: 'CO', undeclared: ['02D9'], reason: 'E is declared on no CRTC type' },
+  { csls: ['E-0', 'E-1', 'E-2', 'E-3', 'E-4'], test: 'E5', noSlice: true,
+    reason: 'E5 emits no SHAKER code: the module E CSLs do not run it' },
 ];
 
 // Module D waits by time (`wait N ; <code>`), never with `wait_ssm`: the
