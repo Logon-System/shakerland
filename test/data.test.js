@@ -66,7 +66,7 @@ test('no Test has a desc field', () => {
   for (const t of tests) assert.ok(!('desc' in t), `${t.id} has desc`);
 });
 
-test('a Test marked unpublished is marked true', () => {
+test('unpublished, when present, is true', () => {
   for (const t of tests) {
     if ('unpublished' in t) assert.equal(t.unpublished, true, t.id);
   }
@@ -92,10 +92,13 @@ function moduleCsl(module, crtc) {
   return fs.readFileSync(path.join(CSL_DIR, `MODULE_${module}`, `SHAKER-${module}-${crtc}.CSL`), 'utf8');
 }
 
+// The Subtests that carry a SHAKER code (a Subtest may have none).
+const withCode = (subtests) => subtests.filter((s) => s.hex !== undefined);
+
 function testOfCode(module) {
   const map = new Map();
   for (const t of tests.filter((x) => x.module === module)) {
-    for (const s of t.subtests) if (s.hex !== undefined) map.set(s.hex.toUpperCase(), t.id);
+    for (const s of withCode(t.subtests)) map.set(s.hex.toUpperCase(), t.id);
   }
   return map;
 }
@@ -112,7 +115,7 @@ function cslMismatches(module, crtc) {
   const found = {};
   for (const t of tests.filter((x) => x.module === module)) {
     const onCrtc = t.subtests.filter((s) => s.crtcs.includes(crtc));
-    const declared = new Set(onCrtc.filter((s) => s.hex !== undefined).map((s) => s.hex.toUpperCase()));
+    const declared = new Set(withCode(onCrtc).map((s) => s.hex.toUpperCase()));
     const slice = bySlice.get(t.id);
     const waited = slice ? slice.codes : [];
     const m = {};
@@ -131,8 +134,7 @@ function cslMismatches(module, crtc) {
 test('no SHAKER code belongs to two Tests; a Subtest may have none', () => {
   const owner = new Map();
   for (const t of tests) {
-    for (const s of t.subtests) {
-      if (s.hex === undefined) continue;
+    for (const s of withCode(t.subtests)) {
       const hex = s.hex.toUpperCase();
       assert.ok(!owner.has(hex) || owner.get(hex) === t.id, `${hex}: ${owner.get(hex)} and ${t.id}`);
       owner.set(hex, t.id);

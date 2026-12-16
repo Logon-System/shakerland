@@ -7374,7 +7374,7 @@
     "module": "E",
     "id": "E6",
     "name": "CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH.",
-    "summary": "Provisional, from the SHAKER menu title: CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH..",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH.",
     "unpublished": true,
     "subtests": [
       {
@@ -7411,7 +7411,7 @@
     "module": "E",
     "id": "E7",
     "name": "CRTC 2 : LAST LINE/HSYNC MECH.",
-    "summary": "Provisional, from the SHAKER menu title: CRTC 2 : LAST LINE/HSYNC MECH..",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 2 : LAST LINE/HSYNC MECH.",
     "unpublished": true,
     "subtests": [
       {
