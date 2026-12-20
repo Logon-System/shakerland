@@ -30,11 +30,11 @@
     </ul>
   </nav>
 
-  <section class="center-content">
+  <section class="center-content" id="results-page">
     <div class="pure-g">
 
       <!-- Left: search + test list -->
-      <div class="pure-u-1-5">
+      <div class="pure-u-1-5" id="test-list-panel">
         <form class="search-form pure-form" onsubmit="return false">
           <input type="search" id="search-input"
             placeholder="🔍 Search"
@@ -49,10 +49,12 @@
       </div>
 
       <!-- Right: filters + test view -->
-      <div class="pure-u-4-5">
+      <div class="pure-u-4-5" id="results-panel">
         <div class="margin">
           <form class="pure-form results-toolbar" onsubmit="return false">
             <div class="toolbar-row">
+              <button type="button" id="list-toggle" class="pure-button"
+                      title="Hide or show the test list" aria-expanded="true">☰ Tests</button>
               <select id="crtc-select"></select>
               &nbsp;<span id="arch-checkboxes"></span>
             </div>
@@ -64,6 +66,13 @@
               <input type="range" id="size-range" min="120" max="700" step="10" value="200"
                      disabled style="vertical-align:middle">
               <span id="size-value"></span>
+              <label style="margin-left:1em">Layout
+                <select id="layout-select">
+                  <option value="row">Row</option>
+                  <option value="col2">2 columns</option>
+                  <option value="col1">1 column</option>
+                </select>
+              </label>
             </div>
           </form>
 
@@ -75,6 +84,7 @@
   </section>
 
   <script src="/js/compendium.js"></script>
+  <script src="/js/results-layout.js"></script>
   <script src="/js/results.js"></script>
 </body>
 </html>

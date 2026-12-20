@@ -933,6 +933,49 @@ select {
 	font-family: var(--font-family);
 }
 
+/* Results page: hideable Test list, Results layouts */
+#results-page.list-hidden #test-list-panel {
+	display: none;
+}
+
+#results-page.list-hidden #results-panel {
+	width: 100%;
+}
+
+table.layout-col1,
+table.layout-col2 {
+	width: 100%;
+	table-layout: fixed;
+}
+
+/* Auto size in 1 and 2 columns: the screenshot fills its column */
+.layout-col1 .result-image-container.auto,
+.layout-col2 .result-image-container.auto {
+	display: flex;
+	width: 100%;
+	height: auto;
+	margin: 0;
+}
+
+.layout-col1 .result-image.auto,
+.layout-col2 .result-image.auto {
+	width: 100%;
+	height: auto;
+}
+
+/* Narrow screen (same query as results.js): one column of panels; the
+   Test list, when shown, replaces the results. */
+@media (max-width: 768px), (orientation: portrait) {
+	#test-list-panel,
+	#results-panel {
+		width: 100%;
+	}
+
+	#results-page:not(.list-hidden) #results-panel {
+		display: none;
+	}
+}
+
 /* Responsive utilities */
 @media (max-width: 768px) {
 	.welcome-text {

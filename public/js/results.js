@@ -8,7 +8,42 @@ const state = {
   selArchs:    [],
   imgHeight:   'auto',
   search:      '',
+  layout:      'row',     // Results layout: 'row' | 'col2' | 'col1'
+  listHidden:  false,     // Test list hidden
 };
+
+// Narrow screen: small width, or portrait orientation.
+const narrowQuery = window.matchMedia('(max-width: 768px), (orientation: portrait)');
+
+// Display preferences kept in the browser (not in the URL). Only an explicit
+// choice is stored; until then the default depends on the screen.
+const PREF_LAYOUT = 'results.layout';
+const PREF_LIST_HIDDEN = 'results.listHidden';
+
+function readPref(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function writePref(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
+}
+
+function applyPrefs() {
+  const layout = readPref(PREF_LAYOUT);
+  state.layout = ['row', 'col2', 'col1'].includes(layout)
+    ? layout
+    : (narrowQuery.matches ? 'col1' : 'row');
+  const hidden = readPref(PREF_LIST_HIDDEN);
+  state.listHidden = hidden === null ? narrowQuery.matches : hidden === '1';
+}
+
+function renderListPanel() {
+  const page = document.getElementById('results-page');
+  page.classList.toggle('list-hidden', state.listHidden);
+  const btn = document.getElementById('list-toggle');
+  btn.setAttribute('aria-expanded', String(!state.listHidden));
+  document.getElementById('layout-select').value = state.layout;
+  setScrollableHeight();
+}
 
 // --- Helpers ------------------------------------------------------------------
 
@@ -206,23 +241,24 @@ function renderTestView() {
 
   const isAuto = state.imgHeight === 'auto';
 
-  html += '<table class="pure-table-horizontal"><tbody>';
+  const plan = planGrid({
+    layout: state.layout,
+    archCount: cols.length,
+    subs: subList.map(sub => ({ label: subtestName(sub), startsGroup: isFirstSubTest(sub) })),
+  });
+  const tableCols = state.layout === 'row' ? cols.length : (state.layout === 'col2' ? 2 : 1);
+  const containerStyle = isAuto
+    ? ''
+    : ` style="width:${Math.round(state.imgHeight * 1.6)}px;height:${state.imgHeight}px"`;
 
-  for (const sub of subList) {
-    if (isFirstSubTest(sub)) {
-      html += `<tr class="separation">
-        <td colspan="${cols.length}">${escapeHtml(subtestName(sub))}</td>
-      </tr>`;
-    }
-    html += '<tr>';
-    for (const col of cols) {
-      const path = getPath(test.id, sub, col) + '.' + archImageFormat(col.arch);
-      const caption = `<figcaption class="centered uppercase">${escapeHtml(archLabel(col.arch))} CRTC ${col.crtc}</figcaption>`;
-      const containerStyle = isAuto
-        ? ''
-        : ` style="width:${Math.round(state.imgHeight * 1.6)}px;height:${state.imgHeight}px"`;
-      const tooltip = escapeHtml(resultTooltip(test, sub, col));
-      html += `<td class="centered"><figure>
+  const cellHtml = c => {
+    if (!c) return '<td></td>';
+    const sub = subList[c.sub];
+    const col = cols[c.arch];
+    const path = getPath(test.id, sub, col) + '.' + archImageFormat(col.arch);
+    const caption = `<figcaption class="centered uppercase">${escapeHtml(archLabel(col.arch))} CRTC ${col.crtc}</figcaption>`;
+    const tooltip = escapeHtml(resultTooltip(test, sub, col));
+    return `<td class="centered"><figure>
         <a target="_blank" href="${path}" title="${tooltip}">
           <div class="result-image-container${isAuto ? ' auto' : ''}"${containerStyle}>
             <img class="result-image${isAuto ? ' auto' : ''}"
@@ -233,10 +269,16 @@ function renderTestView() {
           </div>
         </a>${caption}
       </figure></td>`;
-    }
-    html += '</tr>';
-  }
+  };
 
+  html += `<table class="pure-table-horizontal layout-${state.layout}"><tbody>`;
+  for (const item of plan) {
+    if (item.separator !== undefined) {
+      html += `<tr class="separation"><td colspan="${tableCols}">${escapeHtml(item.separator)}</td></tr>`;
+    } else {
+      html += `<tr>${item.cells.map(cellHtml).join('')}</tr>`;
+    }
+  }
   html += '</tbody></table>';
   container.innerHTML = html;
 }
@@ -265,8 +307,30 @@ function bindEvents() {
     const tr = e.target.closest('tr[data-id]');
     if (!tr) return;
     state.curTestId = tr.dataset.id;
+    // On a narrow screen the list covers the results: picking a Test brings
+    // them back. Not stored, so it does not hide the list on a wide screen.
+    if (narrowQuery.matches) state.listHidden = true;
     updateURL();
     renderTestList();
+    renderListPanel();
+    renderTestView();
+  });
+
+  document.getElementById('list-toggle').addEventListener('click', () => {
+    state.listHidden = !state.listHidden;
+    writePref(PREF_LIST_HIDDEN, state.listHidden ? '1' : '0');
+    renderListPanel();
+  });
+
+  document.getElementById('layout-select').addEventListener('change', e => {
+    state.layout = e.target.value;
+    writePref(PREF_LAYOUT, state.layout);
+    renderTestView();
+  });
+
+  narrowQuery.addEventListener('change', () => {
+    applyPrefs();
+    renderListPanel();
     renderTestView();
   });
 
@@ -322,10 +386,12 @@ function testInfoHtml(test) {
 async function init() {
   await loadData();
   initFromURL();
+  applyPrefs();
   bindEvents();
   renderFilters();
   updateSizeLabel();
   renderTestList();
+  renderListPanel();
   renderTestView();
   setScrollableHeight();
 }
