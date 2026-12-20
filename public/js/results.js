@@ -27,13 +27,17 @@ function writePref(key, value) {
   try { localStorage.setItem(key, value); } catch { /* storage unavailable */ }
 }
 
-function applyPrefs() {
+// keepCurrent: the screen mode changed; a stored Test list choice is then
+// already in `state`, along with a hiding done by picking a Test (not stored),
+// which must stay.
+function applyPrefs({ keepCurrent = false } = {}) {
   const layout = readPref(PREF_LAYOUT);
   state.layout = ['row', 'col2', 'col1'].includes(layout)
     ? layout
     : (narrowQuery.matches ? 'col1' : 'row');
   const hidden = readPref(PREF_LIST_HIDDEN);
-  state.listHidden = hidden === null ? narrowQuery.matches : hidden === '1';
+  if (hidden === null) state.listHidden = narrowQuery.matches;
+  else if (!keepCurrent) state.listHidden = hidden === '1';
 }
 
 function renderListPanel() {
@@ -329,7 +333,7 @@ function bindEvents() {
   });
 
   narrowQuery.addEventListener('change', () => {
-    applyPrefs();
+    applyPrefs({ keepCurrent: true });
     renderListPanel();
     renderTestView();
   });

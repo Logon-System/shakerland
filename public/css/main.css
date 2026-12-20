@@ -948,6 +948,12 @@ table.layout-col2 {
 	table-layout: fixed;
 }
 
+/* Manual size in 1 and 2 columns: never wider than the column */
+.layout-col1 .result-image-container,
+.layout-col2 .result-image-container {
+	max-width: 100%;
+}
+
 /* Auto size in 1 and 2 columns: the screenshot fills its column */
 .layout-col1 .result-image-container.auto,
 .layout-col2 .result-image-container.auto {
@@ -971,7 +977,17 @@ table.layout-col2 {
 		width: 100%;
 	}
 
-	#results-page:not(.list-hidden) #results-panel {
+	/* The toolbar (with the Test list button) stays on top; the list, when
+	   shown, takes the place of the screenshots below it. */
+	#results-panel {
+		order: 1;
+	}
+
+	#test-list-panel {
+		order: 2;
+	}
+
+	#results-page:not(.list-hidden) #test-view {
 		display: none;
 	}
 }

@@ -73,10 +73,29 @@ test('Row with a single Arch version stays one cell per line', () => {
   ]);
 });
 
-test('no Subtest or no Arch version gives no cell, in every layout', () => {
+test('a full-width separator opens each group, in every layout and with one or several Arch versions', () => {
+  const subs = [sub('A', true), sub('A'), sub('B', true)];
+  for (const layout of ['row', 'col2', 'col1']) {
+    for (const archCount of [1, 3]) {
+      const plan = planGrid({ layout, archCount, subs });
+      const separators = plan.filter(item => item.separator !== undefined).map(item => item.separator);
+      assert.deepEqual(separators, ['A', 'B'], `${layout}, ${archCount} Arch version(s)`);
+      assert.equal(plan[0].separator, 'A');
+      // a separator comes before the first cell of its group, never after
+      const iB = plan.findIndex(item => item.separator === 'B');
+      const lastOfA = Math.max(...plan.slice(0, iB).flatMap((item, k) => (item.cells ? [k] : [])));
+      assert.ok(lastOfA < iB);
+      assert.ok(plan.slice(iB + 1).every(item => item.cells));
+    }
+  }
+});
+
+test('no Subtest gives an empty plan; no Arch version gives the separators only, in every layout', () => {
   for (const layout of ['row', 'col2', 'col1']) {
     assert.deepEqual(planGrid({ layout, archCount: 2, subs: [] }), []);
-    const none = planGrid({ layout, archCount: 0, subs: [sub('A', true)] });
-    assert.ok(none.every(item => item.separator !== undefined || item.cells.length === 0));
+    assert.deepEqual(
+      planGrid({ layout, archCount: 0, subs: [sub('A', true), sub('A'), sub('B', true)] }),
+      [{ separator: 'A' }, { separator: 'B' }],
+      layout);
   }
 });

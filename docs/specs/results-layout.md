@@ -15,7 +15,7 @@ Two controls on the results page:
 - A button that hides and shows the Test list. Hidden, the screenshots take the full width.
 - A Results layout selector with three choices: **Row** (the current display, one column per Arch version), **2 columns** and **1 column**.
 
-On a narrow screen (small width or portrait orientation), the page switches to a single-column design: the Test list takes the full width in place of the results when it is shown, and the default Results layout is 1 column.
+On a narrow screen (small width or portrait orientation), the page switches to a single-column design: the Test list takes the full width in place of the screenshots, under the toolbar, when it is shown, and the default Results layout is 1 column.
 
 ## User Stories
 
@@ -46,10 +46,10 @@ On a narrow screen (small width or portrait orientation), the page switches to a
 25. As the user, I want, in Auto size and in Row, the current fixed height, so that Row does not change.
 26. As the user, I want the manual Size slider to keep its meaning (height in pixels) in all three layouts.
 27. As the user, I want a narrow screen (width up to 768 px, or portrait orientation) to be recognised by the page itself, with no setting, so that a phone or a tablet works at once.
-28. As the user, I want, on a narrow screen, the Test list to take the full width and replace the results when it is shown, so that both are readable.
+28. As the user, I want, on a narrow screen, the Test list to take the full width and replace the screenshots when it is shown, with the toolbar and its button staying on top, so that I can always go back to the results.
 29. As the user, I want, on a narrow screen, the Test list hidden by default, so that I land on the results.
 30. As the user, I want, on a narrow screen, picking a Test to hide the Test list and bring me to its results.
-31. As the user, I want that automatic hiding not remembered, so that picking a Test on my phone does not hide the list on my desktop.
+31. As the user, I want that automatic hiding not remembered, so that picking a Test on my phone does not hide the list on my desktop, and kept when the window is resized or rotated while a choice is stored.
 32. As the user, I want, on a narrow screen and while nothing is remembered, 1 column as the default Results layout, so that screenshots are readable without any setup.
 33. As the user, I want my remembered choice to win over these defaults on any screen, so that my setting is respected.
 34. As the user, I want the page to follow a window that is resized or a screen that is rotated, so that I do not reload.
@@ -62,16 +62,16 @@ On a narrow screen (small width or portrait orientation), the page switches to a
 - The Test list visibility and the Results layout are two independent preferences stored in the browser's local storage, under their own keys. Neither is in the page URL, which keeps carrying the Test, the CRTC and the Arch versions only.
 - Defaults while nothing is stored: wide screen = Test list shown, Row; narrow screen = Test list hidden, 1 column. A stored value wins over the default on any screen.
 - Narrow screen = the media query `(max-width: 768px), (orientation: portrait)`. It is handled by CSS only, which also reacts to a resize or a rotation. Script code that needs to know the current default reads the same media query, and the first render must use it.
-- On a narrow screen the page is a single column: the Test list, when shown, takes the full width and the results area is not displayed; picking a Test hides the Test list, without storing that state.
+- On a narrow screen the page is a single column: the Test list, when shown, takes the full width below the toolbar and the screenshots are not displayed; picking a Test hides the Test list, without storing that state. When the screen mode changes (resize, rotation), defaults are evaluated again for what is not stored; a stored choice, and an automatic hiding on top of it, stay.
 - The grid is built by a pure function in its own browser module, loadable by Node. Input: the Results layout, the number of checked Arch versions, and the Subtests of the chosen CRTC in display order with their group (separator) boundaries. Output: a plan made of full-width separators and lines of cells; a cell designates a screenshot (Subtest × Arch version, in checked order) or is empty.
-- Rules of the plan:
+- Rules of the plan (no empty line is emitted: with no Arch version checked, only the separators remain; the page shows a message instead):
   - Row: one line per Subtest, one cell per checked Arch version.
   - 1 column: one cell per line; Subtests in order, Arch versions in checked order within a Subtest.
   - 2 columns, several Arch versions: each Subtest starts a new line; its cells fill lines of two; the last line is completed with an empty cell if needed.
   - 2 columns, a single Arch version: cells of consecutive Subtests fill lines of two without gaps; a group boundary ends the current line (the last line of a group may hold one cell).
   - A separator is emitted at each group boundary, in every layout, and spans the full width.
 - The existing page code keeps building each screenshot cell (link, tooltip, caption, missing-file placeholder) and renders the plan; the plan does not carry markup.
-- Auto size: in Row, unchanged (fixed height). In 1 and 2 columns, the screenshot fills the width of its column, keeping the ratio of the capture. The manual Size slider sets a height in pixels in all layouts.
+- Auto size: in Row, unchanged (fixed height). In 1 and 2 columns, the screenshot fills the width of its column, keeping the ratio of the capture. The manual Size slider sets a height in pixels in all layouts; in 1 and 2 columns the frame is never wider than its column.
 - The Results layout selector sits next to the Size control, in the toolbar.
 - No glossary term and no ADR: these are interface choices, easy to reverse.
 

@@ -35,7 +35,7 @@ function planGrid({ layout, archCount, subs }) {
       for (let k = 0; k < cells.length; k += 2) {
         plan.push({ cells: [cells[k], cells[k + 1] || null] });
       }
-    } else {
+    } else if (cells.length) {
       plan.push({ cells });
     }
   });
