@@ -80,25 +80,25 @@ function subtestName(sub) {
 }
 
 // Arch version depuis sa clé "id_version"
-function findArch(archKey) {
-  return state.archs.find(a => a.id + '_' + a.version === archKey);
+function findArch(key) {
+  return state.archs.find(a => archKey(a) === key);
 }
 
 // Image format d'un arch depuis sa clé "id_version" ("png" par défaut)
-function archImageFormat(archKey) {
-  const arch = findArch(archKey);
+function archImageFormat(key) {
+  const arch = findArch(key);
   return (arch && arch.imageFormat) || 'png';
 }
 
 // "cpc" depuis "cpc_CPC"
-function archname(archKey) {
-  return archKey.split('_')[0].toUpperCase();
+function archname(key) {
+  return key.split('_')[0].toUpperCase();
 }
 
 // Libellé complet d'un arch depuis sa clé "id_version"
-function archLabel(archKey) {
-  const arch = findArch(archKey);
-  return arch ? `${arch.label} (${arch.version})` : archname(archKey);
+function archLabel(key) {
+  const arch = findArch(key);
+  return arch ? `${arch.label} (${arch.version})` : archname(key);
 }
 
 // Texte du tooltip affiché au survol d'une image de résultat
@@ -136,9 +136,9 @@ function initFromURL() {
   const test = p.get('test');
   if (test) state.curTestId = test;
 
-  const fromURL = state.archs.filter(a => p.has(a.id + '_' + a.version));
+  const fromURL = state.archs.filter(a => p.has(archKey(a)));
   state.selArchs = fromURL.length > 0
-    ? fromURL.map(a => a.id + '_' + a.version)
+    ? fromURL.map(archKey)
     : defaultArchKeys(state.archs);
 }
 
@@ -204,7 +204,7 @@ function renderFilters() {
 
   document.getElementById('arch-checkboxes').innerHTML =
     state.archs.map(a => {
-      const key = a.id + '_' + a.version;
+      const key = archKey(a);
       return `<label for="${key}" style="margin-left:0.8em">
         <input type="checkbox" id="${key}" name="selArch"
           ${state.selArchs.includes(key) ? 'checked' : ''}> ${escapeHtml(a.label)}

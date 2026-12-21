@@ -99,15 +99,3 @@ test('no Subtest gives an empty plan; no Arch version gives the separators only,
       layout);
   }
 });
-
-test('Default Arch versions: Real Hardware, Amspirit-lite and CPC-SE, not the full Amspirit', () => {
-  const { defaultArchKeys } = require('../public/js/results-layout');
-  const archs = [
-    { id: 'cpc', version: 'CPC' },
-    { id: 'amspirit', version: '0.953' },
-    { id: 'amspirit', version: 'lite-1.19' },
-    { id: 'cpcse', version: '0.17.0' },
-    { id: 'winape', version: '2.0b3' },
-  ];
-  assert.deepEqual(defaultArchKeys(archs), ['cpc_CPC', 'amspirit_lite-1.19', 'cpcse_0.17.0']);
-});

@@ -43,13 +43,4 @@ function planGrid({ layout, archCount, subs }) {
   return plan;
 }
 
-// Arch versions checked when the URL names none: Real Hardware, the lite
-// build of Amspirit (whatever its version) and CPC-SE.
-function defaultArchKeys(archs) {
-  return archs
-    .filter(a => a.id === 'cpc' || a.id === 'cpcse'
-      || (a.id === 'amspirit' && a.version.startsWith('lite-')))
-    .map(a => a.id + '_' + a.version);
-}
-
-if (typeof module !== 'undefined') module.exports = { planGrid, defaultArchKeys };
+if (typeof module !== 'undefined') module.exports = { planGrid };

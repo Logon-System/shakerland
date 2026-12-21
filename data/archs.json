@@ -4,6 +4,7 @@
     "id": "cpc",
     "label": "Real Hardware",
     "version": "CPC",
+    "defaultChecked": true,
     "desc": "Real Hardware",
     "isEmulator": false,
     "imageFormat": "webp"
@@ -22,6 +23,7 @@
     "id": "amspirit",
     "label": "Amspirit-lite",
     "version": "lite-1.19",
+    "defaultChecked": true,
     "desc": "Amspirit",
     "isEmulator": true,
     "url": "https://amspirit.fr"
@@ -31,6 +33,7 @@
     "id": "cpcse",
     "label": "CPC-SE",
     "version": "0.17.0",
+    "defaultChecked": true,
     "desc": "CPC Syntax Error",
     "isEmulator": true,
     "url": "https://github.com/WacKEDmaN/CPCSyntaxError"
