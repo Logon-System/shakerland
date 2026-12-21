@@ -10,7 +10,7 @@ const path = require('path');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
-const { binaryIdentity } = require('../lib/open-lite');
+const { binaryIdentity, launchedIdentity } = require('../lib/open-lite');
 
 const FAKE_BIN = path.join(__dirname, 'fake-lite-bin.js');
 
@@ -124,7 +124,7 @@ test('a Run on a launched lite stores its screenshots, then quits lite', async (
       ['A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png']);
 
     const report = JSON.parse(fs.readFileSync(path.join(bank, 'amspirit', 'dev', 'run-report.json'), 'utf8'));
-    assert.equal(report.lite.identity, `${binaryIdentity(FAKE_BIN)} rom EN`);
+    assert.equal(report.lite.identity, launchedIdentity(FAKE_BIN));
     assert.equal(report.lite.version, '1.15.4');
 
     const [lite, ...others] = launched();
@@ -279,4 +279,8 @@ test('Menu snapshots are kept per launched binary, even for one lite version', a
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the identity of a launched lite names its binary and its ROM language', () => {
+  assert.equal(launchedIdentity(FAKE_BIN), `${binaryIdentity(FAKE_BIN)} rom EN`);
 });

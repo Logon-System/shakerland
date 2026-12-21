@@ -76,7 +76,7 @@ A local page, `/run`, served only by a Shakerland started with local tools and a
 ### Menu snapshot
 
 - One Menu snapshot per module × CRTC type, taken by playing the head of that module's CSL (CRTC selection, reset, disk insertion, key delay, `RUN"SHAKE27<module>"`, wait for the menu), then pausing and reading `GET /api/snapshot`.
-- Snapshots live in a local, unversioned cache beside the compare cache, keyed by module, CRTC type, lite identity and SHAKER disk hash. The lite identity is the hash of the binary for a launched lite, and the `frontend` + `version` + `core` reported by `/api/ping` for an attached one.
+- Snapshots live in a local, unversioned cache beside the compare cache, keyed by module, CRTC type, lite identity and SHAKER disk hash. The lite identity is the hash of the binary and the ROM language it runs with (`-l EN`) for a launched lite, and the `frontend` + `version` + `core` reported by `/api/ping` for an attached one.
 - Missing snapshots are taken at the start of the Run that needs them, and shown as a step in its progress.
 
 ### Test slices

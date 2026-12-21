@@ -112,14 +112,19 @@ function createApp({
   return app;
 }
 
-// The options of createApp, read from the server's environment.
+// The options of createApp, read from the server's environment. A relative
+// SHAKER_DSK is read from the repository root. With local tools on, a SHAKER
+// disk that does not exist stops the server at startup, before any Run.
 function appOptionsFromEnv(env) {
+  const localTools = env.SHAKERLAND_LOCAL_TOOLS === '1';
+  const dskPath = env.SHAKER_DSK ? path.resolve(__dirname, env.SHAKER_DSK) : DEFAULT_DSK;
+  if (localTools && !fs.existsSync(dskPath)) throw new Error(`SHAKER disk not found: ${dskPath}`);
   return {
-    // Images (non versionnées, hors repo git)
+    // Images, kept out of the repository.
     picturesDir: env.PICTURES_DIR || path.join(__dirname, '../PictureBank'),
-    localTools: env.SHAKERLAND_LOCAL_TOOLS === '1',
+    localTools,
     publicSiteUrl: env.SHAKERLAND_PUBLIC_URL || PUBLIC_SITE_URL,
-    dskPath: env.SHAKER_DSK || DEFAULT_DSK,
+    dskPath,
     lite: {
       headlessBin: env.SHAKERLAND_LITE_HEADLESS || null,
       windowedBin: env.SHAKERLAND_LITE_WINDOWED || null,

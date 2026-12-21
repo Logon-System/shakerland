@@ -56,7 +56,7 @@ The part of a module's CSL, for one CRTC type, that starts one Test from the SHA
 _Avoid_: test script, sequence (too vague)
 
 **Menu snapshot**:
-The machine state with a SHAKER module's menu on screen, for one CRTC type, after boot and CRTC detection. Every Test slice starts from it, so a Test runs without reloading the disk. Only valid for the emulator build and SHAKER disk it was taken with.
+The machine state with a SHAKER module's menu on screen, for one CRTC type, after boot and CRTC detection. Every Test slice starts from it, so a Test runs without reloading the disk. Only valid for the emulator build, ROM language and SHAKER disk it was taken with.
 
 **Run**:
 One execution of selected Tests, on selected CRTC types, by an emulator build. Its screenshots form the Dataset of an Arch version, usually incomplete: one named by hand (to add to an existing Run), or by default after the build's version and the time the Run starts. A Run can then serve as a Reference.
