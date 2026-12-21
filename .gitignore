@@ -4,3 +4,6 @@ node_modules/
 # Run when deleted) and Reference screenshots fetched from the public site
 # (reference-cache/, fetched again when deleted).
 cache/
+
+# A work-in-progress SHAKER disk, not to be published (see SHAKER_DSK).
+public/Shaker_CSL/shaker27_wip.dsk

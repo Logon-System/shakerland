@@ -124,7 +124,7 @@ test('a Run on a launched lite stores its screenshots, then quits lite', async (
       ['A1_CRTC0_A.png', 'A1_CRTC0_B.png', 'A1_CRTC0_C.png', 'A1_CRTC0_D.png', 'A1_CRTC0_E.png']);
 
     const report = JSON.parse(fs.readFileSync(path.join(bank, 'amspirit', 'dev', 'run-report.json'), 'utf8'));
-    assert.equal(report.lite.identity, binaryIdentity(FAKE_BIN));
+    assert.equal(report.lite.identity, `${binaryIdentity(FAKE_BIN)} rom EN`);
     assert.equal(report.lite.version, '1.15.4');
 
     const [lite, ...others] = launched();
@@ -169,6 +169,19 @@ test('a launched lite gets the ROM folder when one is configured, and none other
       assert.deepEqual(at === -1 ? [] : argv.slice(at, at + 2), expected);
     });
   }
+});
+
+// The module CSLs assume an English ROM. The Menu snapshots are keyed by the
+// lite identity, which names the ROM language.
+test('a launched lite runs with the English ROM', async () => {
+  await withApp({ lite: { headlessBin: FAKE_BIN } }, async (base, { launched }) => {
+    const ended = followRun(base);
+    assert.equal((await postRun(base, {})).status, 202);
+    assert.equal((await ended).at(-1).status, 'done');
+    const { argv } = launched()[0];
+    const at = argv.indexOf('-l');
+    assert.deepEqual(argv.slice(at, at + 2), ['-l', 'EN']);
+  });
 });
 
 test('a launched lite that exits mid-Run ends the Run failed, with its last output', async () => {

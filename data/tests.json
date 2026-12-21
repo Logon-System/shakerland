@@ -2911,6 +2911,9 @@
     "module": "B",
     "id": "B2",
     "name": "CRTC 2 STRANGER THING INTERLACE",
+    "after": [
+      "B9"
+    ],
     "summary": "Checks how CRTC 2 counts the raster lines of a character in interlace video mode on an odd-parity frame, where it departs from the other CRTCs.",
     "accc": [
       "19.8.3"

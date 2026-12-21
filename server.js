@@ -10,6 +10,9 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]'];
 // Where /run fetches a Reference screenshot missing from the PictureBank,
 // unless SHAKERLAND_PUBLIC_URL says otherwise.
 const PUBLIC_SITE_URL = 'https://shaker.logonsystem.eu';
+// The SHAKER disk /run inserts, unless SHAKER_DSK names another one (a
+// work-in-progress disk kept out of git, for instance).
+const DEFAULT_DSK = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk');
 
 // localTools: /run, which runs SHAKER Tests on demand through an amspirit
 // lite, is a local tool only. The public site leaves it off (default). Set
@@ -32,7 +35,7 @@ function createApp({
   picturesDir, localTools = false, lite = null,
   cacheRoot = path.join(__dirname, 'cache'),
   publicSiteUrl = null,
-  dskPath = path.join(__dirname, 'public', 'Shaker_CSL', 'shaker27.dsk'),
+  dskPath = DEFAULT_DSK,
   cslDir = path.join(__dirname, 'public', 'Shaker_CSL'),
   runTiming = {},
 }) {
@@ -109,25 +112,32 @@ function createApp({
   return app;
 }
 
+// The options of createApp, read from the server's environment.
+function appOptionsFromEnv(env) {
+  return {
+    // Images (non versionnées, hors repo git)
+    picturesDir: env.PICTURES_DIR || path.join(__dirname, '../PictureBank'),
+    localTools: env.SHAKERLAND_LOCAL_TOOLS === '1',
+    publicSiteUrl: env.SHAKERLAND_PUBLIC_URL || PUBLIC_SITE_URL,
+    dskPath: env.SHAKER_DSK || DEFAULT_DSK,
+    lite: {
+      headlessBin: env.SHAKERLAND_LITE_HEADLESS || null,
+      windowedBin: env.SHAKERLAND_LITE_WINDOWED || null,
+      attachedUrl: env.SHAKERLAND_LITE_URL || null,
+      romPath: env.SHAKERLAND_LITE_ROMS || null,
+    },
+  };
+}
+
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
-  // Images (non versionnées, hors repo git)
-  const picturesDir = process.env.PICTURES_DIR || path.join(__dirname, '../PictureBank');
-  const app = createApp({
-    picturesDir,
-    localTools: process.env.SHAKERLAND_LOCAL_TOOLS === '1',
-    publicSiteUrl: process.env.SHAKERLAND_PUBLIC_URL || PUBLIC_SITE_URL,
-    lite: {
-      headlessBin: process.env.SHAKERLAND_LITE_HEADLESS || null,
-      windowedBin: process.env.SHAKERLAND_LITE_WINDOWED || null,
-      attachedUrl: process.env.SHAKERLAND_LITE_URL || null,
-      romPath: process.env.SHAKERLAND_LITE_ROMS || null,
-    },
-  });
+  const options = appOptionsFromEnv(process.env);
+  const app = createApp(options);
   app.listen(PORT, () => {
     console.log(`Shakerland running on http://localhost:${PORT}`);
-    console.log(`Images served from: ${picturesDir}`);
+    console.log(`Images served from: ${options.picturesDir}`);
+    if (options.localTools) console.log(`SHAKER disk for /run: ${options.dskPath}`);
   });
 }
 
-module.exports = { createApp };
+module.exports = { createApp, appOptionsFromEnv };

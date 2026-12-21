@@ -82,6 +82,12 @@ test('every after entry names another Test of the same module, with no cycle', (
   assert.deepEqual(afterErrors(tests), []);
 });
 
+// B2's first screen (B, 0191) expects the menu in Even mode, which B9 leaves
+// (`Y`, "Repasser en Even", in SHAKER-B-2.CSL); the Menu snapshot is in Odd mode.
+test('B2 runs after B9', () => {
+  assert.deepEqual(tests.find((t) => t.id === 'B2').after, ['B9']);
+});
+
 // ---- SHAKER module CSLs and Test slices ----
 
 const CSL_DIR = path.join(__dirname, '..', 'public', 'Shaker_CSL');

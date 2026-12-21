@@ -12,5 +12,6 @@
 
 ## Bugs
 
+- Avec le disque publié `public/Shaker_CSL/shaker27.dsk`, A6 et A7 joués seuls depuis un Menu snapshot émettent les codes l'un de l'autre (SHAKE27A inverse leurs listes de codes et ne relit pas la liste après le premier de A5, A6 ou A7 joué) : A6 se bloque sur son délai, et les captures sont classées sous le mauvais Test (`A7_CRTC0_A` montre R6A). Le disque de travail `shaker27_wip.dsk` (non publié, `SHAKER_DSK`) corrige le défaut : vérifié en CRTC 0 et 1. Reste à remplacer `shaker27.dsk` quand l'auteur publiera ce disque.
 - Un code SHAKER du Test en cours, reçu sur un type de CRTC que ce Test ne déclare pas, est classé `unexpected-code`, et la page affiche « SHAKER code of another Test » (`lib/run-engine.js`, `public/js/run.js`). Exemples : `BCOPY_CRTC0_C2` (01D7), `CE_CRTC0_B` (02CA), `CO_CRTC0_E` (02D9). Le libellé est faux : le code est bien celui du Test qui joue. Un statut distinct est à décider, en lien avec la question des `crtcs` incomplets dans [csl.md](csl.md).
 - Un Run interrompu par l'arrêt du serveur garde un rapport `status: running`, sans `endedAt` (`run-report.json`), et la page le liste comme en cours. Au démarrage, le serveur pourrait clore un tel rapport (`failed`, avec « server stopped »).
