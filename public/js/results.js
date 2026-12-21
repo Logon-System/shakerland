@@ -139,9 +139,7 @@ function initFromURL() {
   const fromURL = state.archs.filter(a => p.has(a.id + '_' + a.version));
   state.selArchs = fromURL.length > 0
     ? fromURL.map(a => a.id + '_' + a.version)
-    : state.archs
-        .filter(a => ['cpc', 'amspirit'].includes(a.id))
-        .map(a => a.id + '_' + a.version);
+    : defaultArchKeys(state.archs);
 }
 
 function updateURL() {
