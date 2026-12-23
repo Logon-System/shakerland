@@ -67,7 +67,7 @@ key_output ' '
 wait_ssm 0x03EC
 key_output ' '
 
-key_output 'X'	; Passe sur R9 BASE=7 (parity Even)
+key_output 'Z'	; Passe sur R9 BASE=5 (parity Even)
 wait 300000
 ;
 key_output '1'
@@ -96,7 +96,7 @@ wait_ssm 0x03F0
 key_output ' '
 ; menu
 ;
-key_output 'Y'	; bascule sur parity Odd (R9 base=7)
+key_output 'Y'	; bascule sur parity Odd (R9 base=5)
 wait 300000
 key_output '1'
 wait_ssm 0x0126
