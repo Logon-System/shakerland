@@ -78,6 +78,16 @@ test('the module E Tests are Unpublished Tests', () => {
   for (const t of moduleE) assert.equal(t.unpublished, true, t.id);
 });
 
+test('budgetSeconds, when present, is longer than the default time budget', () => {
+  for (const t of tests) {
+    if ('budgetSeconds' in t) assert.ok(Number.isInteger(t.budgetSeconds) && t.budgetSeconds > 60, `${t.id}: ${t.budgetSeconds}`);
+  }
+});
+
+test('the Tests that outlast the default time budget have their own', () => {
+  assert.deepEqual(tests.filter((t) => t.budgetSeconds).map((t) => t.id), ['BP', 'C9']);
+});
+
 test('every after entry names another Test of the same module, with no cycle', () => {
   assert.deepEqual(afterErrors(tests), []);
 });
@@ -180,7 +190,10 @@ for (const module of CSL_MODULES) {
         assert.match(lines[0], /^csl_version\b/, s.test);
         assert.match(lines[1], /^key_delay\b/, s.test);
         assert.ok(!lines.some((l) => /^\s*c[sl][sl]_load\b/i.test(l)), `${s.test}: csl_load`);
-        assert.ok(!lines.some((l) => /RUN"SHAKE27/.test(l)), `${s.test}: RUN`);
+        // The module is already loaded, unless the slice selects a CRTC.
+        const runs = lines.findIndex((l) => /RUN"SHAKE27/.test(l));
+        const selects = lines.findIndex((l) => /^\s*crtc_select\b/.test(l));
+        assert.ok(runs === -1 || (selects !== -1 && selects < runs), `${s.test}: RUN`);
       }
     });
   }
@@ -206,8 +219,6 @@ const CSL_MISMATCHES = [
     reason: 'SHAKER shows B1 screens in pairs; the CSL waits only for the second of each pair (…2, K2), lite still saves the first' },
   { csls: ['B-1', 'B-3', 'B-4'], test: 'B1', notWaited: B1_ODD_FIELDS_CRTC_1_3_4,
     reason: 'same as above, for the B1 variant SHAKER runs on CRTC 1, 3 and 4' },
-  { csls: ['B-2'], test: 'BP', noSlice: true,
-    reason: 'SHAKER-B-2.CSL does not run BP, while the Test data declares A1–D1 on CRTC 2 and the published Arch versions have them' },
   { csls: ['A-3', 'A-4'], test: 'A2', notWaited: ['03A7'], undeclared: ['0007', '0008'],
     reason: 'the CSL waits for B1/B2 (declared on CRTC 0 only) where the Test data declares B on CRTC 3 and 4' },
   { csls: ['A-2'], test: 'A3', undeclared: ['000E', '0018', '001A', '0031', '0032', '0033', '0034', '0035', '0036'],
@@ -237,6 +248,30 @@ test('each module CSL has one Test slice per Test it declares, waiting for exact
     for (const crtc of CRTC_TYPES) Object.assign(found, cslMismatches(module, crtc));
   }
   assert.deepEqual(found, expected);
+});
+
+// `crtc_select` rebuilds the machine, and restoring the Menu snapshot does not
+// put back the CRTC 1 revision (1A/1B).
+test('a Test slice that selects a CRTC runs its module again, and ends on the CRTC of the head', () => {
+  const selecting = [];
+  for (const module of CSL_MODULES) {
+    for (const crtc of CRTC_TYPES) {
+      const { head, slices } = cutTestSlices(moduleCsl(module, crtc), testOfCode(module));
+      const selects = (lines) => lines.map((l) => /^\s*crtc_select\s+(\w+)/.exec(l)?.[1]).filter(Boolean);
+      for (const { test: id, lines } of slices) {
+        if (selects(lines).length === 0) continue;
+        selecting.push(`${module}-${crtc} ${id}`);
+        let loaded = true;
+        for (const l of lines) {
+          if (/^\s*crtc_select\b/.test(l)) loaded = false;
+          if (l.includes(`RUN"SHAKE27${module}"`)) loaded = true;
+          if (/^\s*wait_ssm\b/.test(l)) assert.ok(loaded, `${module}-${crtc} ${id}: ${l} without the module`);
+        }
+        assert.equal(selects(lines).at(-1), selects(head).at(-1), `${module}-${crtc} ${id}`);
+      }
+    }
+  }
+  assert.deepEqual(selecting, ['B-1 BO']);
 });
 
 test('module CSLs without SHAKER codes give no Test slice', () => {

@@ -11,6 +11,7 @@ const path = require('path');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { playRun, realTests } = require('./play-run');
 
 const REPORT = 'run-report.json';
 // Short enough for tests: A1 (5 wait_ssm) gets 5 × 100 ms, at least 300 ms.
@@ -106,6 +107,19 @@ test('a Test past its time budget is stopped, its screenshots missing, and the n
     ]);
     assert.ok(report.slice(5).every((s) => s.endsWith('missing-reference')), report.join('\n'));
   });
+});
+
+test('a Test with budgetSeconds gets that time instead of a shorter computed budget', async () => {
+  // 600 ms before the first screenshot: past the 300 ms A1 would get.
+  const slow = (codes) => (codes.includes('0001') ? [{ sleepMs: 600 }, ...codes] : codes);
+  const testData = realTests.map((t) => (t.id === 'A1' ? { ...t, budgetSeconds: 5 } : t));
+  const timing = { perWaitSsmMs: 20, floorMs: 300 };
+  const without = await playRun({ tests: ['A1'], crtcs: [0], timing, playCodes: slow });
+  assert.equal(without.events.find((e) => e.type === 'test-ended').timedOut, true);
+  const { events } = await playRun({ tests: ['A1'], crtcs: [0], testData, timing, playCodes: slow });
+  const a1 = events.find((e) => e.type === 'test-ended');
+  assert.equal(a1.timedOut, false);
+  assert.deepEqual(a1.missing, []);
 });
 
 test('a screenshot lite skips is missing, the others are compared', async () => {

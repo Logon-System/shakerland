@@ -233,7 +233,23 @@ wait_ssm 0x019D
 key_output ' '	
 ;
 ; test crtc 1 only : identification crtc 1A/1B
+; crtc_select reinitialise la machine : relancer le module a chaque fois
+; pour le 1B, en premier pour finir en 1A
+crtc_select 1B
+reset
+wait 3000000
+key_output 'RUN"SHAKE27B"\(RET)'
+wait 10000000
+key_output 'E'
+wait_ssm 0x01E7
+key_output ' '
+;
 ; pour le 1A
+crtc_select 1A
+reset
+wait 3000000
+key_output 'RUN"SHAKE27B"\(RET)'
+wait 10000000
 key_output 'O'
 wait_ssm 0x01E6
 key_output ' '	
@@ -270,15 +286,5 @@ wait_ssm 0x01DA
 wait_ssm 0x01DB
 wait_ssm 0x01DC
 key_output ' '
-;
-; Si la selection de crtc en cours de route pose prb sortir ce test
-;
-crtc_select 1B
-;
-; test crtc 1 only : identification crtc 1A/1B
-; pour le 1B
-key_output 'E'
-wait_ssm 0x01E7
-key_output ' '	
 ;
 csl_load 'SHAKER-B-2'

@@ -240,7 +240,7 @@ test('a Run stores each screenshot under its Shakerland name, flat, and reports 
       'test-ended A1 1',
       'step menu-snapshot B 1',
       'test-started BO 1 3',
-      'screenshot BO_CRTC1_TYPE-1A.png', 'screenshot BO_CRTC1_TYPE-1B.png',
+      'screenshot BO_CRTC1_TYPE-1B.png', 'screenshot BO_CRTC1_TYPE-1A.png',
       'test-ended BO 1',
       'run-ended done',
     ]);

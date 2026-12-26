@@ -290,13 +290,17 @@ key_output ' '
 ; FORCED STAB CRTC 0 R0=0
 ;
 key_output 'P'
-wait 100000000	; 12828735+638976
+wait_ssm 0x01E8
+wait_ssm 0x01E9
 key_output ' '
-wait 100000000	; 5440000+638976
+wait_ssm 0x01EA
+wait_ssm 0x01EB
 key_output ' '
-wait 100000000	; 11637760+638976
+wait_ssm 0x01EC
+wait_ssm 0x01ED
 key_output ' '
-wait 100000000	; 13560624+638976
+wait_ssm 0x01EE
+wait_ssm 0x01EF
 key_output ' '
 wait 1000000
 
