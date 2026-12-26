@@ -7313,6 +7313,13 @@
           3,
           4
         ]
+      },
+      {
+        "subTest": "B",
+        "crtcs": [
+          3,
+          4
+        ]
       }
     ]
   },
@@ -7434,6 +7441,107 @@
         "subTest": "B",
         "hex": "040C",
         "crtcs": [
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E8",
+    "name": "IRQ HSYNC-VSYNC & R52 RMR RESET",
+    "summary": "Provisional, from the SHAKER menu title: IRQ HSYNC-VSYNC & R52 RMR RESET.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E9",
+    "name": "CRTC 0/2: PARITY R6 EVENT",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0/2: PARITY R6 EVENT.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          0,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "E0",
+    "name": "CRTC 0/2: MID VSYNC LENGTH & GHOST VSYNC TRIGGER",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0/2: MID VSYNC LENGTH & GHOST VSYNC TRIGGER.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          0,
+          2
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "EU",
+    "name": "CRTC 1/3/4 : MID VSYNC LENGTH",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 1/3/4 : MID VSYNC LENGTH.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          1,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "EV",
+    "name": "CRTC 0/3/4 : SKEWDISP+INTERLACE MISC",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0/3/4 : SKEWDISP+INTERLACE MISC.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          0,
+          3,
+          4
+        ]
+      }
+    ]
+  },
+  {
+    "module": "E",
+    "id": "EJ",
+    "name": "CRTC 0/2: MIDLINE STATE FOR MIDVSYNC",
+    "summary": "Provisional, from the SHAKER menu title: CRTC 0/2: MIDLINE STATE FOR MIDVSYNC.",
+    "unpublished": true,
+    "subtests": [
+      {
+        "subTest": "A",
+        "crtcs": [
+          0,
           2
         ]
       }

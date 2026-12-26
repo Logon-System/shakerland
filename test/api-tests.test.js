@@ -10,7 +10,7 @@ const path = require('path');
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 
 const onDisk = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tests.json'), 'utf8'));
-const MODULE_E = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7'];
+const MODULE_E = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E0', 'EU', 'EV', 'EJ'];
 
 async function servedTests(localTools) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-'));

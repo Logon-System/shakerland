@@ -74,7 +74,7 @@ test('unpublished, when present, is true', () => {
 
 test('the module E Tests are Unpublished Tests', () => {
   const moduleE = tests.filter((t) => t.module === 'E');
-  assert.deepEqual(moduleE.map((t) => t.id), ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7']);
+  assert.deepEqual(moduleE.map((t) => t.id), ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E0', 'EU', 'EV', 'EJ']);
   for (const t of moduleE) assert.equal(t.unpublished, true, t.id);
 });
 
@@ -232,6 +232,18 @@ const CSL_MISMATCHES = [
   { csls: ['C-0', 'C-1', 'C-3', 'C-4'], test: 'CO', undeclared: ['02D9'], reason: 'E is declared on no CRTC type' },
   { csls: ['E-0', 'E-1', 'E-2', 'E-3', 'E-4'], test: 'E5', noSlice: true,
     reason: 'E5 emits no SHAKER code: the module E CSLs do not run it' },
+  { csls: ['E-0', 'E-1', 'E-2', 'E-3', 'E-4'], test: 'E8', noSlice: true,
+    reason: 'E8 emits no SHAKER code: the module E CSLs do not run it' },
+  { csls: ['E-0', 'E-2'], test: 'E9', noSlice: true,
+    reason: 'E9 emits no SHAKER code: the module E CSLs do not run it' },
+  { csls: ['E-0', 'E-2'], test: 'E0', noSlice: true,
+    reason: 'E0 emits no SHAKER code: the module E CSLs do not run it' },
+  { csls: ['E-1', 'E-3', 'E-4'], test: 'EU', noSlice: true,
+    reason: 'EU emits no SHAKER code: the module E CSLs do not run it' },
+  { csls: ['E-0', 'E-3', 'E-4'], test: 'EV', noSlice: true,
+    reason: 'EV emits no SHAKER code: the module E CSLs do not run it' },
+  { csls: ['E-0', 'E-2'], test: 'EJ', noSlice: true,
+    reason: 'EJ emits no SHAKER code: the module E CSLs do not run it' },
 ];
 
 // Module D waits by time (`wait N ; <code>`), never with `wait_ssm`: the
