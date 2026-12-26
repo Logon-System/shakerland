@@ -80,7 +80,8 @@ async function run(base, body) {
 }
 
 const menuSteps = (events) => events.filter((e) => e.type === 'step' && e.step === 'menu-snapshot').map((e) => `${e.module} ${e.crtc}`);
-const headsPlayed = (lite) => lite.scripts.filter((s) => /RUN"SHAKE27/.test(s)).length;
+// A head runs the module and waits for no SHAKER code (BO's Test slice also runs it).
+const headsPlayed = (lite) => lite.scripts.filter((s) => /RUN"SHAKE27/.test(s) && !/^\s*wait_ssm\b/m.test(s)).length;
 const snapshotsRestored = (lite) => lite.media.filter((m) => /\.sna$/i.test(m.name));
 
 test('a second Run on the same module × CRTC type reuses the Menu snapshot', async () => {

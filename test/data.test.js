@@ -80,12 +80,14 @@ test('the module E Tests are Unpublished Tests', () => {
 
 test('budgetSeconds, when present, is longer than the default time budget', () => {
   for (const t of tests) {
-    if ('budgetSeconds' in t) assert.ok(Number.isInteger(t.budgetSeconds) && t.budgetSeconds > 60, `${t.id}: ${t.budgetSeconds}`);
+    if (!('budgetSeconds' in t)) continue;
+    const byDefault = Math.max(60, 15 * withCode(t.subtests).length); // the Run engine's, at most one wait_ssm per code
+    assert.ok(Number.isInteger(t.budgetSeconds) && t.budgetSeconds > byDefault, `${t.id}: ${t.budgetSeconds}`);
   }
 });
 
 test('the Tests that outlast the default time budget have their own', () => {
-  assert.deepEqual(tests.filter((t) => t.budgetSeconds).map((t) => t.id), ['BP', 'C9']);
+  assert.deepEqual(tests.filter((t) => t.budgetSeconds).map((t) => t.id), ['BO', 'BP', 'C9']);
 });
 
 test('every after entry names another Test of the same module, with no cycle', () => {

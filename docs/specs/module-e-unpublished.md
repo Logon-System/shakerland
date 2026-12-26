@@ -6,11 +6,11 @@ label: implemented
 
 ## Problem Statement
 
-SHAKER 2.7 has a module E (seven Tests), and its module CSLs are already in Shakerland, but the Test data stops at module D. The user wants module E's screenshots for regression checks of lite, and wants to look at them in the local copy of Shakerland next to other Arch versions (cpcse 0.17.0 has them). There are no screenshots of a real CPC for module E yet, so its Tests must not show on the public site, which is another deployment of the same code with its own PictureBank.
+SHAKER 2.7 has a module E (13 Tests), and its module CSLs are already in Shakerland, but the Test data stops at module D. The user wants module E's screenshots for regression checks of lite, and wants to look at them in the local copy of Shakerland next to other Arch versions (cpcse 0.17.0 has them). There are no screenshots of a real CPC for module E yet, so its Tests must not show on the public site, which is another deployment of the same code with its own PictureBank.
 
 ## Solution
 
-Module E's Tests join the Test data, each marked as an **Unpublished Test**. The local copy (local tools on) lists and shows them like any other Test; the public site (local tools off) does not list them anywhere. Their screenshots stay reachable by direct URL: publishing is controlled by which images the user puts online. `/run` can run module E, one Test at a time, like modules A to C. Test E5, which emits no SHAKER code, is in the Test data with its Subtests, but has no code and is not run by `/run` yet.
+Module E's Tests join the Test data, each marked as an **Unpublished Test**. The local copy (local tools on) lists and shows them like any other Test; the public site (local tools off) does not list them anywhere. Their screenshots stay reachable by direct URL: publishing is controlled by which images the user puts online. `/run` can run module E, one Test at a time, like modules A to C. Tests E5, E8, E9, E0, EU, EV and EJ, which emit no SHAKER code, are in the Test data with their Subtests, but have no code and are not run by `/run` yet.
 
 ## User Stories
 
@@ -19,14 +19,14 @@ Module E's Tests join the Test data, each marked as an **Unpublished Test**. The
 3. As the user, I want E1 (R5 STORIES 2ND ROUND) to have Subtests A–D on CRTC 0–4, codes 03FA–03FD, so that its four screens are named.
 4. As the user, I want E2 (CRTC 1 VMA TRT C4=R4=0 ON ADJ LINE C4=1 ON NO-EXTENT FRAME) to have Subtests A–C on CRTC 1, codes 0400–0402.
 5. As the user, I want E3 (CRTC 0 C4/C9 COUNTER LOGIC BUG) to have Subtests A–C on CRTC 0, codes 0403–0405.
-6. As the user, I want E4 (CRTC 3/4 : C4 OVERFLOW) to have Subtest A on CRTC 3 and 4, code 0406.
+6. As the user, I want E4 (CRTC 3/4 : C4 OVERFLOW) to have Subtest A on CRTC 3 and 4, code 0406, and Subtest B on the same CRTC types, without a SHAKER code.
 7. As the user, I want E6 (CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH.) to have Subtests A–D on CRTC 0, codes 0407–040A.
 8. As the user, I want E7 (CRTC 2 : LAST LINE/HSYNC MECH.) to have Subtests A–B on CRTC 2, codes 040B–040C.
 9. As the user, I want E5 (SPLIT RAST COLOR POS) in the Test data with Subtests A–D on CRTC 0–4 and E–F on CRTC 3–4, without a SHAKER code, so that its screens have names before any capture method exists.
 10. As the user, I want the module E screenshot names to match cpcse 0.17.0's (`E1_CRTC0_A`…), so that the two Arch versions compare at once.
 11. As the user, I want each module E Test to have a provisional Test summary taken from its menu title and no Compendium reference, so that the Test data checks pass until the research on what each Test checks is done.
 12. As the user, I want a Test to be markable as an Unpublished Test in the Test data, so that I decide per Test what the public site lists.
-13. As the user, I want all seven module E Tests marked as Unpublished Tests, so that none shows on the public site.
+13. As the user, I want all module E Tests marked as Unpublished Tests, so that none shows on the public site.
 14. As the user, I want to remove the mark from one Test when its real-CPC screenshots arrive, so that it shows on the public site without other changes.
 15. As a visitor of the public site, I want the Test list, the Test view and the Test index to show no Unpublished Test, so that I only see Tests with a real-CPC reference.
 16. As the user, I want the local copy (local tools on) to list and show Unpublished Tests like the others, so that I can look at module E's screenshots.
@@ -42,7 +42,7 @@ Module E's Tests join the Test data, each marked as an **Unpublished Test**. The
 ## Implementation Decisions
 
 - **Test data schema**: a Test may carry `"unpublished": true`; absent means published. Any other value is invalid. A Subtest's `hex` becomes optional: a Subtest without it has no SHAKER code (E5).
-- **Module E entries**: seven Tests, module `E`, ids `E1`–`E7`, `name` = the SHAKER 2.7 menu title (read in `SHAKE27E.BIN` on `shaker27.dsk`), Subtests and codes as in the user stories, measured in lite 1.19 headless by playing each module E CSL as is (every `wait_ssm` got its code, no other code) and E5 by hand (no capture code; 4 screens on CRTC 0–2, 6 on CRTC 3–4). `summary` provisional from the menu title; no `accc`. All seven `unpublished: true`.
+- **Module E entries**: 13 Tests, module `E`, ids `E1`–`E9`, `E0`, `EU`, `EV`, `EJ`, `name` = the SHAKER 2.7 menu title (read in `SHAKE27E.BIN` on `shaker27.dsk`), Subtests and codes as in the user stories, measured in lite 1.19 headless by playing each module E CSL as is (every `wait_ssm` got its code, no other code) and E5 by hand (no capture code; 4 screens on CRTC 0–2, 6 on CRTC 3–4). `summary` provisional from the menu title; no `accc`. All `unpublished: true`.
 - **Publication filter**: `/api/tests` serves the Test data without Unpublished Tests when local tools are off, and in full when they are on. The pages (`/tests`, `/summary`, `/run`) all read `/api/tests`, so none changes. The `/run` engine keeps reading the full Test data (it only exists with local tools on).
 - **Run engine**: a Subtest without a code is never expected from lite: it takes no part in the code → Subtest maps. A Test whose Subtests all lack a code on a CRTC type and has no Test slice is skipped with the existing reason.
 - **CSL ↔ Test data check**: module E joins the modules checked; E5's absence from the module E CSLs is a listed mismatch per CRTC type.

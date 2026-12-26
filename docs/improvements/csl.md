@@ -1,6 +1,6 @@
 # SHAKER CSL scripts
 
-The module CSL scripts (`public/Shaker_CSL/`) against the Test data (`data/tests.json`), as the Test slice cutter (`lib/test-slices.js`) reads them. Each difference is listed in `CSL_MISMATCHES` (`test/data.test.js`); fixing one makes the check fail until its entry is removed.
+The module CSL scripts (`public/Shaker_CSL/`) against the Test data (`data/tests.json`), as the Test slice cutter (`lib/test-slices.js`) reads them. Each difference in SHAKER codes is listed in `CSL_MISMATCHES` (`test/data.test.js`), which does not see a Subtest without a code in a Test that has a slice (`E4` B); fixing one makes the check fail until its entry is removed.
 
 ## Questions to settle
 

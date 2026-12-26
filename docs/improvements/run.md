@@ -3,7 +3,8 @@
 ## Questions à trancher
 
 - Les Test slices pourraient attendre chaque Subtest avec `wait_ssm("<code>")` au lieu des `wait` fixes des CSL 2.7 (`public/Shaker_CSL/`). L'attente serait plus courte et exacte, et le `wait_ssm` active SSM dans lite sans `--ssm`. Côté lite : l'évènement SSE `ssm` et le champ `emu.ssm` de `/api/state` (cadrage dans amspirit-lite). À trancher dans la spec `/run`.
-- Délai d'une Test slice : 15 s par `wait_ssm`, 60 s au minimum (`lib/run-engine.js`). Valeurs à vérifier avec le vrai lite.
+- Délai d'une Test slice : 15 s par `wait_ssm`, 60 s au minimum, sauf `budgetSeconds` du Test (`lib/run-engine.js`). Les autres Tests tiennent dans ce délai avec un lite `--turbo` ; à vérifier avec un lite à vitesse réelle.
+- Révision du CRTC 1 : restaurer le Menu snapshot ne remet pas la révision (1A/1B). Si `BO` est arrêté pendant sa partie 1B (délai, ou annulation sur un lite attaché), les Tests suivants du CRTC 1 tournent en 1B. Faire resélectionner le CRTC par le moteur, ou corriger la restauration dans lite ?
 
 ## Améliorations
 

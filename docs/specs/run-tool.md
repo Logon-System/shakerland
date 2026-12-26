@@ -91,7 +91,7 @@ A local page, `/run`, served only by a Shakerland started with local tools and a
 ### Run
 
 - A **Run engine** owns one Run at a time: inputs are the Tests, the CRTC types, the lite target, the Run name and the Reference. For each module × CRTC type it ensures the Menu snapshot, then for each selected Test (dependencies first) inserts the DSK, restores the snapshot (`crtc=sna`), posts the Test slice, and waits for `ssm` events until the slice ends (`running: false`) or its time budget runs out.
-- The time budget of a slice is proportional to its number of `wait_ssm`, with a fixed floor. A timeout stops the script and records the Test's missing screenshots; the Run goes on.
+- The time budget of a slice is proportional to its number of `wait_ssm`, with a fixed floor; a Test may set a longer one (`budgetSeconds` in the Test data). A timeout stops the script and records the Test's missing screenshots; the Run goes on.
 - On each `ssm` event, the engine maps the code to Test, Subtest and CRTC through the Test data, copies lite's file to `PictureBank/amspirit/<version>/<Test>_CRTC<X>_<Subtest>.png` (overwriting), compares it to the Reference, appends the result to the report and publishes a progress event. An unknown code is copied under lite's name and reported.
 - The Run folder is flat, like every PictureBank Dataset (no `A_CRTC0/` subfolders).
 - Run names are `amspirit/<version>`; `<version>` is a single path segment, checked like the existing run checks (no separator, no `..`, stays inside the PictureBank once resolved).

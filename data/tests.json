@@ -3643,6 +3643,7 @@
     "accc": [
       "11.6.2"
     ],
+    "budgetSeconds": 180,
     "subtests": [
       {
         "subTest": "TYPE-1A",
