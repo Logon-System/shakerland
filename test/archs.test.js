@@ -20,7 +20,7 @@ test('Default Arch versions: those marked defaultChecked, in list order', () => 
   assert.deepEqual(defaultArchKeys(archs), ['cpc_CPC', 'amspirit_lite-1.19', 'cpcse_0.17.0']);
 });
 
-test('The arch list checks Real Hardware, Amspirit lite 1.19 and CPC-SE by default', () => {
+test('The arch list checks Real Hardware, Amspirit lite 1.19.1 and CPC-SE by default', () => {
   assert.deepEqual(defaultArchKeys(require('../data/archs.json')),
-    ['cpc_CPC', 'amspirit_lite-1.19', 'cpcse_0.17.0']);
+    ['cpc_CPC', 'amspirit_lite-1.19.1', 'cpcse_0.17.0']);
 });

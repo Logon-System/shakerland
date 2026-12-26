@@ -22,7 +22,7 @@
     "o": 2,
     "id": "amspirit",
     "label": "Amspirit-lite",
-    "version": "lite-1.19",
+    "version": "lite-1.19.1",
     "defaultChecked": true,
     "desc": "Amspirit",
     "isEmulator": true,
