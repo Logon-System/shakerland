@@ -604,11 +604,11 @@ button.button-secondary:hover {
 }
 
 .center-content .pure-u-1-5 {
-	width: 25% !important;
+	width: 25%;
 }
 
 .center-content .pure-u-4-5 {
-	width: 75% !important;
+	width: 75%;
 }
 
 .center-content .pure-table {
