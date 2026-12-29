@@ -288,6 +288,23 @@ test('a Test slice that selects a CRTC runs its module again, and ends on the CR
   assert.deepEqual(selecting, ['B-1 BO']);
 });
 
+// A screen without a SHAKER code is captured by the CSL itself, under its
+// Shakerland name.
+test('the screenshots a module CSL names are Subtests without a SHAKER code, on its CRTC type', () => {
+  const named = [];
+  for (const module of CSL_MODULES) {
+    for (const crtc of CRTC_TYPES) {
+      for (const [, name] of moduleCsl(module, crtc).matchAll(/^\s*screenshot_name\s+'([^']+)'/gm)) {
+        named.push(name);
+        const declared = tests.some((t) => t.module === module && t.subtests.some((s) =>
+          s.hex === undefined && s.crtcs.includes(crtc) && name === `${t.id}_CRTC${crtc}_${s.subTest}`));
+        assert.ok(declared, `SHAKER-${module}-${crtc}.CSL: ${name}`);
+      }
+    }
+  }
+  assert.deepEqual(named, ['E7_CRTC2_C', 'E7_CRTC2_D', 'E7_CRTC2_E']);
+});
+
 test('module CSLs without SHAKER codes give no Test slice', () => {
   for (const module of MODULES_WITHOUT_SHAKER_CODES) {
     for (const crtc of CRTC_TYPES) {

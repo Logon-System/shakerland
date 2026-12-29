@@ -21,7 +21,7 @@ Module E's Tests join the Test data, each marked as an **Unpublished Test**. The
 5. As the user, I want E3 (CRTC 0 C4/C9 COUNTER LOGIC BUG) to have Subtests A–C on CRTC 0, codes 0403–0405.
 6. As the user, I want E4 (CRTC 3/4 : C4 OVERFLOW) to have Subtest A on CRTC 3 and 4, code 0406, and Subtest B on the same CRTC types, without a SHAKER code.
 7. As the user, I want E6 (CRTC 0 : C9 COMPARATOR R9/R5 SWITCH MECH.) to have Subtests A–D on CRTC 0, codes 0407–040A.
-8. As the user, I want E7 (CRTC 2 : LAST LINE/HSYNC MECH.) to have Subtests A–B on CRTC 2, codes 040B–040C.
+8. As the user, I want E7 (CRTC 2 : LAST LINE/HSYNC MECH.) to have Subtests A–B on CRTC 2, codes 040B–040C, and Subtests C–E on CRTC 2, without a SHAKER code.
 9. As the user, I want E5 (SPLIT RAST COLOR POS) in the Test data with Subtests A–D on CRTC 0–4 and E–F on CRTC 3–4, without a SHAKER code, so that its screens have names before any capture method exists.
 10. As the user, I want the module E screenshot names to match cpcse 0.17.0's (`E1_CRTC0_A`…), so that the two Arch versions compare at once.
 11. As the user, I want each module E Test to have a provisional Test summary taken from its menu title and no Compendium reference, so that the Test data checks pass until the research on what each Test checks is done.
