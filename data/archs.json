@@ -41,13 +41,11 @@
   },
   {
     "o": 4,
-    "id": "winape",
-    "label": "Winape",
-    "version": "2.0b3",
-    "desc": "WinAPE (Win Amstrad Plus Emulator)",
-    "isEmulator": true,
-    "url": "https://www.winape.net/"
-
+    "id": "rp8bits",
+    "label": "rp8bits-cpc",
+    "version": "0.9.1",
+    "desc": "rp8bits-cpc (formerly rpzz80-cpc)",
+    "isEmulator": true
   },
   {
     "o": 5,
@@ -57,5 +55,14 @@
     "desc": "",
     "isEmulator": true,
     "url": "http://cngsoft.no-ip.org/cpcec.htm"
+  },
+  {
+    "o": 6,
+    "id": "winape",
+    "label": "Winape",
+    "version": "2.0b3",
+    "desc": "WinAPE (Win Amstrad Plus Emulator)",
+    "isEmulator": true,
+    "url": "https://www.winape.net/"
   }
 ]
