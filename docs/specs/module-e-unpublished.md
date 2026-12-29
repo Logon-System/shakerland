@@ -10,7 +10,7 @@ SHAKER 2.7 has a module E (13 Tests), and its module CSLs are already in Shakerl
 
 ## Solution
 
-Module E's Tests join the Test data, each marked as an **Unpublished Test**. The local copy (local tools on) lists and shows them like any other Test; the public site (local tools off) does not list them anywhere. Their screenshots stay reachable by direct URL: publishing is controlled by which images the user puts online. `/run` can run module E, one Test at a time, like modules A to C. Tests E5, E8, E9, E0, EU, EV and EJ, which emit no SHAKER code, are in the Test data with their Subtests, but have no code and are not run by `/run` yet.
+Module E's Tests join the Test data, each marked as an **Unpublished Test**. The local copy (local tools on) lists and shows them like any other Test; the public site (local tools off) does not list them anywhere. Their screenshots stay reachable by direct URL: publishing is controlled by which images the user puts online. `/run` can run module E, one Test at a time, like modules A to C. Tests E5, E8, E9, E0, EU, EV and EJ, which emit no SHAKER code, are in the Test data with their Subtests, but have no code and are not run by `/run` yet; neither are Subtest B of E4 and Subtests C–E of E7, which have no code either.
 
 ## User Stories
 
@@ -42,7 +42,7 @@ Module E's Tests join the Test data, each marked as an **Unpublished Test**. The
 ## Implementation Decisions
 
 - **Test data schema**: a Test may carry `"unpublished": true`; absent means published. Any other value is invalid. A Subtest's `hex` becomes optional: a Subtest without it has no SHAKER code (E5).
-- **Module E entries**: 13 Tests, module `E`, ids `E1`–`E9`, `E0`, `EU`, `EV`, `EJ`, `name` = the SHAKER 2.7 menu title (read in `SHAKE27E.BIN` on `shaker27.dsk`), Subtests and codes as in the user stories, measured in lite 1.19 headless by playing each module E CSL as is (every `wait_ssm` got its code, no other code) and E5 by hand (no capture code; 4 screens on CRTC 0–2, 6 on CRTC 3–4). `summary` provisional from the menu title; no `accc`. All `unpublished: true`.
+- **Module E entries**: 13 Tests, module `E`, ids `E1`–`E9`, `E0`, `EU`, `EV`, `EJ`, `name` = the SHAKER 2.7 menu title (read in `SHAKE27E.BIN` on `shaker27.dsk`; for E8, E9, E0, EU, EV and EJ, on `shaker27_wip.dsk`), Subtests and codes as in the user stories, measured in lite 1.19 headless by playing each module E CSL as is (every `wait_ssm` got its code, no other code), E7 C–E on `shaker27_wip.dsk` (the only disk that has them), and E5 by hand (no capture code; 4 screens on CRTC 0–2, 6 on CRTC 3–4). `summary` provisional from the menu title; no `accc`. All `unpublished: true`.
 - **Publication filter**: `/api/tests` serves the Test data without Unpublished Tests when local tools are off, and in full when they are on. The pages (`/tests`, `/summary`, `/run`) all read `/api/tests`, so none changes. The `/run` engine keeps reading the full Test data (it only exists with local tools on).
 - **Run engine**: a Subtest without a code is never expected from lite: it takes no part in the code → Subtest maps. A Test whose Subtests all lack a code on a CRTC type and has no Test slice is skipped with the existing reason.
 - **CSL ↔ Test data check**: module E joins the modules checked; E5's absence from the module E CSLs is a listed mismatch per CRTC type.
@@ -59,7 +59,7 @@ Module E's Tests join the Test data, each marked as an **Unpublished Test**. The
 
 ## Out of Scope
 
-- Capturing E5 in `/run`: adding its slice to the module E CSLs (`screenshot_name` then `screenshot` just before each space) and making `/run` receive those captures (lite emits no `ssm` event for a CSL `screenshot`; options: a lite event, or the engine calling lite's `/api/screenshot`). Noted in `docs/improvements/csl.md`.
+- Capturing the Subtests without a code in `/run` (E4 B and E7 C–E included). For E5: adding its slice to the module E CSLs (`screenshot_name` then `screenshot` just before each space) and making `/run` receive those captures (lite emits no `ssm` event for a CSL `screenshot`; options: a lite event, or the engine calling lite's `/api/screenshot`). Noted in `docs/improvements/csl.md`.
 - An automatic rule that publishes a Test once real-CPC screenshots exist.
 - Research on what module E's Tests check (summaries, Compendium references).
 - Rewriting module D's CSLs with `wait_ssm`, and the CSL optimiser.

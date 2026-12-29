@@ -31,6 +31,7 @@ key_output ' '
 wait_ssm 0x040C
 key_output ' ' 
 ; Ecrans 3 a 5 (LAST LINE STATE FOR VMA' LOAD, PG 1 a 3) : aucun code SSM
+; Absents du SHAKER27.DSK publie : ses 3 captures montrent le menu (il faut shaker27_wip.dsk)
 wait 3000000
 screenshot_name 'E7_CRTC2_C'
 screenshot

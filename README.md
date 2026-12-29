@@ -95,7 +95,7 @@ docker run -p 3000:3000 \
 }
 ```
 
-`subtests` lists the Test's screens: `subTest` names the Subtest (its screenshot is `<Test>_CRTC<X>_<Subtest>`, or `<Test>_CRTC<X>_<subfolder>_<Subtest>` when it has a `subfolder`: B1's variants of R9 and frame parity, whose Subtest letters repeat from one subfolder to the next), `hex` is the SHAKER code the module CSL waits for (`wait_ssm`), absent when the Subtest emits none (E5, E8…: `/run` never expects it), `crtcs` the CRTC types it runs on. `summary` is the Test summary (at most 250 characters). `accc` lists Compendium references: section numbers of the Compendium 1.11, each present in `compendium-sections.json`; it is absent when no section fits.
+`subtests` lists the Test's screens: `subTest` names the Subtest (its screenshot is `<Test>_CRTC<X>_<Subtest>`, or `<Test>_CRTC<X>_<subfolder>_<Subtest>` when it has a `subfolder`: B1's variants of R9 and frame parity, whose Subtest letters repeat from one subfolder to the next), `hex` is the SHAKER code the module CSL waits for (`wait_ssm`), absent when the Subtest emits none (E5, E8…, and some Subtests of E4 and E7: `/run` never expects it), `crtcs` the CRTC types it runs on. `summary` is the Test summary (at most 250 characters). `accc` lists Compendium references: section numbers of the Compendium 1.11, each present in `compendium-sections.json`; it is absent when no section fits.
 
 `unpublished` (optional, only `true`) marks an Unpublished Test: the public site does not list it (`/api/tests` leaves it out when local tools are off), its screenshots stay reachable by their URL. Remove it once the Test has screenshots of a real CPC.
 
