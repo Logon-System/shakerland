@@ -20,9 +20,12 @@ function createReadingPosition({ scroller, onGroupChange }) {
   let holding = true;    // the page realigns on the position; false once the user scrolls
   let lastTop = 0;       // scroll offset and height left by the last alignment
   let lastHeight = 0;
+  let lastSize = '';     // size of the visible area at that time
   let group = null;
   let timer;
 
+  const size = () => `${scroller.clientWidth}x${scroller.clientHeight}`;
+  const lastBand = () => grid.bands[grid.bands.length - 1];
   const visible = () => grid && scroller.clientHeight > 0;
   // A row's place relative to the top of the visible area. Rows are measured,
   // not their cells: the cell of a band is sticky.
@@ -46,7 +49,7 @@ function createReadingPosition({ scroller, onGroupChange }) {
   function read() {
     if (!bandAtTop()) return null;
     const line = grid.lines.find(l => topOf(l.tr) + l.tr.offsetHeight > bandHeight() + 1);
-    if (!line) return { group: grid.bands[grid.bands.length - 1].group };
+    if (!line) return { group: lastBand().group };
     const { sub, arch } = line.cells[0];
     const past = bandHeight() - topOf(line.tr);
     return {
@@ -60,8 +63,7 @@ function createReadingPosition({ scroller, onGroupChange }) {
 
   // Blank space for the last band to reach the top.
   function fitEnd() {
-    const last = grid.bands[grid.bands.length - 1].tr;
-    const below = table().getBoundingClientRect().bottom - last.getBoundingClientRect().top;
+    const below = table().getBoundingClientRect().bottom - lastBand().tr.getBoundingClientRect().top;
     scroller.querySelector('.grid-end').style.height = Math.max(0, scroller.clientHeight - below) + 'px';
   }
 
@@ -82,6 +84,7 @@ function createReadingPosition({ scroller, onGroupChange }) {
     }
     lastTop = scroller.scrollTop;
     lastHeight = scroller.scrollHeight;
+    lastSize = size();
   }
 
   // While holding, the page does its own anchoring; afterwards the browser does.
@@ -106,7 +109,9 @@ function createReadingPosition({ scroller, onGroupChange }) {
   });
 
   scroller.addEventListener('scroll', () => {
-    if (!visible()) return;
+    // Another size: the browser moved the content, not the user. The position
+    // is restored by the observer below.
+    if (!visible() || size() !== lastSize) return;
     if (holding) {
       // Scrolled by other means (find in page…): neither an alignment, nor the
       // browser following a change of height.
@@ -143,11 +148,11 @@ function createReadingPosition({ scroller, onGroupChange }) {
       hold();
       announce();
     },
-    // Set where the next show() lands; groupInAddress is the group the address names.
-    startAt(newPosition, groupInAddress) {
+    // Set where the next show() lands: the group the address names, or null.
+    startAt(newGroup) {
       clearTimeout(timer);
-      position = newPosition;
-      group = groupInAddress;
+      position = newGroup ? { group: newGroup } : null;
+      group = newGroup;
     },
   };
 }

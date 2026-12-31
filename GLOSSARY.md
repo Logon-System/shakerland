@@ -28,7 +28,7 @@ One variant of a Test, run on one or more CRTC types; each Subtest × CRTC combi
 A group of a Test's Subtests run under the same settings (B1: R9 value and frame parity, e.g. `R9E57-P-EVEN`). Subtest letters repeat from one Subfolder to the next, so a Subtest with a Subfolder is named by both: its screenshot is `<Test>_CRTC<X>_<Subfolder>_<Subtest>`.
 
 **Subtest group**:
-The Subtests of a Test, within one Subfolder if any, whose names differ only by their final number (`A1`, `A2`… `A11` form group `A`). A Subtest without a final number is a group of its own. Named by its Subfolder and letter (`R9E57-P-EVEN/A`).
+The Subtests of a Test, within one Subfolder if any, whose names differ only by their final number (`A1`, `A2`… `A11` form group `A`). A Subtest without a final number is a group of its own. Named by its Subfolder, if any, and its Subtests' name without that number (`R9E57-P-EVEN/A`).
 _Avoid_: subtest (one member of the group), section
 
 **Test summary**:

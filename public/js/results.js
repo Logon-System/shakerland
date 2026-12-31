@@ -232,7 +232,7 @@ function renderTestView() {
     container.innerHTML = html;
     // No group here: the top of the Test.
     reading.show(null);
-    reading.startAt(null, null);
+    reading.startAt(null);
     if (state.group) onGroupChange(null);
     return;
   }
@@ -290,6 +290,7 @@ function renderTestView() {
   html += '</tbody></table><div class="grid-end"></div></div>';
   container.innerHTML = html;
 
+  // One table row per item of the plan, in order.
   const rows = container.querySelector('table').rows;
   const grid = { subs: subList, archs: state.selArchs.slice(), bands: [], lines: [] };
   plan.forEach((item, i) => {
@@ -327,7 +328,7 @@ function bindEvents() {
     // them back. Not stored, so it does not hide the list on a wide screen.
     if (narrowQuery.matches) state.listHidden = true;
     state.group = null;
-    reading.startAt(null, null);
+    reading.startAt(null);
     updateURL();
     renderTestList();
     renderListPanel();
@@ -416,7 +417,7 @@ async function init() {
   // A link to a group shows it, even where the Test list would cover it. Not stored.
   if (state.group && narrowQuery.matches) state.listHidden = true;
   reading = createReadingPosition({ scroller: document.getElementById('test-view'), onGroupChange });
-  reading.startAt(state.group ? { group: state.group } : null, state.group);
+  reading.startAt(state.group);
   bindEvents();
   renderFilters();
   updateSizeLabel();
