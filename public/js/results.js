@@ -281,7 +281,7 @@ function renderTestView() {
     if (item.separator !== undefined) {
       html += `<tr class="group-band"><td colspan="${tableCols}">
         <a href="${escapeHtml(pageURL(item.separator))}" data-group="${escapeHtml(item.separator)}"
-           title="Link to this group"><span>${escapeHtml(test.id)} · <strong>${escapeHtml(item.separator)}</strong></span></a>
+           title="Link to this group"><span>${escapeHtml(item.separator)}</span></a>
       </td></tr>`;
     } else {
       html += `<tr>${item.cells.map(cellHtml).join('')}</tr>`;

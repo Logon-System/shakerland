@@ -14,7 +14,7 @@ In addition, the groups are wrong when a group has more than nine Subtests. They
 
 ## Solution
 
-- Each Subtest group opens with a full-width coloured band showing the Test and the group in large type (`D3 · A`). The band of the group being read stays at the top of the screenshots while scrolling.
+- Each Subtest group opens with a full-width coloured band showing the group in large type (`A`). The band of the group being read stays at the top of the screenshots while scrolling.
 - The band is a link to its group. Clicking it brings the band to the top. The page address always names the group being read, so copying it, or the band's link, gives a link that opens at that group.
 - When the display changes and the Test stays the same, the page stays on the Subtest being read.
 - Subtests are sorted by number, and each group has exactly one band.
@@ -23,8 +23,8 @@ In addition, the groups are wrong when a group has more than nine Subtests. They
 
 1. As the user, I want each Subtest group to open with a full-width coloured band, so that I see at once where a group starts.
 2. As the user, I want the group's letter in large type on the band, so that I can read it at a glance.
-3. As the user, I want the band to name the Test as well (`D3 · A`), so that I know which Test I am in once its title has scrolled away.
-4. As the user, I want the band of a group with a Subfolder to show it (`B1 · R9E57-P-EVEN/A`), so that two groups with the same letter are not confused.
+3. As the user, I want the band to stay discreet (light colour, no Test name) with some space below it, so that the screenshots stand out.
+4. As the user, I want the band of a group with a Subfolder to show it (`R9E57-P-EVEN/A`), so that two groups with the same letter are not confused.
 5. As the user, I want the band of the group being read to stay at the top of the screenshots while I scroll, so that I know where I am in a long group.
 6. As the user, I want the band to be replaced by the next group's band when I reach it, so that only one stays at the top.
 7. As the user, I want the band in all three Results layouts, so that the marking does not depend on my display.

@@ -963,8 +963,8 @@ table.layout-col2 {
 
 .group-band a {
 	display: block;
-	padding: var(--spacing-sm) 0;
-	color: var(--white);
+	padding: var(--spacing-xs) 0;
+	color: var(--primary-dark);
 	text-decoration: none;
 }
 
@@ -976,12 +976,12 @@ table.layout-col2 {
 	bottom: 0;
 	left: 0;
 	width: max(100%, 100cqw);
-	background: var(--primary-dark);
+	background: var(--slate-300);
 }
 
 .group-band a:hover::before,
 .group-band a:focus-visible::before {
-	background: var(--primary);
+	background: var(--slate-200);
 }
 
 .group-band a:focus-visible {
@@ -995,12 +995,13 @@ table.layout-col2 {
 	left: 0;
 	display: inline-block;
 	padding: 0 var(--spacing-md);
-	font-size: var(--font-size-lg);
+	font-size: var(--font-size-xl);
+	font-weight: 700;
 	white-space: nowrap;
 }
 
-.group-band strong {
-	font-size: var(--font-size-2xl);
+.group-band + tr > td {
+	padding-top: var(--spacing-md);
 }
 
 .group-band span::after {
