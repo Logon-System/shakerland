@@ -948,6 +948,71 @@ table.layout-col2 {
 	table-layout: fixed;
 }
 
+/* Band of a Subtest group: as wide as the visible area or the grid, whichever
+   is wider, and sticky while its group is read. */
+.results-grid {
+	container-type: inline-size;
+}
+
+.group-band td {
+	position: sticky;
+	top: 0;
+	z-index: 2;
+	padding: 0;
+}
+
+.group-band a {
+	display: block;
+	padding: var(--spacing-sm) 0;
+	color: var(--white);
+	text-decoration: none;
+}
+
+.group-band a::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	top: 0;
+	bottom: 0;
+	left: 0;
+	width: max(100%, 100cqw);
+	background: var(--primary-dark);
+}
+
+.group-band a:hover::before,
+.group-band a:focus-visible::before {
+	background: var(--primary);
+}
+
+.group-band a:focus-visible {
+	outline: none;
+	text-decoration: underline;
+}
+
+/* The text stays visible when Row scrolls horizontally */
+.group-band span {
+	position: sticky;
+	left: 0;
+	display: inline-block;
+	padding: 0 var(--spacing-md);
+	font-size: var(--font-size-lg);
+	white-space: nowrap;
+}
+
+.group-band strong {
+	font-size: var(--font-size-2xl);
+}
+
+.group-band span::after {
+	content: " 🔗";
+	visibility: hidden;
+}
+
+.group-band a:hover span::after,
+.group-band a:focus-visible span::after {
+	visibility: visible;
+}
+
 /* Manual size in 1 and 2 columns: never wider than the column */
 .layout-col1 .result-image-container,
 .layout-col2 .result-image-container {
@@ -967,6 +1032,7 @@ table.layout-col2 {
 .layout-col2 .result-image.auto {
 	width: 100%;
 	height: auto;
+	aspect-ratio: auto 768 / 544; /* until loaded, then the screenshot's own */
 }
 
 /* Narrow screen (same query as results.js): one column of panels; the
@@ -1217,11 +1283,6 @@ select:focus-visible {
 
 .text-warning {
 	color: var(--warning);
-}
-
-.separation {
-	border-top: 2px solid var(--border);
-	margin: var(--spacing-xl) 0;
 }
 
 .roundedcorner {

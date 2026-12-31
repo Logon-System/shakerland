@@ -25,7 +25,7 @@ On a narrow screen (small width or portrait orientation), the page switches to a
 4. As the user, I want the search field to go away with the Test list when it is hidden, so that the page has no control left that does nothing.
 5. As the user, I want the Test list to be shown by default on a wide screen, so that the page looks as it does today until I choose otherwise.
 6. As the user, I want my choice of hiding or showing the Test list remembered by the browser, so that I do not redo it at every visit.
-7. As the user, I want the Test list state kept out of the page URL, so that a shared link still shows the Test, the CRTC and the Arch versions, not my screen preferences.
+7. As the user, I want the Test list state kept out of the page URL, so that a shared link shows the Test, the CRTC, the Arch versions and the Subtest group, not my screen preferences.
 8. As the user, I want a Results layout selector next to the Size control, so that all display settings are in one place.
 9. As the user, I want a **Row** choice that keeps the current display, so that nothing changes for the case I already use.
 10. As the user, I want a **1 column** choice that stacks every screenshot one under another, so that I can compare them by scrolling, or read them on a narrow screen.
@@ -59,11 +59,11 @@ On a narrow screen (small width or portrait orientation), the page switches to a
 ## Implementation Decisions
 
 - The Test list is the left panel with the search field and the list of Tests. Hiding it hides both. The button lives in the sticky toolbar of the results area.
-- The Test list visibility and the Results layout are two independent preferences stored in the browser's local storage, under their own keys. Neither is in the page URL, which keeps carrying the Test, the CRTC and the Arch versions only.
+- The Test list visibility and the Results layout are two independent preferences stored in the browser's local storage, under their own keys. Neither is in the page URL, which carries the Test, the CRTC, the Arch versions and the Subtest group being read (see `results-subtest-groups.md`).
 - Defaults while nothing is stored: wide screen = Test list shown, Row; narrow screen = Test list hidden, 1 column. A stored value wins over the default on any screen.
 - Narrow screen = the media query `(max-width: 768px), (orientation: portrait)`. It is handled by CSS only, which also reacts to a resize or a rotation. Script code that needs to know the current default reads the same media query, and the first render must use it.
 - On a narrow screen the page is a single column: the Test list, when shown, takes the full width below the toolbar and the screenshots are not displayed; picking a Test hides the Test list, without storing that state. When the screen mode changes (resize, rotation), defaults are evaluated again for what is not stored; a stored choice, and an automatic hiding on top of it, stay.
-- The grid is built by a pure function in its own browser module, loadable by Node. Input: the Results layout, the number of checked Arch versions, and the Subtests of the chosen CRTC in display order with their group (separator) boundaries. Output: a plan made of full-width separators and lines of cells; a cell designates a screenshot (Subtest × Arch version, in checked order) or is empty.
+- The grid is built by a pure function in its own browser module, loadable by Node. Input: the Results layout, the number of checked Arch versions, and the Subtests of the chosen CRTC in display order; the plan derives the group (separator) boundaries from their names. Output: a plan made of full-width separators and lines of cells; a cell designates a screenshot (Subtest × Arch version, in checked order) or is empty.
 - Rules of the plan (no empty line is emitted: with no Arch version checked, only the separators remain; the page shows a message instead):
   - Row: one line per Subtest, one cell per checked Arch version.
   - 1 column: one cell per line; Subtests in order, Arch versions in checked order within a Subtest.
@@ -93,4 +93,4 @@ On a narrow screen (small width or portrait orientation), the page switches to a
 
 ## Further Notes
 
-- Subtests have no title of their own: the only separator is the group one (`isFirstSubTest`), so 2 columns with a single Arch version can show several Subtests of a group with no label between them.
+- Subtests have no title of their own: the only separator is the band of their Subtest group, so 2 columns with a single Arch version can show several Subtests of a group with no label between them.

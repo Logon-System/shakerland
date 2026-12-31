@@ -4,6 +4,7 @@ const state = {
   archs:       [],
   sectionsByNumber: new Map(),
   curTestId:   'A1',
+  group:       null,      // Subtest group being read, null at the top of the Test
   filter_crtc: 0,
   selArchs:    [],
   imgHeight:   'auto',
@@ -65,20 +66,6 @@ function getPath(testId, sub, col) {
   return `/images/${archPath}/${parts.join('_')}`;
 }
 
-// Vrai si ce subtest ouvre un nouveau groupe visuel (séparateur)
-function isFirstSubTest(sub) {
-  const s = sub.subTest;
-  return /[A-Z1]$/.test(s);
-}
-
-// Nom affiché dans le séparateur : "R9E7/A" pour {subfolder:"R9E7", subTest:"A1"}
-function subtestName(sub) {
-  const prefix = sub.subfolder ? sub.subfolder + '/' : '';
-  let s = sub.subTest;
-  if (/[1-9]$/.test(s)) s = s.slice(0, -1);
-  return prefix + s;
-}
-
 // Arch version depuis sa clé "id_version"
 function findArch(key) {
   return state.archs.find(a => archKey(a) === key);
@@ -136,18 +123,34 @@ function initFromURL() {
   const test = p.get('test');
   if (test) state.curTestId = test;
 
+  state.group = p.get('group') || null;
+
   const fromURL = state.archs.filter(a => p.has(archKey(a)));
   state.selArchs = fromURL.length > 0
     ? fromURL.map(archKey)
     : defaultArchKeys(state.archs);
 }
 
-function updateURL() {
+// Address of the page at a Subtest group (null: the top of the Test)
+function pageURL(group) {
   const p = new URLSearchParams();
   p.set('crtc', state.filter_crtc);
   p.set('test', state.curTestId);
+  if (group) p.set('group', group);
   state.selArchs.forEach(a => p.set(a, '1'));
-  history.replaceState(null, '', '/tests?' + p.toString());
+  return '/tests?' + p.toString();
+}
+
+function updateURL() {
+  history.replaceState(null, '', pageURL(state.group));
+}
+
+// Where the user is in the screenshots; created by init().
+let reading;
+
+function onGroupChange(group) {
+  state.group = group;
+  updateURL();
 }
 
 // --- Render -------------------------------------------------------------------
@@ -215,14 +218,9 @@ function renderFilters() {
 function renderTestView() {
   const container = document.getElementById('test-view');
   const test = state.tests.find(t => t.id === state.curTestId);
-  if (!test) { container.innerHTML = ''; return; }
+  if (!test) { container.innerHTML = ''; reading.show(null); return; }
 
-  const subList = (test.subtests || [])
-    .filter(s => s.crtcs.includes(state.filter_crtc))
-    .sort((a, b) => {
-      const sf = (a.subfolder || '').localeCompare(b.subfolder || '');
-      return sf !== 0 ? sf : a.subTest.localeCompare(b.subTest);
-    });
+  const subList = sortSubtests((test.subtests || []).filter(s => s.crtcs.includes(state.filter_crtc)));
 
   const cols = state.selArchs.map(arch => ({ arch, crtc: state.filter_crtc }));
 
@@ -232,12 +230,17 @@ function renderTestView() {
   if (subList.length === 0) {
     html += `<p style="margin-top:1em">No results for CRTC ${state.filter_crtc}</p>`;
     container.innerHTML = html;
+    // No group here: the top of the Test.
+    reading.show(null);
+    reading.startAt(null, null);
+    if (state.group) onGroupChange(null);
     return;
   }
 
   if (cols.length === 0) {
     html += `<p style="margin-top:1em">Select at least one architecture.</p>`;
     container.innerHTML = html;
+    reading.show(null);
     return;
   }
 
@@ -246,7 +249,7 @@ function renderTestView() {
   const plan = planGrid({
     layout: state.layout,
     archCount: cols.length,
-    subs: subList.map(sub => ({ label: subtestName(sub), startsGroup: isFirstSubTest(sub) })),
+    subs: subList,
   });
   const tableCols = state.layout === 'row' ? cols.length : (state.layout === 'col2' ? 2 : 1);
   const containerStyle = isAuto
@@ -273,16 +276,27 @@ function renderTestView() {
       </figure></td>`;
   };
 
-  html += `<table class="pure-table-horizontal layout-${state.layout}"><tbody>`;
+  html += `<div class="results-grid"><table class="pure-table-horizontal layout-${state.layout}"><tbody>`;
   for (const item of plan) {
     if (item.separator !== undefined) {
-      html += `<tr class="separation"><td colspan="${tableCols}">${escapeHtml(item.separator)}</td></tr>`;
+      html += `<tr class="group-band"><td colspan="${tableCols}">
+        <a href="${escapeHtml(pageURL(item.separator))}" data-group="${escapeHtml(item.separator)}"
+           title="Link to this group"><span>${escapeHtml(test.id)} · <strong>${escapeHtml(item.separator)}</strong></span></a>
+      </td></tr>`;
     } else {
       html += `<tr>${item.cells.map(cellHtml).join('')}</tr>`;
     }
   }
-  html += '</tbody></table>';
+  html += '</tbody></table><div class="grid-end"></div></div>';
   container.innerHTML = html;
+
+  const rows = container.querySelector('table').rows;
+  const grid = { subs: subList, archs: state.selArchs.slice(), bands: [], lines: [] };
+  plan.forEach((item, i) => {
+    if (item.separator !== undefined) grid.bands.push({ group: item.separator, tr: rows[i] });
+    else grid.lines.push({ cells: item.cells, tr: rows[i] });
+  });
+  reading.show(grid);
 }
 
 function updateSizeLabel() {
@@ -312,10 +326,20 @@ function bindEvents() {
     // On a narrow screen the list covers the results: picking a Test brings
     // them back. Not stored, so it does not hide the list on a wide screen.
     if (narrowQuery.matches) state.listHidden = true;
+    state.group = null;
+    reading.startAt(null, null);
     updateURL();
     renderTestList();
     renderListPanel();
     renderTestView();
+  });
+
+  // A plain click on a band stays in the page; with a modifier, it is a link.
+  document.getElementById('test-view').addEventListener('click', e => {
+    const band = e.target.closest('a[data-group]');
+    if (!band || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    reading.goTo({ group: band.dataset.group });
   });
 
   document.getElementById('list-toggle').addEventListener('click', () => {
@@ -389,6 +413,10 @@ async function init() {
   await loadData();
   initFromURL();
   applyPrefs();
+  // A link to a group shows it, even where the Test list would cover it. Not stored.
+  if (state.group && narrowQuery.matches) state.listHidden = true;
+  reading = createReadingPosition({ scroller: document.getElementById('test-view'), onGroupChange });
+  reading.startAt(state.group ? { group: state.group } : null, state.group);
   bindEvents();
   renderFilters();
   updateSizeLabel();
