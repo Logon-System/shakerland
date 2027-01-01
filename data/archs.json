@@ -13,7 +13,7 @@
     "o": 1,
     "id": "amspirit",
     "label": "Amspirit",
-    "version": "0.953",
+    "version": "2.3",
     "desc": "Amspirit",
     "isEmulator": true,
     "url": "https://amspirit.fr"
@@ -34,35 +34,25 @@
     "label": "CPC-SE",
     "version": "0.17.0",
     "defaultChecked": true,
-    "desc": "CPC Syntax Error",
+    "desc": "CPC Syntax Error by WacKEDmaN",
     "isEmulator": true,
     "url": "https://github.com/WacKEDmaN/CPCSyntaxError"
-
   },
   {
     "o": 4,
     "id": "rp8bits",
     "label": "rp8bits-cpc",
     "version": "0.9.1",
-    "desc": "rp8bits-cpc (formerly rpzz80-cpc)",
+    "desc": "rp8bits-cpc by Hlide",
     "isEmulator": true
   },
   {
     "o": 5,
-    "id": "cpcec",
-    "label": "CPC-EC",
-    "version": "20220806",
-    "desc": "",
+    "id": "mister",
+    "label": "MiSTer",
+    "version": "20261230",
+    "desc": "Amstrad CPC FPGA core for MiSTer by reno08",
     "isEmulator": true,
-    "url": "http://cngsoft.no-ip.org/cpcec.htm"
-  },
-  {
-    "o": 6,
-    "id": "winape",
-    "label": "Winape",
-    "version": "2.0b3",
-    "desc": "WinAPE (Win Amstrad Plus Emulator)",
-    "isEmulator": true,
-    "url": "https://www.winape.net/"
+    "url": "https://github.com/renaudguerin/Amstrad_MiSTer"
   }
 ]
