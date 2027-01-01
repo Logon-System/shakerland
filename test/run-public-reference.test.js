@@ -12,6 +12,7 @@ const { PNG } = require('pngjs');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { REFERENCE } = require('./reference-arch');
 
 // A fake public site serving `files` ({ '/images/…': bytes }) and recording
 // the paths asked for. Like the real one, it answers any other path with its
@@ -102,17 +103,17 @@ const shotsOf = (events) => events.filter((e) => e.type === 'screenshot')
 
 test('a Reference screenshot absent locally is fetched from the public site and compared', async () => {
   const publicFiles = {
-    '/images/amspirit/0.953/A1_CRTC0_B.png': png(1, 1, liteColour('0002')),
-    '/images/amspirit/0.953/A1_CRTC0_C.png': png(1, 1, [255, 255, 255]),
-    '/images/amspirit/0.953/A1_CRTC0_E.png': png(1, 1, [255, 255, 255]),
+    [`/images/${REFERENCE}/A1_CRTC0_B.png`]: png(1, 1, liteColour('0002')),
+    [`/images/${REFERENCE}/A1_CRTC0_C.png`]: png(1, 1, [255, 255, 255]),
+    [`/images/${REFERENCE}/A1_CRTC0_E.png`]: png(1, 1, [255, 255, 255]),
   };
   await withApp(publicFiles, async (base, { root, bank, site }) => {
-    const local = path.join(bank, 'amspirit', '0.953');
+    const local = path.join(bank, REFERENCE);
     fs.mkdirSync(local, { recursive: true });
     fs.writeFileSync(path.join(local, 'A1_CRTC0_A.png'), png(1, 1, liteColour('0001')));
     fs.writeFileSync(path.join(local, 'A1_CRTC0_E.png'), png(1, 1, liteColour('0005')));
 
-    const events = await runA1(base, 'amspirit/0.953');
+    const events = await runA1(base, REFERENCE);
     assert.equal(events.at(-1).status, 'done');
     assert.deepEqual(shotsOf(events), [
       ['A1_CRTC0_A.png', 'match', 'local'],
@@ -125,7 +126,7 @@ test('a Reference screenshot absent locally is fetched from the public site and 
     assert.ok(!site.requests.some((u) => /A1_CRTC0_[AE]/.test(u)), site.requests.join(' '));
 
     // The welcome page the site answers for D is no screenshot: never cached.
-    const cached = path.join(root, 'reference-cache', 'amspirit', '0.953');
+    const cached = path.join(root, 'reference-cache', REFERENCE);
     assert.deepEqual(fs.readdirSync(cached).sort(), ['A1_CRTC0_B.png', 'A1_CRTC0_C.png']);
 
     // The diff image uses the fetched Reference screenshot too.
@@ -135,12 +136,12 @@ test('a Reference screenshot absent locally is fetched from the public site and 
 });
 
 test('the page shows the Reference screenshot used, wherever it came from', async () => {
-  const publicFiles = { '/images/amspirit/0.953/A1_CRTC0_B.png': png(1, 1, [9, 9, 9]) };
+  const publicFiles = { [`/images/${REFERENCE}/A1_CRTC0_B.png`]: png(1, 1, [9, 9, 9]) };
   await withApp(publicFiles, async (base, { bank }) => {
-    const local = path.join(bank, 'amspirit', '0.953');
+    const local = path.join(bank, REFERENCE);
     fs.mkdirSync(local, { recursive: true });
     fs.writeFileSync(path.join(local, 'A1_CRTC0_A.png'), png(1, 1, [7, 7, 7]));
-    await runA1(base, 'amspirit/0.953');
+    await runA1(base, REFERENCE);
     const ref = (p) => fetch(`${base}/api/run/reference-image?run=amspirit%2Fdev&path=${p}`);
 
     for (const [p, colour] of [['A1_CRTC0_A.png', [7, 7, 7]], ['A1_CRTC0_B.png', [9, 9, 9]]]) {

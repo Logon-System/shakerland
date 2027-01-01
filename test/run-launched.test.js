@@ -10,6 +10,7 @@ const path = require('path');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { REFERENCE } = require('./reference-arch');
 const { binaryIdentity, launchedIdentity } = require('../lib/open-lite');
 
 const FAKE_BIN = path.join(__dirname, 'fake-lite-bin.js');
@@ -77,7 +78,7 @@ test('a launched lite alone makes /run available', async () => {
 const postRun = (base, body) => fetch(base + '/api/run', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ target: 'headless', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: 'amspirit/0.953', ...body }),
+  body: JSON.stringify({ target: 'headless', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: REFERENCE, ...body }),
 });
 
 // Opens /api/run/events; resolves to the events of the Run named `run`, from

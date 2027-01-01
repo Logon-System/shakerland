@@ -1,7 +1,7 @@
 // /run compares each screenshot to the Reference's screenshot from the local
 // PictureBank as it arrives, and keeps the Run's report in the Run's folder.
 // lite is the fake of fake-lite.js; the Reference Arch versions come from
-// data/archs.json (amspirit 0.953 is an emulator, PNG).
+// data/archs.json (see reference-arch.js).
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -13,8 +13,8 @@ const { PNG } = require('pngjs');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { REFERENCE } = require('./reference-arch');
 
-const REFERENCE = 'amspirit/0.953';
 const REPORT = 'run-report.json';
 
 async function withApp(fn) {
@@ -99,7 +99,7 @@ function putReference(bank, file, bytes) {
 
 test('a Run is refused with 400 on an unknown or absent Reference', async () => {
   await withApp(async (base) => {
-    for (const reference of ['amspirit/9.99', 'nope', '', undefined, ['amspirit/0.953'], 'cpc']) {
+    for (const reference of ['amspirit/9.99', 'nope', '', undefined, [REFERENCE], 'cpc']) {
       const res = await postRun(base, { reference });
       assert.equal(res.status, 400, JSON.stringify(reference));
       assert.match((await res.json()).error, /Reference/, JSON.stringify(reference));
@@ -241,7 +241,7 @@ test('the diff image keeps the confinement rules: single values, listed Runs, pa
       'run=amspirit/dev&run=amspirit/dev&path=A1_CRTC0_A.png',
       'run=amspirit/dev&path=A1_CRTC0_A.png&path=A1_CRTC0_B.png',
       'run=amspirit/nope&path=A1_CRTC0_A.png',
-      'run=amspirit/0.953&path=A1_CRTC0_A.png',
+      `run=${REFERENCE}&path=A1_CRTC0_A.png`,
       'run=..&path=PictureBank/amspirit/dev/A1_CRTC0_A.png',
       'run=amspirit/dev&path=../../../secret.png',
       'run=amspirit/dev&path=link.png',

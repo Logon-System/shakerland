@@ -12,6 +12,7 @@ const path = require('path');
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
 const { playRun, realTests } = require('./play-run');
+const { REFERENCE } = require('./reference-arch');
 
 const REPORT = 'run-report.json';
 // Short enough for tests: A1 (5 wait_ssm) gets 5 × 100 ms, at least 300 ms.
@@ -44,7 +45,7 @@ async function withApp({ playCodes, runTiming = RUN_TIMING, fake = {}, startTime
 const postRun = (base, body) => fetch(base + '/api/run', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: 'amspirit/0.953', ...body }),
+  body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', tests: ['A1'], crtcs: [0], reference: REFERENCE, ...body }),
 });
 
 // Opens /api/run/events; onEvent(e) is called as each event of the Run named

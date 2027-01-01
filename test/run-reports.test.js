@@ -12,8 +12,8 @@ const path = require('path');
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { createRunReport } = require('../lib/run-report');
 const { startFakeLite } = require('./fake-lite');
+const { REFERENCE } = require('./reference-arch');
 
-const REFERENCE = 'amspirit/0.953';
 
 async function withApp(fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-run-reports-'));

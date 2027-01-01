@@ -11,6 +11,7 @@ const path = require('path');
 
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 const { startFakeLite } = require('./fake-lite');
+const { REFERENCE } = require('./reference-arch');
 
 const SHAKER_CSL = path.join(__dirname, '..', 'public', 'Shaker_CSL');
 const SHAKER_DSK = path.join(SHAKER_CSL, 'shaker27.dsk');
@@ -51,7 +52,7 @@ async function run(base, body) {
   const res = await fetch(base + '/api/run', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', reference: 'amspirit/0.953', ...body }),
+    body: JSON.stringify({ target: 'attached', name: 'amspirit/dev', reference: REFERENCE, ...body }),
   });
   assert.equal(res.status, 202);
   const reader = (await fetch(base + '/api/run/events')).body.getReader();
