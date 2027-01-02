@@ -17,12 +17,12 @@
     "desc": "Amspirit",
     "isEmulator": true,
     "url": "https://amspirit.fr"
-  },
+  },  
   {
     "o": 2,
     "id": "amspirit",
     "label": "Amspirit-lite",
-    "version": "lite-1.19.1",
+    "version": "lite-1.19.3",
     "defaultChecked": true,
     "desc": "Amspirit",
     "isEmulator": true,
@@ -30,16 +30,24 @@
   },
   {
     "o": 3,
+    "id": "bemu",
+    "label": "bemu",
+    "version": "1.0.0-rc1",
+    "desc": "A Rust emulator by Benediction",
+    "isEmulator": true,
+    "url": "https://github.com/rgiot/bemu"
+  },
+  {
+    "o": 4,
     "id": "cpcse",
     "label": "CPC-SE",
     "version": "0.17.0",
-    "defaultChecked": true,
     "desc": "CPC Syntax Error by WacKEDmaN",
     "isEmulator": true,
     "url": "https://github.com/WacKEDmaN/CPCSyntaxError"
   },
   {
-    "o": 4,
+    "o": 5,
     "id": "rp8bits",
     "label": "rp8bits-cpc",
     "version": "0.9.1",
@@ -47,7 +55,7 @@
     "isEmulator": true
   },
   {
-    "o": 5,
+    "o": 6,
     "id": "mister",
     "label": "MiSTer",
     "version": "20261230",
