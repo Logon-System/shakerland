@@ -20,7 +20,10 @@ test('Default Arch versions: those marked defaultChecked, in list order', () => 
   assert.deepEqual(defaultArchKeys(archs), ['cpc_CPC', 'amspirit_lite-1.19', 'cpcse_0.17.0']);
 });
 
-test('The arch list checks Real Hardware, Amspirit lite 1.19.1 and CPC-SE by default', () => {
-  assert.deepEqual(defaultArchKeys(require('../data/archs.json')),
-    ['cpc_CPC', 'amspirit_lite-1.19.1', 'cpcse_0.17.0']);
+// Which versions are checked is a choice made in the data: only what the results
+// page needs is tested, so that a new version in the list does not break it.
+test('The arch list checks Real Hardware and at least one emulator by default', () => {
+  const checked = require('../data/archs.json').filter((a) => a.defaultChecked);
+  assert.ok(checked.some((a) => !a.isEmulator), 'no Real Hardware checked');
+  assert.ok(checked.some((a) => a.isEmulator), 'no emulator checked');
 });

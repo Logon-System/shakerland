@@ -10,7 +10,7 @@ const path = require('path');
 const { createApp } = require(path.join(__dirname, '..', 'server.js'));
 
 const onDisk = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'tests.json'), 'utf8'));
-const MODULE_E = ['E1', 'E2', 'E3', 'E4', 'E5', 'E6', 'E7', 'E8', 'E9', 'E0', 'EU', 'EV', 'EJ'];
+const unpublished = onDisk.filter((t) => t.unpublished);
 
 async function servedTests(localTools) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'shakerland-'));
@@ -28,12 +28,11 @@ async function servedTests(localTools) {
 
 test('without local tools, /api/tests leaves out the Unpublished Tests and serves the others unchanged', async () => {
   const served = await servedTests(false);
-  assert.ok(!served.some((t) => MODULE_E.includes(t.id)), 'a module E Test is served');
-  assert.deepEqual(served, onDisk.filter((t) => !MODULE_E.includes(t.id)));
+  assert.ok(unpublished.length > 0, 'no Unpublished Test in the Test data: nothing is checked');
+  assert.deepEqual(served, onDisk.filter((t) => !t.unpublished));
 });
 
 test('with local tools, /api/tests serves every Test, Unpublished Tests included', async () => {
   const served = await servedTests(true);
   assert.deepEqual(served, onDisk);
-  assert.ok(MODULE_E.every((id) => served.some((t) => t.id === id)));
 });

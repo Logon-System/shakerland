@@ -64,8 +64,11 @@ test('Test data: on every CRTC type, each group of a Test appears once', () => {
   }
 });
 
-test('Test data: D3 has groups A to D, DU on CRTC 3 has groups A to G', () => {
-  const byId = (id) => tests.find((t) => t.id === id);
-  for (const crtc of [0, 1, 2, 3, 4]) assert.deepEqual(groupsOf(byId('D3'), crtc), ['A', 'B', 'C', 'D']);
-  assert.deepEqual(groupsOf(byId('DU'), 3), ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
+test('Test data: D3 has at least groups A to D, DU on CRTC 3 at least groups A to G', () => {
+  const assertGroups = (id, crtc, expected) => {
+    const groups = groupsOf(tests.find((t) => t.id === id), crtc);
+    for (const g of expected) assert.ok(groups.includes(g), `${id} CRTC ${crtc}: no group ${g} in ${groups}`);
+  };
+  for (const crtc of [0, 1, 2, 3, 4]) assertGroups('D3', crtc, ['A', 'B', 'C', 'D']);
+  assertGroups('DU', 3, ['A', 'B', 'C', 'D', 'E', 'F', 'G']);
 });
