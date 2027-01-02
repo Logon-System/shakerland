@@ -8,14 +8,14 @@ function escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-// Groups arch versions by id; label and url come from the lowest-ordered entry
+// Groups arch versions by id; label, url and desc come from the lowest-ordered entry
 function groupByArch(archs) {
   const groups = new Map();
   archs
     .filter(a => a.isEmulator)
     .sort((a, b) => a.o - b.o)
     .forEach(a => {
-      if (!groups.has(a.id)) groups.set(a.id, { label: a.label, url: a.url, versions: [] });
+      if (!groups.has(a.id)) groups.set(a.id, { label: a.label, url: a.url, desc: a.desc, versions: [] });
       groups.get(a.id).versions.push(a.version);
     });
   return [...groups.values()];
@@ -26,7 +26,9 @@ function renderEmulator(arch) {
     ? `<a href="${escapeHtml(arch.url)}">${escapeHtml(arch.label)}</a>`
     : escapeHtml(arch.label);
   const word = arch.versions.length > 1 ? 'versions' : 'version';
-  return `<li>${name}, ${word} ${arch.versions.map(escapeHtml).join(', ')}</li>`;
+  // A desc that only repeats the label adds nothing
+  const desc = arch.desc && arch.desc !== arch.label ? ` — ${escapeHtml(arch.desc)}` : '';
+  return `<li>${name}, ${word} ${arch.versions.map(escapeHtml).join(', ')}${desc}</li>`;
 }
 
 async function loadEmulators() {

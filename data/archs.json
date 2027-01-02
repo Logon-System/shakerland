@@ -14,10 +14,10 @@
     "id": "amspirit",
     "label": "Amspirit",
     "version": "2.3",
-    "desc": "Amspirit",
+    "desc": "by DManu et al.",
     "isEmulator": true,
     "url": "https://amspirit.fr"
-  },  
+  },
   {
     "o": 2,
     "id": "amspirit",
@@ -41,7 +41,7 @@
     "o": 4,
     "id": "cpcse",
     "label": "CPC-SE",
-    "version": "0.17.0",
+    "version": "0.20.0",
     "desc": "CPC Syntax Error by WacKEDmaN",
     "isEmulator": true,
     "url": "https://github.com/WacKEDmaN/CPCSyntaxError"
@@ -51,7 +51,7 @@
     "id": "rp8bits",
     "label": "rp8bits-cpc",
     "version": "0.9.1",
-    "desc": "rp8bits-cpc by Hlide",
+    "desc": "by Hlide",
     "isEmulator": true
   },
   {
@@ -59,7 +59,7 @@
     "id": "mister",
     "label": "MiSTer",
     "version": "20261230",
-    "desc": "Amstrad CPC FPGA core for MiSTer by reno08",
+    "desc": "FPGA core by reno08",
     "isEmulator": true,
     "url": "https://github.com/renaudguerin/Amstrad_MiSTer"
   }
